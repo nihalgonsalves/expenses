@@ -43,7 +43,7 @@ export const SettlementForm = ({
   const formSchema = ZCreateGroupSheetSettlementInput.omit({
     money: true,
   }).extend({
-    amount: z.number().positive({ message: "Amount is required" }),
+    amount: z.number().positive({ error: "Amount is required" }),
   });
 
   const form = useForm({

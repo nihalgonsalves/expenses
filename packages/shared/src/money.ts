@@ -15,7 +15,7 @@ export const CURRENCY_CODES = Object.keys(Currencies).filter(
 );
 
 export const ZCurrencyCode = z.string().length(3, {
-  message: "Currency must be a 3-letter ISO 4217 code",
+  error: "Currency must be a 3-letter ISO 4217 code",
 });
 
 export const ZMoney = z.object({

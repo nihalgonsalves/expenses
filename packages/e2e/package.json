@@ -12,7 +12,7 @@
   "devDependencies": {
     "@nihalgonsalves/expenses-backend": "workspace:*",
     "@nihalgonsalves/expenses-shared": "workspace:*",
-    "@playwright/test": "1.64.1",
+    "@playwright/test": "1.65.2",
     "zod": "4.6.7"
   }
 }

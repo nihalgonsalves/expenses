@@ -1,6 +1,5 @@
 import { wrapFetchWithSentry } from "@sentry/tanstackstart-react";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
-import { FastResponse } from "srvx";
 import { z } from "zod";
 import { config } from "@nihalgonsalves/expenses-backend/src/config";
 import { config as frontendConfig } from "./config";
@@ -11,8 +10,6 @@ import {
   themeColors,
   ZTheme,
 } from "@nihalgonsalves/expenses-shared/types/theme";
-
-globalThis.Response = FastResponse;
 
 const handleManifestRequest = async (request: Request) => {
   const backend = await getBackendWebApp();

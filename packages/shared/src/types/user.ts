@@ -14,22 +14,22 @@ export type JWTToken = z.infer<typeof ZJWTToken>;
 
 export const ZCreateUserInput = z.object({
   name: z.string().min(1, {
-    message: "Name cannot be empty",
+    error: "Name cannot be empty",
   }),
   email: z.email({
-    message: "Invalid email",
+    error: "Invalid email",
   }),
-  password: z.string().min(1, { message: "Password is required" }),
+  password: z.string().min(1, { error: "Password is required" }),
 });
 export type CreateUserInput = z.infer<typeof ZCreateUserInput>;
 
 export const ZUpdateUserInput = z
   .object({
     name: z.string().min(1, {
-      message: "Name cannot be empty",
+      error: "Name cannot be empty",
     }),
     email: z.email({
-      message: "Invalid email",
+      error: "Invalid email",
     }),
     password: z.string().optional(),
     newPassword: z.string().optional(),

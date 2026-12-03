@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "include": ["./src/", "*.config.*"],
   "compilerOptions": {
+    "composite": true,
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "rewriteRelativeImportExtensions": true

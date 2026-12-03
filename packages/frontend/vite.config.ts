@@ -24,8 +24,6 @@ import { jsonCodec } from "@nihalgonsalves/expenses-shared/zod";
 const relativePath = (path: string) =>
   fileURLToPath(new URL(path, import.meta.url).toString());
 
-let swGenerated = false;
-
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   resolve: {
@@ -92,14 +90,9 @@ export default defineConfig(({ mode }) => ({
     !process.env["VITE_STORYBOOK"] &&
       mode === "production" && {
         name: "generate-sw-on-build",
+        applyToEnvironment: (environment: { name: string }) =>
+          environment.name === "client",
         async closeBundle() {
-          // Vite runs in three steps: Client, SSR, Nitro output.
-          // We only want to run after the client bundle.
-          // Running it later results in a race condition
-          if (swGenerated) {
-            return;
-          }
-          swGenerated = true;
           await generateSw();
         },
       },
@@ -135,7 +128,7 @@ export default defineConfig(({ mode }) => ({
           },
         },
       }),
-    react({ compiler: { logDiagnostics: false } }),
+    react({ compiler: { reportDiagnostics: false } }),
     !process.env["VITE_STORYBOOK"] &&
       process.env["VITE_COVERAGE"] &&
       IstanbulPlugin({

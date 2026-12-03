@@ -30,12 +30,7 @@ const RetryErrorButton = ({ reset }: { reset: () => void }) => {
 
 export const ErrorBoundary = ({ children }: { children: ReactNode }) => (
   <Sentry.ErrorBoundary
-    fallback={({
-      error,
-      componentStack,
-      // oxlint-disable typescript/unbound-method
-      resetError,
-    }) => {
+    fallback={({ error, componentStack, resetError }) => {
       const errorMessage =
         error instanceof Error
           ? error.message

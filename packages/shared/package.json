@@ -7,7 +7,6 @@
     "./zod": "./src/zod.ts",
     "./money": "./src/money.ts",
     "./errors": "./src/errors.ts",
-    "./routes": "./src/routes.ts",
     "./simplify-balances": "./src/simplify-balances.ts",
     "./types/transaction": "./src/types/transaction.ts",
     "./types/transaction-draft": "./src/types/transaction-draft.ts",
@@ -26,6 +25,6 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "vitest": "5.0.5"
+    "vitest": "5.1.2"
   }
 }

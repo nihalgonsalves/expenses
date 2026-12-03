@@ -113,8 +113,8 @@ const formSchema = ZCreatePersonalSheetTransactionInput.extend(
       .string("Currency is required")
       .min(1, "Currency is required")
       .optional(),
-    amount: z.number().positive({ message: "Amount is required" }),
-    dateTime: z.string().min(1, { message: "Date & Time is required" }),
+    amount: z.number().positive({ error: "Amount is required" }),
+    dateTime: z.string().min(1, { error: "Date & Time is required" }),
   });
 
 // we need a PlainDate for useCurrencyConversion but if a user hits backspace on

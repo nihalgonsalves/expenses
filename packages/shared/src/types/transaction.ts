@@ -8,9 +8,9 @@ const ZCreateSheetTransactionInput = z.object({
   type: z.enum(["EXPENSE", "INCOME"]),
   money: ZMoney,
   originalMoney: ZMoney.optional(),
-  spentAt: z.string().min(1, { message: "Required" }),
+  spentAt: z.string().min(1, { error: "Required" }),
   description: z.string(),
-  category: z.string().min(1, { message: "Required" }),
+  category: z.string().min(1, { error: "Required" }),
 });
 
 export type CreateSheetTransactionInput = z.infer<
@@ -106,8 +106,8 @@ export const ZCreateSheetTransactionResponse = z.object({
 
 export const ZCreateGroupSheetSettlementInput = z.object({
   groupSheetId: z.string().min(1),
-  fromId: z.string().min(1, { message: "Sender is required" }),
-  toId: z.string().min(1, { message: "Recipient is required" }),
+  fromId: z.string().min(1, { error: "Sender is required" }),
+  toId: z.string().min(1, { error: "Recipient is required" }),
   money: ZMoney,
 });
 

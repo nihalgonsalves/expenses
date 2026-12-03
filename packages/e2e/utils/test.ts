@@ -72,6 +72,11 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       });
     });
 
+    // Chromium's headless shell fires `beforeinstallprompt`
+    await context.addInitScript(() => {
+      sessionStorage.setItem("pwa-hide-install", "true");
+    });
+
     await context.addInitScript(() => {
       window.addEventListener("beforeunload", () => {
         globalThis.collectIstanbulCoverage(

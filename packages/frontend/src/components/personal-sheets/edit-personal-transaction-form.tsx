@@ -57,7 +57,7 @@ const formSchema = ZUpdatePersonalSheetTransactionInput.omit({
     .string("Currency is required")
     .min(1, "Currency is required")
     .optional(),
-  amount: z.number().positive({ message: "Amount is required" }),
+  amount: z.number().positive({ error: "Amount is required" }),
 });
 
 const EditPersonalTransactionForm = ({
