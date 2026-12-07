@@ -1,4 +1,3 @@
-import { fileURLToPath } from "url";
 import { z } from "zod";
 import { codecovVitePlugin } from "@codecov/vite-plugin";
 import { sentryTanstackStart } from "@sentry/tanstackstart-react/vite";
@@ -21,16 +20,8 @@ import { SERVICE_WORKER_CSP } from "./src/csp.ts";
 import { trustedTypesPlugin } from "./bin/trusted-types-plugin.ts";
 import { jsonCodec } from "@nihalgonsalves/expenses-shared/zod";
 
-const relativePath = (path: string) =>
-  fileURLToPath(new URL(path, import.meta.url).toString());
-
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
-  resolve: {
-    alias: {
-      "#": relativePath("./src"),
-    },
-  },
   build: {
     target: "es2025",
     sourcemap: true,
