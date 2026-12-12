@@ -6,7 +6,8 @@ import {
   type PostgresQueueBackend,
 } from "bullmq";
 import type { Pool } from "pg";
-import webPush, {
+import {
+  sendNotification,
   WebPushError,
   type PushSubscription,
   type RequestOptions,
@@ -110,13 +111,9 @@ export class NotificationDispatchQueue implements INotificationDispatchWorker {
     const baseResult = { id: subscriptionId, userId };
 
     try {
-      await webPush.sendNotification(
-        pushSubscription,
-        JSON.stringify(payload),
-        {
-          vapidDetails: this.vapidDetails,
-        },
-      );
+      await sendNotification(pushSubscription, JSON.stringify(payload), {
+        vapidDetails: this.vapidDetails,
+      });
 
       return { ...baseResult, success: true };
     } catch (error) {

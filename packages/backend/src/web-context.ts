@@ -1,12 +1,10 @@
+/// <reference types="@simplewebauthn/server" />
+// TS2883: inferred better-auth types reference @simplewebauthn/server, which
+// must be resolvable from each file that exports them (also context.ts,
+// utils/auth.ts, test/get-api-caller.ts).
 import { makeCreateContext } from "./context.ts";
 import { closeBackendRuntime, createBackendWebRuntime } from "./runtime.ts";
 import { createAuth } from "./utils/auth.ts";
-
-// The inferred type of '...' cannot be named without a
-// reference to '...' from
-// '../../../backend/node_modules/@simplewebauthn/server/script'. This is likely
-// not portable. A type annotation is necessary.
-export type * from "@simplewebauthn/server";
 
 export const backendWebApp = await (async () => {
   const runtime = await createBackendWebRuntime();
