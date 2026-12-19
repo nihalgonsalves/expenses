@@ -1,3 +1,5 @@
+.release-please-manifest.json
+CHANGELOG.md
 packages/frontend/src/routeTree.gen.ts
 pnpm-lock.yaml
 pnpm-workspace.yaml

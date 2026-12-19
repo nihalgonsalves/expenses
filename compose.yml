@@ -10,14 +10,16 @@ x-build: &build
     - SENTRY_AUTH_TOKEN
     - SENTRY_ORG
     - SENTRY_PROJECT
+  labels:
+    org.opencontainers.image.source: https://github.com/nihalgonsalves/expenses
+    org.opencontainers.image.revision: ${GIT_COMMIT_SHA:-unknown}
 
 services:
   migrate:
+    image: ghcr.io/nihalgonsalves/expenses-migrate:${VERSION:-local}
     build:
       <<: *build
-      target: builder
-    working_dir: /opt/app/packages/backend
-    command: ["pnpm", "prisma", "migrate", "deploy"]
+      target: migrate
     restart: "no"
     depends_on:
       postgres:
@@ -26,6 +28,7 @@ services:
       - .env.app
 
   web:
+    image: ghcr.io/nihalgonsalves/expenses:${VERSION:-local}
     restart: unless-stopped
     depends_on: &depends_on
       migrate:

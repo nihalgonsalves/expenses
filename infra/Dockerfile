@@ -1,5 +1,7 @@
 # NODE_VERSION
-FROM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS builder
+FROM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS node
+
+FROM node AS pnpm
 
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 # "Pin versions in npm"
@@ -11,6 +13,28 @@ ENV PATH="$PNPM_HOME:$PATH"
 
 RUN mkdir -p /opt/app
 WORKDIR /opt/app
+
+FROM pnpm AS migrate-deps
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY ./patches/ ./patches/
+COPY ./packages/migrate/package.json ./packages/migrate/
+
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --prod --filter=@nihalgonsalves/expenses-migrate
+
+FROM node AS migrate
+
+WORKDIR /opt/app/packages/migrate
+
+COPY --from=migrate-deps /opt/app/ /opt/app/
+COPY ./packages/backend/prisma.config.ts ./
+COPY ./packages/backend/prisma/ ./prisma/
+
+USER 1000
+
+CMD ["node", "--run", "migrate"]
+
+FROM pnpm AS builder
 
 COPY package.json .
 COPY ./packages/frontend/package.json ./packages/frontend/

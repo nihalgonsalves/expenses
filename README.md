@@ -85,6 +85,15 @@ If using GitHub Codespaces or a Dev Container, skip to step 5.
    Login with `user@example.com` and `password1234` (see
    `packages/backend/bin/demo.ts` for more details)
 
+## Releases
+
+[release-please](https://github.com/googleapis/release-please) keeps a release PR open with the next version and its changelog. Merging it publishes that version of both images:
+
+- `ghcr.io/nihalgonsalves/expenses`: the app
+- `ghcr.io/nihalgonsalves/expenses-migrate`: runs the database migrations
+
+`feat`, `fix`, `perf`, `revert`, `security` and `build` commits trigger a release. Others, such as `chore`, don't.
+
 ## Additional deployment setup
 
 Docker build args:
