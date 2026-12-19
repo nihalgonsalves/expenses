@@ -6,7 +6,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  # Cancelling a release could leave it without images
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build:
@@ -154,3 +155,50 @@ jobs:
       - uses: codecov/codecov-action@v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [build, test-storybook, test-vitest, test-playwright]
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # release-please: create tags and GitHub releases
+      pull-requests: write # release-please: open and update the release PR
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      version: ${{ steps.release.outputs.version }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - uses: googleapis/release-please-action@v5.0.0
+        id: release
+
+  publish:
+    if: needs.release.outputs.release_created
+    needs: [release]
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+      - run: docker compose build migrate web
+        env:
+          GIT_COMMIT_SHA: ${{ needs.release.outputs.sha }}
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+      - run: docker login ghcr.io --username="$GITHUB_ACTOR" --password-stdin <<<"$GITHUB_TOKEN"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # A new version of the app is deployed as soon as it exists, so its migrations go first
+      - run: |
+          docker push "ghcr.io/nihalgonsalves/expenses-migrate:$VERSION"
+          docker push "ghcr.io/nihalgonsalves/expenses:$VERSION"

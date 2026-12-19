@@ -1,0 +1,11 @@
+{
+  "name": "@nihalgonsalves/expenses-migrate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "migrate": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "prisma": "7.10.1"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "e9353c64a86fb974a5ab9051dfb71c933626cd2b",
+  "initial-version": "1.0.0",
+  "changelog-sections": [
+    { "type": "feat", "section": "Features" },
+    { "type": "fix", "section": "Bug Fixes" },
+    { "type": "perf", "section": "Performance Improvements" },
+    { "type": "revert", "section": "Reverts" },
+    { "type": "security", "section": "Security" },
+    { "type": "build", "section": "Dependencies" }
+  ],
+  "packages": {
+    ".": {
+      "release-type": "node"
+    }
+  }
+}
