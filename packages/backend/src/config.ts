@@ -1,6 +1,6 @@
 import { jsonCodec } from "@nihalgonsalves/expenses-shared/zod";
 import type { GenericOAuthConfig } from "better-auth/plugins";
-import { default as webPush } from "web-push";
+import { generateVAPIDKeys } from "web-push";
 import { z } from "zod";
 const defaultSecret = "test-secret-hello-world-insecure";
 
@@ -161,7 +161,7 @@ const devOnlyDefault = <T extends z.ZodType>(
   defaultValue: z.output<T> extends undefined ? never : z.output<T>,
 ) => (IS_PROD ? type : type.default(defaultValue));
 
-const DEV_VAPID_KEYS = webPush.generateVAPIDKeys();
+const DEV_VAPID_KEYS = generateVAPIDKeys();
 
 const ZEnv = z.object({
   PUBLIC_ORIGIN: devOnlyDefault(

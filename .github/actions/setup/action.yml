@@ -5,6 +5,9 @@ runs:
   using: composite
   steps:
     - uses: jdx/mise-action@v5.2.2
+      with:
+        # avoid older node version below min engines
+        cache: false
 
     - id: pnpm-store
       shell: bash

@@ -1,3 +1,4 @@
+/// <reference types="@simplewebauthn/server" />
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { createPrisma, type PrismaClientType } from "../create-prisma.ts";

@@ -1,3 +1,4 @@
+/// <reference types="@simplewebauthn/server" />
 import { UAParser } from "ua-parser-js";
 import { config } from "./config.ts";
 import type { PrismaClientType } from "./create-prisma.ts";

@@ -22,9 +22,6 @@
     // extra files in shadcn components
     "packages/frontend/src/components/ui/**/*",
   ],
-  "ignoreDependencies": [
-    // type-aware linter, spawned by `oxlint --type-aware` from node_modules/.bin
-    "tsrs",
-  ],
+  "ignoreDependencies": [],
   "ignoreBinaries": [],
 }
