@@ -11,9 +11,15 @@ export default defineConfig({
   forbidOnly: !!process.env["CI"],
   retries: process.env["CI"] ? 2 : 0,
   ...(process.env["CI"] ? { workers: 1 } : {}),
-  reporter: [[process.env["CI"] ? "github" : "html"], ["line"]],
+  reporter: [
+    ["line"],
+    ["html"],
+    ...(process.env["CI"] ? ([["github"]] as const) : []),
+  ],
   use: {
     baseURL: "http://localhost:5173",
+    screenshot: "only-on-failure",
+    trace: "on-first-retry",
   },
   webServer: {
     reuseExistingServer: true,
