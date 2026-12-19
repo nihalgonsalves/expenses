@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/nihalgonsalves/expenses/compare/expenses-v1.0.0...expenses-v1.0.1) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** bump the all group ([#437](https://github.com/nihalgonsalves/expenses/issues/437)) ([b8681eb](https://github.com/nihalgonsalves/expenses/commit/b8681eba1109f5cd3e7463d5f36e5c86802bd267))
+
 ## 1.0.0 (2026-12-19)
 
 
