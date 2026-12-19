@@ -1,0 +1,25 @@
+name: upload-report
+description: Prepare an HTML test report for the publish-reports job to add to the pull request
+
+inputs:
+  name:
+    description: Name shown on the pull request
+    required: true
+  directory:
+    description: Directory with the report's index.html
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: node packages/e2e/bin/wrap-report.ts "$DIRECTORY" "pr-artifact/$NAME.html"
+      env:
+        DIRECTORY: ${{ inputs.directory }}
+        NAME: ${{ inputs.name }}
+
+    - uses: actions/upload-artifact@v7.0.2
+      with:
+        name: report-${{ inputs.name }}
+        path: pr-artifact/
+        retention-days: 1

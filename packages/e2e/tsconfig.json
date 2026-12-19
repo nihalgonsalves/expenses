@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["./src/", "./tests", "./utils/", "*.config.*"],
+  "include": ["./src/", "./tests", "./utils/", "./bin/", "*.config.*"],
   "references": [
     {
       "path": "../backend"

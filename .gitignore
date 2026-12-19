@@ -108,6 +108,11 @@ packages/frontend/stats.html
 # backend
 packages/backend/src/prisma
 
+# test reports
+vitest-report/
+pr-artifact/
+junit.xml
+
 # e2e
 packages/e2e/test-results/
 packages/e2e/playwright-report/
