@@ -1,8 +1,8 @@
 import type { Ref } from "react";
 import type { ControllerRenderProps } from "react-hook-form";
 
+import { getUserLanguage } from "../../utils/locale";
 import { CURRENCY_CODES } from "../../utils/money";
-import { getUserLanguage } from "../../utils/utils";
 import {
   Combobox,
   ComboboxCollection,

@@ -14,8 +14,8 @@ import {
 } from "react";
 
 import { useBreakpoint } from "../../utils/hooks/use-breakpoint";
+import { getUserLanguage } from "../../utils/locale";
 import { shortDateFormatter } from "../../utils/temporal";
-import { getUserLanguage } from "../../utils/utils";
 import type { SelectOption } from "../form/select";
 
 import { Button } from "./button";

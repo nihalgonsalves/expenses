@@ -8,7 +8,7 @@ import {
   moneyToDinero,
 } from "@nihalgonsalves/expenses-shared/money";
 
-import { getUserLanguage } from "./utils";
+import { getUserLanguage } from "./locale";
 
 export const CURRENCY_CODES = BACKEND_CURRENCY_CODES.filter((c) =>
   Intl.supportedValuesOf("currency").includes(c),
