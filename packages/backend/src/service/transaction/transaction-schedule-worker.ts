@@ -73,7 +73,7 @@ export class TransactionScheduleQueue {
   ): Promise<TransactionScheduleWorkerResult> {
     const schedulesToProcess =
       await this.prisma.orm.public.TransactionSchedule.where((s) =>
-        s.nextOccurrenceAt.lte(new Date(now.epochMilliseconds)),
+        s.nextOccurrenceAt.lte(now),
       )
         .include("sheet", (sheet) => sheet.include("participants"))
         .all();
@@ -111,7 +111,7 @@ export class TransactionScheduleQueue {
                 description: schedule.description,
                 amount: schedule.amount,
                 scale: schedule.scale,
-                spentAt: new Date(instance.toInstant().epochMilliseconds),
+                spentAt: instance.toInstant(),
               }));
 
             const createdCount = await this.prisma.transaction(
@@ -136,9 +136,7 @@ export class TransactionScheduleQueue {
                 await txClient.orm.public.TransactionSchedule.where({
                   id: schedule.id,
                 }).updateFirst({
-                  nextOccurrenceAt: new Date(
-                    nextOccurrenceAt.toInstant().epochMilliseconds,
-                  ),
+                  nextOccurrenceAt: nextOccurrenceAt.toInstant(),
                 });
 
                 return count;

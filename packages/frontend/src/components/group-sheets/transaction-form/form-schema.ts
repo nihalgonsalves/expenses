@@ -30,6 +30,8 @@ export const formSchema = ZCreateGroupSheetTransactionInput.omit({
   groupSheetId: true,
   splits: true,
 }).extend({
+  // the input's local date and time, converted when submitting
+  spentAt: z.string().min(1, { error: "Required" }),
   // can be blank when the user clears out the search box
   currencyCode: z
     .string("Currency is required")

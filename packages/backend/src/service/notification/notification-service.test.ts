@@ -17,9 +17,9 @@ import { createAuth } from "../../utils/auth.ts";
 
 import { NotificationDispatchWorker } from "./notification-dispatch-worker.ts";
 
-const prisma = await getPrisma();
+const prisma = getPrisma();
 const betterAuth = createAuth(prisma, new FakeEmailWorker());
-const pool = await getBullMQPool();
+const pool = getBullMQPool();
 const notificationDispatchService = new NotificationDispatchWorker(
   prisma,
   pool,

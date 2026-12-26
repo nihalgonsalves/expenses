@@ -136,6 +136,8 @@ export const columns = columnHelper.columns([
     cell: ({ row }) => (
       <span>{formatDateTimeRelative(row.original.spentAt)}</span>
     ),
+    sortFn: (a, b) =>
+      Temporal.Instant.compare(a.original.spentAt, b.original.spentAt),
   }),
   columnHelper.accessor("participants.id", {
     id: "participants",

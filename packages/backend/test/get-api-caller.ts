@@ -57,8 +57,8 @@ const noop = () => {
   // do nothing
 };
 
-const getTestCaller = async () => {
-  const prisma = await getPrisma();
+const getTestCaller = () => {
+  const prisma = getPrisma();
 
   const emailWorker = new FakeEmailWorker();
   const notificationDispatchService = new FakeNotificationDispatchService();
@@ -153,52 +153,42 @@ const apiCaller = (caller: { context: ContextObj }) => {
   return {
     transaction: {
       createPersonalSheetTransaction: async (
-        input: Parameters<
-          typeof transactionApi.createPersonalSheetTransaction
-        >[1],
+        input: z.input<typeof ZCreatePersonalSheetTransactionInput>,
       ) =>
         transactionApi.createPersonalSheetTransaction(
           authenticated(context),
           parse(ZCreatePersonalSheetTransactionInput, input),
         ),
       updatePersonalSheetTransaction: async (
-        input: Parameters<
-          typeof transactionApi.updatePersonalSheetTransaction
-        >[1],
+        input: z.input<typeof ZUpdatePersonalSheetTransactionInput>,
       ) =>
         transactionApi.updatePersonalSheetTransaction(
           authenticated(context),
           parse(ZUpdatePersonalSheetTransactionInput, input),
         ),
       createPersonalSheetTransactionSchedule: async (
-        input: Parameters<
-          typeof transactionApi.createPersonalSheetTransactionSchedule
-        >[1],
+        input: z.input<typeof ZCreatePersonalSheetTransactionScheduleInput>,
       ) =>
         transactionApi.createPersonalSheetTransactionSchedule(
           authenticated(context),
           parse(ZCreatePersonalSheetTransactionScheduleInput, input),
         ),
       batchCreatePersonalSheetTransactions: async (
-        input: Parameters<
-          typeof transactionApi.batchCreatePersonalSheetTransactions
-        >[1],
+        input: z.input<typeof ZBatchCreatePersonalSheetTransactionInput>,
       ) =>
         transactionApi.batchCreatePersonalSheetTransactions(
           authenticated(context),
           parse(ZBatchCreatePersonalSheetTransactionInput, input),
         ),
       createGroupSheetTransaction: async (
-        input: Parameters<typeof transactionApi.createGroupSheetTransaction>[1],
+        input: z.input<typeof ZCreateGroupSheetTransactionInput>,
       ) =>
         transactionApi.createGroupSheetTransaction(
           authenticated(context),
           parse(ZCreateGroupSheetTransactionInput, input),
         ),
       replaceGroupSheetTransaction: async (
-        input: Parameters<
-          typeof transactionApi.replaceGroupSheetTransaction
-        >[1],
+        input: z.input<typeof ZReplaceGroupSheetTransactionInput>,
       ) =>
         transactionApi.replaceGroupSheetTransaction(
           authenticated(context),
@@ -233,7 +223,7 @@ const apiCaller = (caller: { context: ContextObj }) => {
           parse(transactionApi.ZGetTransactionInput, input),
         ),
       getAllUserTransactions: async (
-        input: Parameters<typeof transactionApi.getAllUserTransactions>[1],
+        input: z.input<typeof ZGetAllUserTransactionsInput>,
       ) =>
         transactionApi.getAllUserTransactions(
           authenticated(context),
@@ -428,8 +418,8 @@ const apiCaller = (caller: { context: ContextObj }) => {
   };
 };
 
-export const getApiCaller = async () => {
-  const caller = await getTestCaller();
+export const getApiCaller = () => {
+  const caller = getTestCaller();
   return {
     ...caller,
     usePublicCaller: (...args: Parameters<typeof caller.usePublicCaller>) =>

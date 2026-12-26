@@ -1,42 +1,37 @@
-// https://pris.ly/d/prisma-schema
-
-generator client {
-  provider        = "prisma-client"
-  output          = "../../src/prisma/"
-  previewFeatures = ["nativeDistinct", "relationJoins"]
+// use prisma-8
+capabilities {
+  +postgres18
+  +postgresDriver
 }
 
-datasource db {
-  provider = "postgresql"
+types {
+  CreatedAt = TimestamptzTemporal @default(now()) @onCreate(now())
+  UpdatedAt = TimestamptzTemporal @onCreate(now()) @onUpdate(now())
 }
 
 model NotificationSubscription {
-  id        String   @id
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
-
-  user   User   @relation(fields: [userId], references: [id])
-  userId String @map("user_id")
-
+  id          String    @id
+  createdAt   CreatedAt @map("created_at")
+  updatedAt   UpdatedAt @map("updated_at")
+  userId      String    @map("user_id")
   description String
+  endpoint    String
+  keyAuth     String    @map("key_auth")
+  keyP256dh   String    @map("key_p256dh")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
-  endpoint  String @unique
-  keyAuth   String @map("key_auth")
-  keyP256dh String @map("key_p256dh")
-
+  @@index([endpoint], map: "notification_subscriptions_endpoint_key", unique: true)
   @@map("notification_subscriptions")
 }
 
 model Sheet {
-  id        String   @id
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
-
-  type         SheetType
-  name         String
-  currencyCode String    @map("currency_code")
-  isArchived   Boolean   @default(false) @map("is_archived")
-
+  id                   String                @id
+  createdAt            CreatedAt             @map("created_at")
+  updatedAt            UpdatedAt             @map("updated_at")
+  type                 pg.enum(SheetType)
+  name                 String
+  currencyCode         String                @map("currency_code")
+  isArchived           Boolean               @default(false) @map("is_archived")
   participants         SheetMemberships[]
   transactions         Transaction[]
   transactionSchedules TransactionSchedule[]
@@ -44,166 +39,148 @@ model Sheet {
   @@map("sheets")
 }
 
-enum SheetType {
-  PERSONAL
-  GROUP
+native_enum SheetType {
+  PERSONAL = "PERSONAL"
+  GROUP = "GROUP"
 
   @@map("sheet_type")
 }
 
-enum SheetParticipantRole {
-  ADMIN
-  MEMBER
+native_enum SheetParticipantRole {
+  ADMIN = "ADMIN"
+  MEMBER = "MEMBER"
 
   @@map("sheet_participant_role")
 }
 
 model SheetMemberships {
-  participant   User   @relation(fields: [participantId], references: [id])
-  participantId String @map("participant_id")
+  participantId String                        @map("participant_id")
+  sheetId       String                        @map("sheet_id")
+  joinedAt      TimestamptzTemporal           @default(now()) @map("joined_at") @onCreate(now())
+  role          pg.enum(SheetParticipantRole) @default("MEMBER")
+  // The primary key starts with participantId, so it needs no index of its own
+  participant   User                          @relation(fields: [participantId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+  sheet         Sheet                         @relation(fields: [sheetId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  sheet   Sheet  @relation(fields: [sheetId], references: [id], onDelete: Cascade)
-  sheetId String @map("sheet_id")
-
-  joinedAt DateTime             @default(now()) @map("joined_at") @db.Timestamptz()
-  role     SheetParticipantRole @default(MEMBER)
-
-  @@id([participantId, sheetId], name: "sheetMembership")
+  @@id([participantId, sheetId])
   @@map("sheet_memberships")
 }
 
-// In the order the values have in existing databases, which Prisma 8 cannot change
-enum TransactionType {
-  EXPENSE
-  TRANSFER
-  INCOME
+// In the order the values have in existing databases
+native_enum TransactionType {
+  EXPENSE = "EXPENSE"
+  TRANSFER = "TRANSFER"
+  INCOME = "INCOME"
 
   @@map("transaction_type")
 }
 
 model Transaction {
-  id        String   @id
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+  id                    String                   @id
+  createdAt             CreatedAt                @map("created_at")
+  updatedAt             UpdatedAt                @map("updated_at")
+  type                  pg.enum(TransactionType)
+  sheetId               String                   @map("sheet_id")
+  category              String
+  description           String
+  amount                Int
+  scale                 Int(storage: int2)
+  spentAt               TimestamptzTemporal      @map("spent_at")
+  originalAmount        Int?                     @map("original_amount")
+  originalScale         Int(storage: int2)?      @map("original_scale")
+  originalCurrencyCode  String?                  @map("original_currency_code")
+  transactionScheduleId String?                  @map("transaction_schedule_id")
+  transactionEntries    TransactionEntry[]
+  sheet                 Sheet                    @relation(fields: [sheetId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "transactions_sheet_id_spent_at_idx")
+  transactionSchedule   TransactionSchedule?     @relation(fields: [transactionScheduleId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "transactions_transaction_schedule_id_spent_at_key")
 
-  type TransactionType
+  // Must match how Postgres prints it byte for byte, which `prisma contract infer` shows
+  @@check(expression: sql`(((original_amount IS NULL) AND (original_scale IS NULL) AND (original_currency_code IS NULL)) OR ((original_amount IS NOT NULL) AND (original_scale IS NOT NULL) AND (original_currency_code IS NOT NULL)))`, map: "transactions_original_money_all_or_none")
 
-  sheet   Sheet  @relation(fields: [sheetId], references: [id], onDelete: Cascade)
-  sheetId String @map("sheet_id")
-
-  category    String
-  description String
-  amount      Int
-  scale       Int      @db.SmallInt()
-  spentAt     DateTime @map("spent_at") @db.Timestamptz()
-
-  originalAmount       Int?    @map("original_amount")
-  originalScale        Int?    @map("original_scale") @db.SmallInt()
-  originalCurrencyCode String? @map("original_currency_code")
-
-  transactionEntries TransactionEntry[]
-
-  transactionSchedule   TransactionSchedule? @relation(fields: [transactionScheduleId], references: [id], onDelete: SetNull)
-  transactionScheduleId String?              @map("transaction_schedule_id")
-
-  @@unique([transactionScheduleId, spentAt])
+  @@index([sheetId, spentAt], map: "transactions_sheet_id_spent_at_idx")
+  @@index([transactionScheduleId, spentAt], map: "transactions_transaction_schedule_id_spent_at_key", unique: true)
   @@map("transactions")
 }
 
 model Category {
   id        String
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
-
-  user   User   @relation(fields: [userId], references: [id])
-  userId String @map("user_id")
-
-  emoji String?
+  createdAt CreatedAt @map("created_at")
+  updatedAt UpdatedAt @map("updated_at")
+  userId    String    @map("user_id")
+  emoji     String?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@id([id, userId])
-  @@index([userId])
+  @@index([userId], map: "categories_user_id_idx")
   @@map("categories")
 }
 
 model CategoryGroup {
-  id        String   @id
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
-
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId String @map("user_id")
-
+  id         String    @id
+  createdAt  CreatedAt @map("created_at")
+  updatedAt  UpdatedAt @map("updated_at")
+  userId     String    @map("user_id")
   name       String
   categories String[]
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  @@index([userId])
+  @@index([userId], map: "category_groups_user_id_idx")
   @@map("category_groups")
 }
 
 model TransactionSchedule {
-  id        String   @id
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
-
-  type    TransactionType
-  sheet   Sheet           @relation(fields: [sheetId], references: [id], onDelete: Cascade)
-  sheetId String          @map("sheet_id")
-
-  category    String
-  description String
-  amount      Int
-  scale       Int    @db.SmallInt()
-
-  rruleFreq String @map("rrule_freq")
-
-  nextOccurrenceAt   DateTime @map("next_occurrence_at") @db.Timestamptz()
-  nextOccurrenceTzId String   @map("next_occurrence_tz_id")
-
-  transactions Transaction[]
+  id                 String                   @id
+  createdAt          CreatedAt                @map("created_at")
+  updatedAt          UpdatedAt                @map("updated_at")
+  type               pg.enum(TransactionType)
+  sheetId            String                   @map("sheet_id")
+  category           String
+  description        String
+  amount             Int
+  scale              Int(storage: int2)
+  rruleFreq          String                   @map("rrule_freq")
+  nextOccurrenceAt   TimestamptzTemporal      @map("next_occurrence_at")
+  nextOccurrenceTzId String                   @map("next_occurrence_tz_id")
+  transactions       Transaction[]
+  sheet              Sheet                    @relation(fields: [sheetId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("transaction_schedule")
 }
 
 model TransactionEntry {
-  id String @id
-
-  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
-  transactionId String      @map("transaction_id")
-
-  user   User   @relation(fields: [userId], references: [id])
-  userId String @map("user_id")
-
-  amount Int
-  scale  Int @db.SmallInt()
+  id            String             @id
+  transactionId String             @map("transaction_id")
+  userId        String             @map("user_id")
+  amount        Int
+  scale         Int(storage: int2)
+  transaction   Transaction        @relation(fields: [transactionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user          User               @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@map("transaction_entries")
 }
 
-enum TransactionDraftSource {
-  APPLE_WALLET
+native_enum TransactionDraftSource {
+  APPLE_WALLET = "APPLE_WALLET"
 
   @@map("transaction_draft_source")
 }
 
 model TransactionDraft {
-  id        String   @id
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
-
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId String @map("user_id")
-
-  source   TransactionDraftSource
+  id           String                          @id
+  createdAt    CreatedAt                       @map("created_at")
+  updatedAt    UpdatedAt                       @map("updated_at")
+  userId       String                          @map("user_id")
+  source       pg.enum(TransactionDraftSource)
   // the unparsed request body, kept so that drafts can be re-parsed if the
   // source format changes
-  rawInput Json                   @map("raw_input")
-
+  rawInput     Json(storage: jsonb)            @map("raw_input")
   description  String?
   amount       Int?
-  scale        Int?     @db.SmallInt()
-  currencyCode String?  @map("currency_code")
-  spentAt      DateTime @map("spent_at") @db.Timestamptz()
+  scale        Int(storage: int2)?
+  currencyCode String?                         @map("currency_code")
+  spentAt      TimestamptzTemporal             @map("spent_at")
+  user         User                            @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  @@index([userId])
+  @@index([userId], map: "transaction_drafts_user_id_idx")
   @@map("transaction_drafts")
 }

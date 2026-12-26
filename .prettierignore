@@ -3,3 +3,4 @@ CHANGELOG.md
 packages/frontend/src/routeTree.gen.ts
 pnpm-lock.yaml
 pnpm-workspace.yaml
+packages/backend/prisma/schema/*.prisma

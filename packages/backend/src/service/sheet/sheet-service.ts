@@ -14,6 +14,7 @@ import type { DbWithModels, PrismaClientType } from "../../create-prisma.ts";
 import { SheetType, SheetParticipantRole } from "../../prisma-types.ts";
 import { generateId } from "../../utils/nanoid.ts";
 import { AppError, getInternalError } from "../../utils/errors.ts";
+import { textArrayParam } from "../../utils/prisma-params.ts";
 import type { TransactionService } from "../transaction/transaction-service.ts";
 import type { UserService } from "../user/user-service.ts";
 
@@ -121,15 +122,14 @@ export class SheetService {
   ) {
     if (supportedCurrencyCodes.length === 0) return [];
 
-    const strings = [
-      `
+    const plan = this.prismaClient.raw.sql`
       WITH accessible_sheets AS (
         SELECT sheets.id, sheets.currency_code, sheets.updated_at
         FROM sheets
         INNER JOIN sheet_memberships
           ON sheet_memberships.sheet_id = sheets.id
-        WHERE sheet_memberships.participant_id = `,
-      `),
+        WHERE sheet_memberships.participant_id = ${param(user.id, { codecId: "pg/text@1" })}
+      ),
       currency_usage AS (
         SELECT
           accessible_sheets.currency_code,
@@ -154,9 +154,7 @@ export class SheetService {
       )
       SELECT currency_code AS "currencyCode"
       FROM currency_usage
-      WHERE currency_code IN (`,
-      ...supportedCurrencyCodes.slice(1).map(() => ", "),
-      `)
+      WHERE currency_code = ANY(${textArrayParam(supportedCurrencyCodes)}::text[])
       GROUP BY currency_code
       ORDER BY
         SUM(transaction_count) DESC,
@@ -164,18 +162,7 @@ export class SheetService {
         SUM(sheet_count) DESC,
         currency_code ASC
       LIMIT 5
-    `,
-    ];
-    const template = Object.assign(strings, { raw: strings });
-
-    const plan = this.prismaClient.raw
-      .sql(
-        template,
-        param(user.id, { codecId: "pg/text@1" }),
-        ...supportedCurrencyCodes.map((code) =>
-          param(code, { codecId: "pg/text@1" }),
-        ),
-      )
+    `
       .returnsRow({ currencyCode: "pg/text@1" })
       .build();
 

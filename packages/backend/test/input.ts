@@ -1,9 +1,11 @@
 import { faker } from "@faker-js/faker";
 
+import type { z } from "zod";
+
 import type {
-  CreatePersonalSheetTransactionInput,
-  CreateGroupSheetTransactionInput,
-  CreatePersonalSheetTransactionScheduleInput,
+  ZCreatePersonalSheetTransactionInput,
+  ZCreateGroupSheetTransactionInput,
+  ZCreatePersonalSheetTransactionScheduleInput,
 } from "@nihalgonsalves/expenses-shared/types/transaction";
 
 export const createPersonalSheetTransactionInput = (
@@ -11,7 +13,7 @@ export const createPersonalSheetTransactionInput = (
   currencyCode: string,
   type: "EXPENSE" | "INCOME",
   amount = 100_00,
-): CreatePersonalSheetTransactionInput => ({
+): z.input<typeof ZCreatePersonalSheetTransactionInput> => ({
   personalSheetId,
   type,
   description: `test personal ${type.toLowerCase()}`,
@@ -26,7 +28,7 @@ export const createPersonalSheetTransactionScheduleInput = (
   type: "EXPENSE" | "INCOME",
   amount = 100_00,
   firstOccurrenceAt = Temporal.Now.zonedDateTimeISO(faker.location.timeZone()),
-): CreatePersonalSheetTransactionScheduleInput => ({
+): z.input<typeof ZCreatePersonalSheetTransactionScheduleInput> => ({
   personalSheetId,
   type,
   description: `test personal ${type.toLowerCase()}`,
@@ -47,7 +49,7 @@ export const createGroupSheetTransactionInput = (
   amount = 100_00,
   split1 = 25_00,
   split2 = 75_00,
-): CreateGroupSheetTransactionInput => ({
+): z.input<typeof ZCreateGroupSheetTransactionInput> => ({
   type,
   groupSheetId,
   description: `test group ${type.toLowerCase()}`,

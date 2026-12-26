@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import {
   type CreateAppleWalletDraftInput,
   type DeleteTransactionDraftInput,
@@ -17,13 +19,14 @@ const mapDraft = ({
   amount,
   scale,
   currencyCode,
-  spentAt,
+  rawInput,
   ...draft
 }: TransactionDraft) =>
-  ZTransactionDraft.parse({
+  z.encode(ZTransactionDraft, {
     ...draft,
     money: toDraftMoney({ amount, scale, currencyCode }),
-    spentAt: spentAt.toISOString(),
+    // Prisma's JSON type is readonly, Zod's isn't
+    rawInput: ZTransactionDraft.shape.rawInput.parse(rawInput),
   });
 
 export const createAppleWalletDraft = async (
@@ -34,7 +37,7 @@ export const createAppleWalletDraft = async (
     await ctx.transactionDraftService.createFromAppleWallet(
       ctx.user,
       input,
-      new Date(),
+      Temporal.Now.instant(),
     ),
   );
 

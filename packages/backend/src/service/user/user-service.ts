@@ -4,11 +4,10 @@ import type {
 } from "@nihalgonsalves/expenses-shared/types/category-group";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
-import { param } from "@prisma/orm-postgres/runtime";
-
 import type { DbWithModels, PrismaClientType } from "../../create-prisma.ts";
 import type { Sheet } from "../../prisma-types.ts";
 import { generateId } from "../../utils/nanoid.ts";
+import { textArrayParam } from "../../utils/prisma-params.ts";
 
 import { UserServiceError } from "./utils.ts";
 import type { BetterAuthInstance } from "../../utils/auth.ts";
@@ -145,24 +144,11 @@ export class UserService {
   }
 
   private categoryGroupsOverlapping(categories: string[]) {
-    return this.prismaClient.orm.public.CategoryGroup.where((c, { fns }) => {
-      const arrayLiteralParts = [
-        "ARRAY[",
-        ...categories.slice(1).map(() => ", "),
-        "]::text[]",
-      ];
-      const categoriesArray = fns
-        .raw(
-          Object.assign(arrayLiteralParts, { raw: arrayLiteralParts }),
-          ...categories.map((category) =>
-            param(category, { codecId: "pg/text@1" }),
-          ),
-        )
-        .returns("pg/text@1");
-      return fns.raw`${c.categories} && ${categoriesArray}`.returns(
+    return this.prismaClient.orm.public.CategoryGroup.where((c, { fns }) =>
+      fns.raw`${c.categories} && ${textArrayParam(categories)}::text[]`.returns(
         "pg/bool@1",
-      );
-    });
+      ),
+    );
   }
 
   private async ensureCategoriesAreUnassigned(

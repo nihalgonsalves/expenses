@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { ZCreateGroupSheetTransactionInput } from "@nihalgonsalves/expenses-shared/types/transaction";
+
 import {
   groupSheetFactory,
   notificationSubscriptionFactory,
@@ -17,7 +19,7 @@ import {
 import { TransactionDraftService } from "../transaction-draft/transaction-draft-service.ts";
 import { TransactionService } from "./transaction-service.ts";
 
-const prisma = await getPrisma();
+const prisma = getPrisma();
 const betterAuth = createAuth(prisma, new FakeEmailWorker());
 
 const currencyCode = "EUR";
@@ -68,12 +70,14 @@ describe("TransactionService", () => {
         user2: otherParticipant,
       } = await useSetup();
 
-      const input = createGroupSheetTransactionInput(
-        "EXPENSE",
-        groupSheet.id,
-        currencyCode,
-        creator.id,
-        otherParticipant.id,
+      const input = ZCreateGroupSheetTransactionInput.parse(
+        createGroupSheetTransactionInput(
+          "EXPENSE",
+          groupSheet.id,
+          currencyCode,
+          creator.id,
+          otherParticipant.id,
+        ),
       );
 
       await expect(
@@ -97,12 +101,14 @@ describe("TransactionService", () => {
         // user3 ignored, but important because it tests that the notification is not sent to them
       } = await useSetup();
 
-      const input = createGroupSheetTransactionInput(
-        "EXPENSE",
-        groupSheet.id,
-        currencyCode,
-        creator.id,
-        otherParticipant.id,
+      const input = ZCreateGroupSheetTransactionInput.parse(
+        createGroupSheetTransactionInput(
+          "EXPENSE",
+          groupSheet.id,
+          currencyCode,
+          creator.id,
+          otherParticipant.id,
+        ),
       );
 
       const { id } = await transactionService.createGroupSheetTransaction(

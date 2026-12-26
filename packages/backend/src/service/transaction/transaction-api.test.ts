@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ZodError } from "zod";
 
 import type { Sheet } from "@nihalgonsalves/expenses-shared/types/sheet";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
@@ -18,7 +19,7 @@ import {
 import { TransactionType } from "../../prisma-types.ts";
 import { generateId } from "../../utils/nanoid.ts";
 
-const { prisma, betterAuth, useProtectedCaller } = await getApiCaller();
+const { prisma, betterAuth, useProtectedCaller } = getApiCaller();
 
 describe("createPersonalSheetTransaction", () => {
   it.each([
@@ -59,6 +60,29 @@ describe("createPersonalSheetTransaction", () => {
       { scale: 2, amount, userId: user.id },
     ]);
   });
+
+  it.each(["", "not a date", "2026-01-01T00:00:00Z"])(
+    "rejects %j as spentAt with a validation error",
+    async (spentAt) => {
+      const userAndCookie = await userFactory(prisma, betterAuth);
+      const caller = useProtectedCaller(userAndCookie);
+
+      const personalSheet = await personalSheetFactory(prisma, {
+        withOwnerId: userAndCookie.user.id,
+      });
+
+      await expect(
+        caller.transaction.createPersonalSheetTransaction({
+          ...createPersonalSheetTransactionInput(
+            personalSheet.id,
+            personalSheet.currencyCode,
+            "EXPENSE",
+          ),
+          spentAt,
+        }),
+      ).rejects.toThrow(ZodError);
+    },
+  );
 
   it("returns 400 if the transaction currency doesn't match", async () => {
     const userAndCookie = await userFactory(prisma, betterAuth);
@@ -392,7 +416,7 @@ describe("createPersonalSheetTransactionSchedule", () => {
         description: expect.stringMatching(/test personal (income|expense)/),
         amount: expectedAmount,
         scale: 2,
-        nextOccurrenceAt: expect.any(Date),
+        nextOccurrenceAt: expect.any(Temporal.Instant),
         nextOccurrenceTzId: expect.any(String),
         rruleFreq: "MONTHLY",
       });
@@ -1662,6 +1686,88 @@ describe("getParticipantSummaries", () => {
     await expect(
       caller.transaction.getParticipantSummaries(groupSheet.id),
     ).rejects.toThrow("Sheet not found");
+  });
+});
+
+describe("getFutureTransactions", () => {
+  it("returns the count and the last date of the user's future transactions", async () => {
+    const userAndCookie = await userFactory(prisma, betterAuth);
+    const { user: otherUser } = await userFactory(prisma, betterAuth);
+    const caller = useProtectedCaller(userAndCookie);
+
+    const [sheet, otherSheet] = await Promise.all([
+      personalSheetFactory(prisma, { withOwnerId: userAndCookie.user.id }),
+      personalSheetFactory(prisma, { withOwnerId: otherUser.id }),
+    ]);
+
+    const createTransaction = async (sheetId: string, spentAt: string) =>
+      prisma.orm.public.Transaction.create({
+        id: generateId(),
+        sheetId,
+        amount: -1_00,
+        scale: 2,
+        type: TransactionType.EXPENSE,
+        category: "other",
+        description: "",
+        spentAt: Temporal.Instant.from(spentAt),
+      });
+
+    await createTransaction(sheet.id, "2020-01-01T00:00:00Z");
+    await createTransaction(sheet.id, "2100-02-01T00:00:00Z");
+    await createTransaction(sheet.id, "2100-01-01T00:00:00Z");
+    await createTransaction(otherSheet.id, "2100-03-01T00:00:00Z");
+
+    await expect(caller.transaction.getFutureTransactions()).resolves.toEqual({
+      count: 2,
+      last: "2100-02-01T00:00:00Z",
+    });
+  });
+
+  it("returns no date if there are no future transactions", async () => {
+    const caller = useProtectedCaller(await userFactory(prisma, betterAuth));
+
+    const response = await caller.transaction.getFutureTransactions();
+
+    expect(response.count).toBe(0);
+    expect(response.last).toBeUndefined();
+  });
+});
+
+describe("getSimplifiedBalances", () => {
+  it("adds up entries with different scales", async () => {
+    const userAndCookie = await userFactory(prisma, betterAuth);
+    const { user: member } = await userFactory(prisma, betterAuth);
+    const user = userAndCookie.user;
+    const caller = useProtectedCaller(userAndCookie);
+
+    const groupSheet = await groupSheetFactory(prisma, {
+      withOwnerId: user.id,
+      withParticipantIds: [member.id],
+      currencyCode: "EUR",
+    });
+
+    // the member owes 13.00 + 5 = 18.00
+    for (const money of [
+      { currencyCode: "EUR", amount: 13_00, scale: 2 },
+      { currencyCode: "EUR", amount: 5, scale: 0 },
+    ]) {
+      await caller.transaction.createGroupSheetSettlement({
+        groupSheetId: groupSheet.id,
+        fromId: user.id,
+        toId: member.id,
+        money,
+      });
+    }
+
+    await expect(
+      caller.transaction.getSimplifiedBalances(groupSheet.id),
+    ).resolves.toMatchObject([
+      {
+        from: { id: member.id },
+        to: { id: user.id },
+        money: { currencyCode: "EUR", amount: 18_00, scale: 2 },
+      },
+    ]);
   });
 });
 

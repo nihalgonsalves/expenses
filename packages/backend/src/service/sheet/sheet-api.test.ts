@@ -11,7 +11,7 @@ import { createGroupSheetTransactionInput } from "../../../test/input.ts";
 import { SheetParticipantRole } from "../../prisma-types.ts";
 import { generateId } from "../../utils/nanoid.ts";
 
-const { prisma, betterAuth, useProtectedCaller } = await getApiCaller();
+const { prisma, betterAuth, useProtectedCaller } = getApiCaller();
 
 describe("createPersonalSheet", () => {
   it("creates a sheet", async () => {
