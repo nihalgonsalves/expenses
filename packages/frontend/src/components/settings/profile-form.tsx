@@ -3,6 +3,8 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { ZName } from "@nihalgonsalves/expenses-shared/text";
+
 import { useCurrentUser } from "#/api/user.functions";
 import { useInvalidateRouter } from "#/api/use-invalidate-router.js";
 import { authClient } from "#/utils/auth.js";
@@ -19,7 +21,7 @@ import {
 import { Input } from "../ui/input";
 
 const ZNameFormValues = z.object({
-  name: z.string().min(1, "Name is required"),
+  name: ZName,
 });
 
 const NameCard = ({ name }: { name: string }) => {

@@ -48,6 +48,20 @@ describe("createAppleWalletDraft", () => {
     expect(draft).toMatchObject({ money: null, description: "Lidl" });
   });
 
+  it("stores a description that is valid for a transaction", async () => {
+    const caller = useProtectedCaller(await userFactory(prisma, betterAuth));
+
+    const draft = await caller.transactionDraft.createAppleWalletDraft({
+      amount: "12,34 €",
+      merchant: "Cafe\nBerlin",
+    });
+
+    expect(draft).toMatchObject({
+      description: "Cafe Berlin",
+      rawInput: { merchant: "Cafe\nBerlin" },
+    });
+  });
+
   it("notifies the user about the new draft", async () => {
     const authUser = await userFactory(prisma, betterAuth);
     const caller = useProtectedCaller(authUser);

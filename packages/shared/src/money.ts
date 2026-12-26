@@ -14,17 +14,37 @@ export const CURRENCY_CODES = Object.keys(Currencies).filter(
   (code) => code.length === 3,
 );
 
-export const ZCurrencyCode = z.string().length(3, {
-  error: "Currency must be a 3-letter ISO 4217 code",
-});
+export const ZCurrencyCode = z
+  .string()
+  .refine((code) => CURRENCY_CODES.includes(code), {
+    error: "Currency must be a supported ISO 4217 code",
+  });
+
+// The highest exponent of any currency in dinero.js
+export const MAX_SCALE = 4;
+
+// Amounts are stored as a Postgres `integer`
+export const MAX_AMOUNT = 2_147_483_647;
 
 export const ZMoney = z.object({
   amount: z.number().int(),
-  scale: z.number().int().nonnegative(),
+  scale: z.number().int().nonnegative().max(MAX_SCALE),
   currencyCode: ZCurrencyCode,
 });
 
 export type Money = z.infer<typeof ZMoney>;
+
+/**
+ * A single amount entered by a user. `ZMoney` is also used for balances, which
+ * can be negative, and are sums that can exceed `MAX_AMOUNT`.
+ */
+export const ZMoneyInput = ZMoney.extend({
+  amount: z
+    .number()
+    .int()
+    .nonnegative({ error: "Amount must be absolute" })
+    .max(MAX_AMOUNT, { error: "Amount is too large" }),
+});
 
 export type Currency = { code: string; base: number; exponent: number };
 

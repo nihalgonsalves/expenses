@@ -1,3 +1,4 @@
+import { toDescription } from "@nihalgonsalves/expenses-shared/text";
 import type { CreateAppleWalletDraftInput } from "@nihalgonsalves/expenses-shared/types/transaction-draft";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
@@ -44,7 +45,8 @@ export class TransactionDraftService {
           (entry): entry is [string, string] => entry[1] !== undefined,
         ),
       ),
-      description: input.merchant ?? null,
+      description:
+        input.merchant === undefined ? null : toDescription(input.merchant),
       amount: parsed?.amount ?? null,
       scale: parsed?.scale ?? null,
       currencyCode: parsed?.currencyCode ?? null,

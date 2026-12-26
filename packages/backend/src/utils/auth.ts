@@ -7,6 +7,7 @@ import type { IEmailWorker } from "../service/email/email-worker.ts";
 import { admin, genericOAuth, emailOTP, testUtils } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
 import { apiKey } from "@better-auth/api-key";
+import { toName } from "@nihalgonsalves/expenses-shared/text";
 import { durationSeconds } from "./temporal.ts";
 
 export const getBearerApiKey = (headers: Headers) => {
@@ -35,6 +36,26 @@ export const createAuth = (
     user: {
       changeEmail: {
         enabled: true,
+      },
+    },
+    // Names are cleaned up instead of rejected, since they can also come from an
+    // OAuth provider, or be empty for email OTP sign-ups
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user: { name?: string; email: string }) => ({
+            data: {
+              name:
+                toName(user.name ?? "") ||
+                toName(user.email.replace(/@.*$/, "")),
+            },
+          }),
+        },
+        update: {
+          before: async (user) => ({
+            data: { name: toName(user.name ?? "") || undefined },
+          }),
+        },
       },
     },
     account: {

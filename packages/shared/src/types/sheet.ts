@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { ZCurrencyCode } from "../money.ts";
+import { ZName } from "../text.ts";
 
 export const ZSheetType = z.union([z.literal("PERSONAL"), z.literal("GROUP")]);
 export type SheetType = z.infer<typeof ZSheetType>;
@@ -8,7 +9,7 @@ export type SheetType = z.infer<typeof ZSheetType>;
 export const ZSheet = z.object({
   id: z.string().min(1),
   type: ZSheetType,
-  name: z.string().min(1),
+  name: ZName,
   currencyCode: ZCurrencyCode,
   isArchived: z.boolean(),
 });
@@ -32,20 +33,20 @@ export type GroupSheetWithParticipants = z.infer<
 >;
 
 export const ZCreateGroupSheetInput = z.object({
-  name: z.string().min(1, { error: "Name is required" }),
-  currencyCode: z.string().length(3, { error: "Currency code is required" }),
+  name: ZName,
+  currencyCode: ZCurrencyCode,
 });
 export type CreateGroupSheetInput = z.infer<typeof ZCreateGroupSheetInput>;
 
 export const ZUpdateSheetInput = z.object({
   id: z.string().min(1),
-  name: z.string().min(1, { error: "Name is required" }),
+  name: ZName,
 });
 export type UpdateSheetInput = z.infer<typeof ZUpdateSheetInput>;
 
 export const ZAddGroupSheetMemberInput = z.object({
   groupSheetId: z.string().min(1),
-  name: z.string().min(1, { error: "Name is required" }),
+  name: ZName,
   email: z.email({ error: "Invalid email address" }),
 });
 export type AddGroupSheetMemberInput = z.infer<
@@ -69,8 +70,8 @@ export const ZSheetsResponse = z.array(
 export type SheetsResponse = z.infer<typeof ZSheetsResponse>;
 
 export const ZCreatePersonalSheetInput = z.object({
-  name: z.string().min(1, { error: "Name is required" }),
-  currencyCode: z.string().length(3, { error: "Currency code is required" }),
+  name: ZName,
+  currencyCode: ZCurrencyCode,
 });
 export type CreatePersonalSheetInput = z.infer<
   typeof ZCreatePersonalSheetInput

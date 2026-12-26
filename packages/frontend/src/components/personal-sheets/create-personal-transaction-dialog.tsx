@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { Sheet } from "@nihalgonsalves/expenses-shared/types/sheet";
 import {
   ZCreatePersonalSheetTransactionScheduleInput,
+  ZFirstOccurrenceAt,
   ZCreatePersonalSheetTransactionInput,
   ZRecurrenceRule,
   type RecurrenceFrequency,
@@ -115,6 +116,21 @@ const formSchema = ZCreatePersonalSheetTransactionInput.extend(
       .optional(),
     amount: z.number().positive({ error: "Amount is required" }),
     dateTime: z.string().min(1, { error: "Date & Time is required" }),
+  })
+  .superRefine(({ recurrenceRule, dateTime }, ctx) => {
+    if (!recurrenceRule?.freq || !dateTime) return;
+
+    const { error } = ZFirstOccurrenceAt.safeParse(
+      dateTimeLocalToZonedISOString(dateTime),
+    );
+
+    if (error) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["dateTime"],
+        message: error.issues[0]?.message,
+      });
+    }
   });
 
 // we need a PlainDate for useCurrencyConversion but if a user hits backspace on

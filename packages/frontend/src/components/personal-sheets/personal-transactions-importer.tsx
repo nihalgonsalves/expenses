@@ -6,8 +6,14 @@ import Papa from "papaparse";
 import { useId, useState, type ChangeEventHandler } from "react";
 import { z } from "zod";
 
+import { MAX_SCALE } from "@nihalgonsalves/expenses-shared/money";
 import type { Sheet } from "@nihalgonsalves/expenses-shared/types/sheet";
-import type { CreateSheetTransactionInput } from "@nihalgonsalves/expenses-shared/types/transaction";
+import { toDescription } from "@nihalgonsalves/expenses-shared/text";
+import {
+  MAX_BATCH_TRANSACTIONS,
+  ZCreateSheetTransactionInput,
+  type CreateSheetTransactionInput,
+} from "@nihalgonsalves/expenses-shared/types/transaction";
 
 import { currencyConversionQueries } from "../../api/currency-conversion.functions";
 import { useQueryClient } from "../../api/query-client";
@@ -118,10 +124,6 @@ const amountFormatOptions: SelectOption<AmountFormat>[] = [
   },
 ];
 
-// Most currencies have 2 decimal places, some have 3.
-// Let's allow up to 4 decimal places to be safe.
-const MAX_PRECISION = 4;
-
 const parseAmount = (value: string, amountFormat: AmountFormat) => {
   const cleaner =
     amountFormat === "decimal-dot" || amountFormat === "decimal-dot-inverse"
@@ -135,7 +137,7 @@ const parseAmount = (value: string, amountFormat: AmountFormat) => {
 
   // unsure if this could actually be a non-string
   // oxlint-disable typescript/no-unnecessary-template-expression
-  const scale = Math.min(`${value}`.split(".")[1]?.length ?? 0, MAX_PRECISION);
+  const scale = Math.min(`${value}`.split(".")[1]?.length ?? 0, MAX_SCALE);
 
   const amount = Math.round(valueInt * Math.pow(10, scale));
   const normalizedAmount =
@@ -334,12 +336,12 @@ export const PersonalTransactionsImporter = ({
               : undefined;
 
             if (!amountValue) {
-              throw new Error("Missing amount");
+              return [];
             }
 
             const { amount, scale } = amountParser(amountValue);
 
-            return {
+            return ZCreateSheetTransactionInput.parse({
               type: amount < 0 ? "EXPENSE" : "INCOME",
               money: {
                 amount: Math.abs(amount),
@@ -348,13 +350,15 @@ export const PersonalTransactionsImporter = ({
               },
               spentAt: dateToISOString(dateValue ? dateParser(dateValue) : now),
               category: findCategory(categoryValue),
-              description: descriptionValue ?? "",
-            };
+              description: toDescription(descriptionValue ?? ""),
+            });
           } catch {
             return [];
           }
         })
       : [];
+
+  const hasTooManyRows = validRows.length > MAX_BATCH_TRANSACTIONS;
 
   const handleCreate = async () => {
     if (validRows.length === 0) {
@@ -562,6 +566,15 @@ export const PersonalTransactionsImporter = ({
               currencyCode={personalSheet.currencyCode}
             />
           ) : null}
+          {hasTooManyRows ? (
+            <Alert variant="destructive">
+              <AlertTitle>Too many transactions</AlertTitle>
+              <AlertDescription>
+                You can import up to {MAX_BATCH_TRANSACTIONS} transactions at
+                once. Split the file into smaller ones.
+              </AlertDescription>
+            </Alert>
+          ) : null}
           <div className="flex gap-4">
             <Button
               className="grow"
@@ -574,7 +587,7 @@ export const PersonalTransactionsImporter = ({
             </Button>
             <Button
               className="grow"
-              disabled={!amountField}
+              disabled={!amountField || hasTooManyRows}
               onClick={handleCreate}
             >
               Import all valid rows ({validRows.length} of {data?.length})

@@ -36,6 +36,12 @@ const zonedDateTimeFromDate = (date: Date, tzId: string) =>
     tzId,
   );
 
+const MAX_INSTANCES = 100;
+
+/**
+ * Returns at most `MAX_INSTANCES` past instances. If there are more,
+ * `nextOccurrenceAt` is in the past, and the next run continues from there.
+ */
 export const getRRuleInstancesTzAware = (
   transactionSchedule: Pick<
     TransactionSchedule,
@@ -67,7 +73,10 @@ export const getRRuleInstancesTzAware = (
       transactionSchedule.nextOccurrenceTzId,
     );
 
-    if (Temporal.ZonedDateTime.compare(instance, now) === -1) {
+    if (
+      tzAwarePastInstances.length < MAX_INSTANCES &&
+      Temporal.ZonedDateTime.compare(instance, now) === -1
+    ) {
       tzAwarePastInstances.push(instance);
       return true;
     } else {

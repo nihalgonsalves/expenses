@@ -55,14 +55,23 @@ export const createGroupSheetTransactionInput = (
   money: { amount, scale: 2, currencyCode },
   paidOrReceivedById,
   spentAt: Temporal.Now.zonedDateTimeISO().toString(),
-  splits: [
-    {
-      participantId: paidOrReceivedById,
-      share: { amount: split1, scale: 2, currencyCode },
-    },
-    {
-      participantId: otherId,
-      share: { amount: split2, scale: 2, currencyCode },
-    },
-  ],
+  // a participant can only have a single split
+  splits:
+    paidOrReceivedById === otherId
+      ? [
+          {
+            participantId: paidOrReceivedById,
+            share: { amount: split1 + split2, scale: 2, currencyCode },
+          },
+        ]
+      : [
+          {
+            participantId: paidOrReceivedById,
+            share: { amount: split1, scale: 2, currencyCode },
+          },
+          {
+            participantId: otherId,
+            share: { amount: split2, scale: 2, currencyCode },
+          },
+        ],
 });
