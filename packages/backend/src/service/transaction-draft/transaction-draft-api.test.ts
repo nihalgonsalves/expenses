@@ -13,7 +13,7 @@ import {
 } from "../../../test/input.ts";
 
 const { useProtectedCaller, prisma, betterAuth, notificationDispatchService } =
-  await getApiCaller();
+  getApiCaller();
 
 describe("createAppleWalletDraft", () => {
   it("creates a draft with the parsed amount and raw input", async () => {

@@ -19,7 +19,7 @@ import {
 import { TransactionDraftService } from "../transaction-draft/transaction-draft-service.ts";
 import { TransactionService } from "./transaction-service.ts";
 
-const prisma = await getPrisma();
+const prisma = getPrisma();
 const betterAuth = createAuth(prisma, new FakeEmailWorker());
 
 const currencyCode = "EUR";

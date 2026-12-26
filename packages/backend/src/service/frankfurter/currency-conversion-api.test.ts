@@ -7,7 +7,7 @@ import { createPersonalSheetTransactionInput } from "../../../test/input.ts";
 import { setupMockServer } from "../../../test/msw.ts";
 import { config } from "../../config.ts";
 
-const { prisma, betterAuth, useProtectedCaller } = await getApiCaller();
+const { prisma, betterAuth, useProtectedCaller } = getApiCaller();
 const mockServer = setupMockServer();
 const currenciesUrl = new URL(
   "/v2/currencies",

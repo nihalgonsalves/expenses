@@ -1,12 +1,11 @@
-import { afterAll, inject } from "vitest";
+import { afterAll } from "vitest";
 
-import { createBullMQPool, migrateBullMQ } from "../src/postgres.ts";
+import { createBullMQPool } from "../src/postgres.ts";
 
-export const getBullMQPool = async () => {
-  const connectionUri = new URL(inject("postgresConnectionUri"));
-  connectionUri.pathname = `/expenses-${process.env["VITEST_WORKER_ID"]}`;
-  const pool = createBullMQPool(connectionUri.toString());
+import { testDatabaseUri } from "./test-database-uri.ts";
+
+export const getBullMQPool = () => {
+  const pool = createBullMQPool(testDatabaseUri);
   afterAll(async () => pool.end());
-  await migrateBullMQ(pool);
   return pool;
 };

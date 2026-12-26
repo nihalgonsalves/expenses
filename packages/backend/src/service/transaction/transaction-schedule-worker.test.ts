@@ -14,9 +14,9 @@ import { closeWorker } from "../../start-workers.ts";
 import { TransactionScheduleWorker } from "./transaction-schedule-worker.ts";
 import { mapInputToCreatePersonalTransactionSchedule } from "./prisma-mappers.ts";
 
-const prisma = await getPrisma();
+const prisma = getPrisma();
 const betterAuth = createAuth(prisma, new FakeEmailWorker());
-const pool = await getBullMQPool();
+const pool = getBullMQPool();
 
 const getWorker = async () => {
   const worker = new TransactionScheduleWorker(prisma, pool);

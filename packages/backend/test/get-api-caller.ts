@@ -57,8 +57,8 @@ const noop = () => {
   // do nothing
 };
 
-const getTestCaller = async () => {
-  const prisma = await getPrisma();
+const getTestCaller = () => {
+  const prisma = getPrisma();
 
   const emailWorker = new FakeEmailWorker();
   const notificationDispatchService = new FakeNotificationDispatchService();
@@ -418,8 +418,8 @@ const apiCaller = (caller: { context: ContextObj }) => {
   };
 };
 
-export const getApiCaller = async () => {
-  const caller = await getTestCaller();
+export const getApiCaller = () => {
+  const caller = getTestCaller();
   return {
     ...caller,
     usePublicCaller: (...args: Parameters<typeof caller.usePublicCaller>) =>

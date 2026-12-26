@@ -5,7 +5,7 @@ import { getApiCaller } from "../../../test/get-api-caller.ts";
 import { createPersonalSheetTransactionInput } from "../../../test/input.ts";
 
 const { usePublicCaller, useProtectedCaller, prisma, betterAuth } =
-  await getApiCaller();
+  getApiCaller();
 
 describe("signOut", () => {
   it("signs a user out", async () => {
