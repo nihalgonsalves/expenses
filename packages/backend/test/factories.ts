@@ -4,7 +4,7 @@ import { CURRENCY_CODES } from "@nihalgonsalves/expenses-shared/money";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
 import type { PrismaClientType } from "../src/create-prisma.ts";
-import { SheetParticipantRole, SheetType } from "../src/prisma/client.ts";
+import { SheetParticipantRole, SheetType } from "../src/prisma-types.ts";
 import { generateId } from "../src/utils/nanoid.ts";
 
 import { getUserKeys } from "./web-push-utils.ts";
@@ -31,9 +31,9 @@ export const userFactory = async (
     }),
   );
 
-  const user = await prisma.user.findUniqueOrThrow({
-    where: { id: betterAuthUser.id },
-  });
+  const user = await prisma.orm.public.User.where({
+    id: betterAuthUser.id,
+  }).firstOrThrow();
 
   const { headers } = await testUtils.login({ userId: user.id });
   const cookieHeader = headers.get("cookie");
@@ -44,6 +44,33 @@ export const userFactory = async (
   return { user, cookieHeader };
 };
 
+type SheetParticipantInput = {
+  participantId: string;
+  role: SheetParticipantRole;
+};
+
+const createSheet = async (
+  prisma: PrismaClientType,
+  opts: {
+    type: SheetType;
+    name: string;
+    participants: SheetParticipantInput[];
+    currencyCode?: string;
+    isArchived?: boolean;
+  },
+) =>
+  prisma.orm.public.Sheet.create({
+    id: generateId(),
+    type: opts.type,
+    name: opts.name,
+    currencyCode: opts.currencyCode ?? currencyCodeFactory(),
+    isArchived: opts.isArchived ?? false,
+    // Prisma rejects an empty nested create
+    ...(opts.participants.length > 0
+      ? { participants: (p) => p.create(opts.participants) }
+      : {}),
+  });
+
 export const groupSheetFactory = async (
   prisma: PrismaClientType,
   opts: {
@@ -53,17 +80,17 @@ export const groupSheetFactory = async (
     isArchived?: boolean;
   } = {},
 ) => {
-  const createOptions = [];
+  const participants: SheetParticipantInput[] = [];
 
   if (opts.withOwnerId) {
-    createOptions.push({
+    participants.push({
       participantId: opts.withOwnerId,
       role: SheetParticipantRole.ADMIN,
     });
   }
 
   if (opts.withParticipantIds) {
-    createOptions.push(
+    participants.push(
       ...opts.withParticipantIds.map((participantId) => ({
         participantId,
         role: SheetParticipantRole.MEMBER,
@@ -71,17 +98,11 @@ export const groupSheetFactory = async (
     );
   }
 
-  return prisma.sheet.create({
-    data: {
-      id: generateId(),
-      type: SheetType.GROUP,
-      name: `${faker.location.city()} trip`,
-      currencyCode: opts.currencyCode ?? currencyCodeFactory(),
-      isArchived: opts.isArchived ?? false,
-      participants: {
-        create: createOptions,
-      },
-    },
+  return createSheet(prisma, {
+    ...opts,
+    type: SheetType.GROUP,
+    name: `${faker.location.city()} trip`,
+    participants,
   });
 };
 
@@ -93,26 +114,20 @@ export const personalSheetFactory = async (
     isArchived?: boolean;
   } = {},
 ) => {
-  const createOptions = [];
+  const participants: SheetParticipantInput[] = [];
 
   if (opts.withOwnerId) {
-    createOptions.push({
+    participants.push({
       participantId: opts.withOwnerId,
       role: SheetParticipantRole.ADMIN,
     });
   }
 
-  return prisma.sheet.create({
-    data: {
-      id: generateId(),
-      type: SheetType.PERSONAL,
-      name: "Personal expenses",
-      currencyCode: opts.currencyCode ?? currencyCodeFactory(),
-      isArchived: opts.isArchived ?? false,
-      participants: {
-        create: createOptions,
-      },
-    },
+  return createSheet(prisma, {
+    ...opts,
+    type: SheetType.PERSONAL,
+    name: "Personal expenses",
+    participants,
   });
 };
 
@@ -123,14 +138,12 @@ export const notificationSubscriptionFactory = async (
 ) => {
   const { auth, p256dh } = getUserKeys();
 
-  return prisma.notificationSubscription.create({
-    data: {
-      id: generateId(),
-      userId: user.id,
-      description: "Test",
-      endpoint: endpoint ?? `https://push.example.com/user/${user.id}`,
-      keyAuth: auth,
-      keyP256dh: p256dh,
-    },
+  return prisma.orm.public.NotificationSubscription.create({
+    id: generateId(),
+    userId: user.id,
+    description: "Test",
+    endpoint: endpoint ?? `https://push.example.com/user/${user.id}`,
+    keyAuth: auth,
+    keyP256dh: p256dh,
   });
 };

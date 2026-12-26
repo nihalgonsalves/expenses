@@ -1,8 +1,8 @@
 import type { CreateAppleWalletDraftInput } from "@nihalgonsalves/expenses-shared/types/transaction-draft";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
-import type { PrismaClientType } from "../../create-prisma.ts";
-import { Prisma, TransactionDraftSource } from "../../prisma/client.ts";
+import type { DbWithModels } from "../../create-prisma.ts";
+import { TransactionDraftSource } from "../../prisma-types.ts";
 import { AppError } from "../../utils/errors.ts";
 import { generateId } from "../../utils/nanoid.ts";
 import type { INotificationDispatchWorker } from "../notification/notification-dispatch-worker.ts";
@@ -13,11 +13,11 @@ import { parseFormattedAmount } from "./parse-formatted-amount.ts";
 class TransactionDraftServiceError extends AppError {}
 
 export class TransactionDraftService {
-  private prismaClient: Pick<PrismaClientType, "transactionDraft">;
+  private prismaClient: DbWithModels<"TransactionDraft">;
   private notificationDispatchWorker: INotificationDispatchWorker;
 
   constructor(
-    prismaClient: Pick<PrismaClientType, "transactionDraft">,
+    prismaClient: DbWithModels<"TransactionDraft">,
     notificationDispatchWorker: INotificationDispatchWorker,
   ) {
     this.prismaClient = prismaClient;
@@ -34,21 +34,21 @@ export class TransactionDraftService {
   ) {
     const parsed = parseFormattedAmount(input.amount);
 
-    const draft = await this.prismaClient.transactionDraft.create({
-      data: {
-        id: generateId(),
-        userId: user.id,
-        source: TransactionDraftSource.APPLE_WALLET,
-        // kept so that drafts can be re-parsed if the format changes
-        rawInput: Object.fromEntries(
-          Object.entries(input).filter(([, value]) => value !== undefined),
+    const draft = await this.prismaClient.orm.public.TransactionDraft.create({
+      id: generateId(),
+      userId: user.id,
+      source: TransactionDraftSource.APPLE_WALLET,
+      // kept so that drafts can be re-parsed if the format changes
+      rawInput: Object.fromEntries(
+        Object.entries(input).filter(
+          (entry): entry is [string, string] => entry[1] !== undefined,
         ),
-        description: input.merchant ?? null,
-        amount: parsed?.amount ?? null,
-        scale: parsed?.scale ?? null,
-        currencyCode: parsed?.currencyCode ?? null,
-        spentAt,
-      },
+      ),
+      description: input.merchant ?? null,
+      amount: parsed?.amount ?? null,
+      scale: parsed?.scale ?? null,
+      currencyCode: parsed?.currencyCode ?? null,
+      spentAt,
     });
 
     try {
@@ -66,33 +66,28 @@ export class TransactionDraftService {
   }
 
   async getDrafts(user: Pick<User, "id">) {
-    return this.prismaClient.transactionDraft.findMany({
-      where: { userId: user.id },
-      orderBy: { spentAt: "desc" },
-    });
+    return this.prismaClient.orm.public.TransactionDraft.where({
+      userId: user.id,
+    })
+      .orderBy((d) => d.spentAt.desc())
+      .all();
   }
 
   async deleteDraft(
     user: Pick<User, "id">,
     id: string,
-    prismaClient = this.prismaClient,
+    prismaClient: DbWithModels<"TransactionDraft"> = this.prismaClient,
   ) {
-    try {
-      await prismaClient.transactionDraft.delete({
-        where: { id, userId: user.id },
-      });
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2025"
-      ) {
-        throw new TransactionDraftServiceError({
-          code: "NOT_FOUND",
-          message: "Draft not found",
-        });
-      }
+    const deleted = await prismaClient.orm.public.TransactionDraft.where({
+      id,
+      userId: user.id,
+    }).deleteFirst();
 
-      throw error;
+    if (deleted === null) {
+      throw new TransactionDraftServiceError({
+        code: "NOT_FOUND",
+        message: "Draft not found",
+      });
     }
   }
 }

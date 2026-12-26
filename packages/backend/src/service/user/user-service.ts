@@ -4,8 +4,10 @@ import type {
 } from "@nihalgonsalves/expenses-shared/types/category-group";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
-import type { PrismaClientType } from "../../create-prisma.ts";
-import type { Sheet } from "../../prisma/client.ts";
+import { param } from "@prisma/orm-postgres/runtime";
+
+import type { DbWithModels, PrismaClientType } from "../../create-prisma.ts";
+import type { Sheet } from "../../prisma-types.ts";
 import { generateId } from "../../utils/nanoid.ts";
 
 import { UserServiceError } from "./utils.ts";
@@ -13,11 +15,13 @@ import type { BetterAuthInstance } from "../../utils/auth.ts";
 import type { IEmailWorker } from "../email/email-worker.ts";
 import { config } from "../../config.ts";
 
+type UserServiceDb = DbWithModels<
+  "User" | "Account" | "Sheet" | "Category" | "CategoryGroup"
+> &
+  Pick<PrismaClientType, "transaction">;
+
 export class UserService {
-  private prismaClient: Pick<
-    PrismaClientType,
-    "$transaction" | "user" | "account" | "sheet" | "category" | "categoryGroup"
-  >;
+  private prismaClient: UserServiceDb;
   private betterAuth: BetterAuthInstance;
   private emailWorker: IEmailWorker;
 
@@ -68,67 +72,96 @@ export class UserService {
   }
 
   async updateTheme(id: string, theme: string) {
-    return this.prismaClient.user.update({
-      where: { id },
-      data: {
-        theme,
-      },
+    return this.prismaClient.orm.public.User.where({ id }).updateFirst({
+      theme,
     });
   }
 
   async anonymizeUser(id: string, headers: Headers): Promise<string> {
     await this.betterAuth.api.revokeSessions({ headers });
 
-    const [{ id: deletedId }] = await this.prismaClient.$transaction([
-      this.prismaClient.user.update({
-        where: { id },
-        data: {
-          name: "Deleted User",
-          email: `deleted_${id}_${generateId()}@example.com`,
-        },
-      }),
-      this.prismaClient.account.deleteMany({
-        where: { userId: id },
-      }),
+    return this.prismaClient.transaction(async (txClient) => {
+      const updated = await txClient.orm.public.User.where({
+        id,
+      }).updateFirst({
+        name: "Deleted User",
+        email: `deleted_${id}_${generateId()}@example.com`,
+      });
+
+      if (updated === null) {
+        throw new UserServiceError({
+          code: "NOT_FOUND",
+          message: "User not found",
+        });
+      }
+
+      await txClient.orm.public.Account.where({
+        userId: id,
+      }).deleteAll();
       // TODO: access via sheetService
-      this.prismaClient.sheet.deleteMany({
-        where: {
-          type: "PERSONAL",
-          participants: { some: { participantId: id, role: "ADMIN" } },
-        },
-      }),
-    ]);
+      await txClient.orm.public.Sheet.where((s) => s.type.eq("PERSONAL"))
+        .where((s) => s.participants.some({ participantId: id, role: "ADMIN" }))
+        .deleteAll();
 
-    return deletedId;
-  }
-
-  async getCategories(user: User) {
-    return this.prismaClient.category.findMany({
-      where: { userId: user.id },
+      return updated.id;
     });
   }
 
-  async setCategoryEmoji(user: User, id: string, emoji: string | null) {
-    const where = { id_userId: { id, userId: user.id } };
+  async getCategories(user: User) {
+    return this.prismaClient.orm.public.Category.where({
+      userId: user.id,
+    }).all();
+  }
 
+  async setCategoryEmoji(user: User, id: string, emoji: string | null) {
     if (emoji !== null) {
-      return this.prismaClient.category.upsert({
-        where,
+      return this.prismaClient.orm.public.Category.upsert({
         update: { emoji },
         create: { id, emoji, userId: user.id },
       });
     } else {
-      return this.prismaClient.category.update({
-        where,
-        data: { emoji: null },
-      });
+      const updated = await this.prismaClient.orm.public.Category.where({
+        id,
+        userId: user.id,
+      }).updateFirst({ emoji: null });
+
+      if (updated === null) {
+        throw new UserServiceError({
+          code: "NOT_FOUND",
+          message: "Category not found",
+        });
+      }
+
+      return updated;
     }
   }
 
   async getCategoryGroups(user: User) {
-    return this.prismaClient.categoryGroup.findMany({
-      where: { userId: user.id },
-      orderBy: { name: "asc" },
+    return this.prismaClient.orm.public.CategoryGroup.where({
+      userId: user.id,
+    })
+      .orderBy((c) => c.name.asc())
+      .all();
+  }
+
+  private categoryGroupsOverlapping(categories: string[]) {
+    return this.prismaClient.orm.public.CategoryGroup.where((c, { fns }) => {
+      const arrayLiteralParts = [
+        "ARRAY[",
+        ...categories.slice(1).map(() => ", "),
+        "]::text[]",
+      ];
+      const categoriesArray = fns
+        .raw(
+          Object.assign(arrayLiteralParts, { raw: arrayLiteralParts }),
+          ...categories.map((category) =>
+            param(category, { codecId: "pg/text@1" }),
+          ),
+        )
+        .returns("pg/text@1");
+      return fns.raw`${c.categories} && ${categoriesArray}`.returns(
+        "pg/bool@1",
+      );
     });
   }
 
@@ -139,14 +172,15 @@ export class UserService {
   ) {
     if (categories.length === 0) return;
 
-    const assignedGroup = await this.prismaClient.categoryGroup.findFirst({
-      where: {
-        userId,
-        ...(categoryGroupId ? { id: { not: categoryGroupId } } : {}),
-        categories: { hasSome: categories },
-      },
-      select: { name: true },
-    });
+    const assignedGroup = await this.categoryGroupsOverlapping(categories)
+      .where({ userId })
+      .with((q) =>
+        categoryGroupId !== undefined
+          ? q.where((c) => c.id.neq(categoryGroupId))
+          : undefined,
+      )
+      .select("name")
+      .first();
 
     if (assignedGroup) {
       throw new UserServiceError({
@@ -159,8 +193,10 @@ export class UserService {
   async createCategoryGroup(user: User, input: CreateCategoryGroupInput) {
     await this.ensureCategoriesAreUnassigned(user.id, input.categories);
 
-    return this.prismaClient.categoryGroup.create({
-      data: { id: generateId(), userId: user.id, ...input },
+    return this.prismaClient.orm.public.CategoryGroup.create({
+      id: generateId(),
+      userId: user.id,
+      ...input,
     });
   }
 
@@ -171,10 +207,13 @@ export class UserService {
       input.id,
     );
 
-    const categoryGroup = await this.prismaClient.categoryGroup.findFirst({
-      where: { id: input.id, userId: user.id },
-      select: { id: true },
-    });
+    const categoryGroup =
+      await this.prismaClient.orm.public.CategoryGroup.where({
+        id: input.id,
+        userId: user.id,
+      })
+        .select("id")
+        .first();
 
     if (!categoryGroup) {
       throw new UserServiceError({
@@ -183,23 +222,26 @@ export class UserService {
       });
     }
 
-    return this.prismaClient.categoryGroup.update({
-      where: { id: categoryGroup.id },
-      data: { name: input.name, categories: input.categories },
+    return this.prismaClient.orm.public.CategoryGroup.where({
+      id: categoryGroup.id,
+    }).updateFirst({
+      name: input.name,
+      categories: input.categories,
     });
   }
 
   async deleteCategoryGroup(user: User, id: string) {
-    await this.prismaClient.categoryGroup.deleteMany({
-      where: { id, userId: user.id },
-    });
+    await this.prismaClient.orm.public.CategoryGroup.where({
+      id,
+      userId: user.id,
+    }).deleteAll();
   }
 
   async findByEmail(email: string) {
     try {
-      return await this.prismaClient.user.findUnique({
-        where: { email },
-      });
+      return await this.prismaClient.orm.public.User.where({
+        email,
+      }).first();
     } catch (error) {
       throw new UserServiceError({
         code: "INTERNAL_SERVER_ERROR",

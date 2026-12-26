@@ -45,7 +45,13 @@ export const makeCreateContext = (
     config.FRANKFURTER_BASE_URL,
   );
 
-  return async ({ req, resHeaders }: { req: Request; resHeaders: Headers }) => {
+  return async ({
+    req,
+    resHeaders,
+  }: {
+    req: Request;
+    resHeaders: Headers;
+  }): Promise<ContextObj> => {
     const appendHeaders = (headers: Headers) => {
       for (const [key, value] of headers.entries()) {
         if (key === "set-cookie") continue;
@@ -95,6 +101,24 @@ export const makeCreateContext = (
   };
 };
 
-export type ContextFn = ReturnType<typeof makeCreateContext>;
+// Declared explicitly (not inferred) so declaration output references them by
+// name. Inferred, the frontend's server functions make tsc expand the
+// better-auth and prisma client types, which hangs `tsc --build`.
+export type ContextObj = {
+  betterAuth: ReturnType<typeof createAuth>;
+  prisma: PrismaClientType;
+  user: User | null;
+  readonly userAgent: ReturnType<UAParser["getResult"]>;
+  userService: UserService;
+  sheetService: SheetService;
+  transactionService: TransactionService;
+  transactionDraftService: TransactionDraftService;
+  frankfurterService: FrankfurterService;
+  notificationSubscriptionService: NotificationService;
+  headers: Headers;
+  clearSiteData: () => void;
+};
 
-export type ContextObj = Awaited<ReturnType<ContextFn>>;
+export type AuthenticatedContextObj = {
+  user: User;
+} & ContextObj;

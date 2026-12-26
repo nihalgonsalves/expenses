@@ -29,9 +29,9 @@ describe("anonymizeUser", () => {
 
     expect(deletedUserId).toBe(user.id);
 
-    const deletedUser = await prisma.user.findUnique({
-      where: { id: user.id },
-    });
+    const deletedUser = await prisma.orm.public.User.where({
+      id: user.id,
+    }).first();
     expect(deletedUser).toMatchObject({
       id: user.id,
       name: "Deleted User",
@@ -71,13 +71,11 @@ describe("anonymizeUser", () => {
     await caller.user.anonymizeUser();
 
     await expect(
-      prisma.sheet.findFirst({
-        where: { id: personalSheet.id },
-      }),
+      prisma.orm.public.Sheet.where({ id: personalSheet.id }).first(),
     ).resolves.toBeNull();
 
     await expect(
-      prisma.transaction.findFirst({ where: { id: transaction.id } }),
+      prisma.orm.public.Transaction.where({ id: transaction.id }).first(),
     ).resolves.toBeNull();
   });
 });

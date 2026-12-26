@@ -1,6 +1,6 @@
 import type { NotificationPayload } from "@nihalgonsalves/expenses-shared/types/notification";
 
-import type { TransactionDraft } from "../../prisma/client.ts";
+import type { TransactionDraft } from "../../prisma-types.ts";
 
 /** `null` if the amount couldn't be parsed */
 export const toDraftMoney = ({

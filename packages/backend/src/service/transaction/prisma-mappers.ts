@@ -5,7 +5,11 @@ import type {
 } from "@nihalgonsalves/expenses-shared/types/transaction";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
-import type { Prisma } from "../../prisma/client.ts";
+import type {
+  TransactionEntryCreateInput,
+  TransactionScheduleCreateInput,
+  TransactionCreateInput,
+} from "../../prisma-types.ts";
 import { generateId } from "../../utils/nanoid.ts";
 
 const mapOriginalMoney = (
@@ -32,7 +36,7 @@ export const mapInputToCreatePersonalTransaction = (
   },
   personalSheet: Sheet,
   id = generateId(),
-): Prisma.TransactionUncheckedCreateInput => ({
+): TransactionCreateInput => ({
   id,
   sheetId: personalSheet.id,
   amount: input.type === "EXPENSE" ? -input.money.amount : input.money.amount,
@@ -40,14 +44,16 @@ export const mapInputToCreatePersonalTransaction = (
   type: input.type,
   category: input.category,
   description: input.description,
-  spentAt: Temporal.ZonedDateTime.from(input.spentAt).toInstant().toString(),
+  spentAt: new Date(
+    Temporal.ZonedDateTime.from(input.spentAt).toInstant().epochMilliseconds,
+  ),
   ...mapOriginalMoney(input),
 });
 
 export const mapInputToCreatePersonalTransactionSchedule = (
   input: Omit<CreatePersonalSheetTransactionScheduleInput, "personalSheetId">,
   personalSheet: Sheet,
-): Prisma.TransactionScheduleUncheckedCreateInput => {
+): TransactionScheduleCreateInput => {
   const firstOccurrenceAt = Temporal.ZonedDateTime.from(
     input.firstOccurrenceAt,
   );
@@ -62,14 +68,14 @@ export const mapInputToCreatePersonalTransactionSchedule = (
     description: input.description,
     rruleFreq: input.recurrenceRule.freq,
     nextOccurrenceTzId: firstOccurrenceAt.timeZoneId,
-    nextOccurrenceAt: firstOccurrenceAt.toInstant().toString(),
+    nextOccurrenceAt: new Date(firstOccurrenceAt.toInstant().epochMilliseconds),
   };
 };
 
 export const mapInputToCreatePersonalTransactionEntry = (
   input: Omit<CreatePersonalSheetTransactionInput, "personalSheetId">,
   user: User,
-): Omit<Prisma.TransactionEntryUncheckedCreateInput, "transactionId"> => ({
+): Omit<TransactionEntryCreateInput, "transactionId"> => ({
   id: generateId(),
   userId: user.id,
   amount: input.type === "EXPENSE" ? -input.money.amount : input.money.amount,

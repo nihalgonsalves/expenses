@@ -5,7 +5,7 @@ import {
   type RecurrenceFrequency,
 } from "@nihalgonsalves/expenses-shared/types/transaction";
 
-import type { TransactionSchedule } from "../../prisma/client.ts";
+import type { TransactionSchedule } from "../../prisma-types.ts";
 
 const frequencyToRRuleEnum: Record<RecurrenceFrequency, Frequency> = {
   WEEKLY: RRule.WEEKLY,

@@ -5,7 +5,7 @@ import {
 } from "@nihalgonsalves/expenses-shared/types/transaction-draft";
 
 import type { ContextObj } from "../../context.ts";
-import type { TransactionDraft } from "../../prisma/client.ts";
+import type { TransactionDraft } from "../../prisma-types.ts";
 
 import { toDraftMoney } from "./draft-mappers.ts";
 

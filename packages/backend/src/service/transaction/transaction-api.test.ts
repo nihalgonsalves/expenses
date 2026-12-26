@@ -15,7 +15,7 @@ import {
   createPersonalSheetTransactionInput,
   createPersonalSheetTransactionScheduleInput,
 } from "../../../test/input.ts";
-import { TransactionType } from "../../prisma/client.ts";
+import { TransactionType } from "../../prisma-types.ts";
 import { generateId } from "../../utils/nanoid.ts";
 
 const { prisma, betterAuth, useProtectedCaller } = await getApiCaller();
@@ -45,10 +45,11 @@ describe("createPersonalSheetTransaction", () => {
       id: expect.any(String),
     });
 
-    const transaction = await prisma.transaction.findUnique({
-      where: { id: response.id },
-      include: { transactionEntries: true },
-    });
+    const transaction = await prisma.orm.public.Transaction.where({
+      id: response.id,
+    })
+      .include("transactionEntries")
+      .first();
 
     expect(transaction).toMatchObject({
       type,
@@ -103,7 +104,7 @@ describe("createPersonalSheetTransaction", () => {
       await caller.transaction.createPersonalSheetTransaction(input);
 
     await expect(
-      prisma.transaction.findUniqueOrThrow({ where: { id } }),
+      prisma.orm.public.Transaction.where({ id }).firstOrThrow(),
     ).resolves.toMatchObject({
       originalAmount: -8_500_00,
       originalScale: 2,
@@ -197,9 +198,9 @@ describe("updatePersonalSheetTransaction", () => {
       ),
     );
 
-    const originalTransaction = await prisma.transaction.findUnique({
-      where: { id },
-    });
+    const originalTransaction = await prisma.orm.public.Transaction.where({
+      id,
+    }).first();
 
     const response = await caller.transaction.updatePersonalSheetTransaction({
       id,
@@ -215,10 +216,11 @@ describe("updatePersonalSheetTransaction", () => {
       id,
     });
 
-    const updatedTransaction = await prisma.transaction.findUnique({
-      where: { id: response.id },
-      include: { transactionEntries: true },
-    });
+    const updatedTransaction = await prisma.orm.public.Transaction.where({
+      id: response.id,
+    })
+      .include("transactionEntries")
+      .first();
 
     expect(updatedTransaction).toMatchObject({
       id,
@@ -285,6 +287,36 @@ describe("updatePersonalSheetTransaction", () => {
     ).rejects.toThrow("Transaction not found");
   });
 
+  it("returns 404 and changes nothing if the transaction is in another sheet", async () => {
+    const owner = await userFactory(prisma, betterAuth);
+    const ownerCaller = useProtectedCaller(owner);
+    const ownerSheet = await personalSheetFactory(prisma, {
+      withOwnerId: owner.user.id,
+      currencyCode: "EUR",
+    });
+    const { id } = await ownerCaller.transaction.createPersonalSheetTransaction(
+      createPersonalSheetTransactionInput(ownerSheet.id, "EUR", "EXPENSE"),
+    );
+
+    const otherUser = await userFactory(prisma, betterAuth);
+    const otherCaller = useProtectedCaller(otherUser);
+    const otherSheet = await personalSheetFactory(prisma, {
+      withOwnerId: otherUser.user.id,
+      currencyCode: "EUR",
+    });
+
+    await expect(
+      otherCaller.transaction.updatePersonalSheetTransaction({
+        id,
+        ...createPersonalSheetTransactionInput(otherSheet.id, "EUR", "INCOME"),
+      }),
+    ).rejects.toThrow("Transaction not found");
+
+    expect(
+      await prisma.orm.public.Transaction.where({ id }).first(),
+    ).toMatchObject({ sheetId: ownerSheet.id, type: "EXPENSE" });
+  });
+
   it("returns 404 if the personalSheet does not exist", async () => {
     const userAndCookie = await userFactory(prisma, betterAuth);
     const caller = useProtectedCaller(userAndCookie);
@@ -348,9 +380,9 @@ describe("createPersonalSheetTransactionSchedule", () => {
         id: expect.any(String),
       });
 
-      const transaction = await prisma.transactionSchedule.findUnique({
-        where: { id: response.id },
-      });
+      const transaction = await prisma.orm.public.TransactionSchedule.where({
+        id: response.id,
+      }).first();
 
       expect(transaction).toMatchObject({
         id: response.id,
@@ -462,9 +494,8 @@ describe("batchCreatePersonalSheetTransactions", () => {
       ],
     });
 
-    const transaction = await prisma.transaction.findFirst({
-      include: { transactionEntries: true },
-    });
+    const transaction =
+      await prisma.orm.public.Transaction.include("transactionEntries").first();
 
     expect(transaction).toMatchObject({
       type: TransactionType.EXPENSE,
@@ -473,6 +504,34 @@ describe("batchCreatePersonalSheetTransactions", () => {
     expect(transaction?.transactionEntries).toMatchObject([
       { scale: 2, amount: -100_00, userId: user.id },
     ]);
+  });
+
+  it("creates more transactions than fit in a single INSERT", async () => {
+    const userAndCookie = await userFactory(prisma, betterAuth);
+    const caller = useProtectedCaller(userAndCookie);
+    const personalSheet = await personalSheetFactory(prisma, {
+      withOwnerId: userAndCookie.user.id,
+    });
+    const transaction = createPersonalSheetTransactionInput(
+      personalSheet.id,
+      personalSheet.currencyCode,
+      "EXPENSE",
+    );
+
+    await caller.transaction.batchCreatePersonalSheetTransactions({
+      personalSheetId: personalSheet.id,
+      transactions: Array.from({ length: 7000 }, () => transaction),
+    });
+
+    const transactions = await prisma.orm.public.Transaction.aggregate((a) => ({
+      count: a.count(),
+    }));
+    const entries = await prisma.orm.public.TransactionEntry.aggregate((a) => ({
+      count: a.count(),
+    }));
+
+    expect(transactions.count).toBe(7000);
+    expect(entries.count).toBe(7000);
   });
 
   it("returns 400 if the transactions currency doesn't match", async () => {
@@ -556,10 +615,13 @@ describe("createGroupSheetTransaction", () => {
       id: expect.any(String),
     });
 
-    const transaction = await prisma.transaction.findUnique({
-      where: { id: response.id },
-      include: { transactionEntries: true },
-    });
+    const transaction = await prisma.orm.public.Transaction.where({
+      id: response.id,
+    })
+      .include("transactionEntries", (entries) =>
+        entries.orderBy((entry) => entry.amount.asc()),
+      )
+      .first();
 
     expect(transaction).toMatchObject({
       type: TransactionType.EXPENSE,
@@ -567,9 +629,9 @@ describe("createGroupSheetTransaction", () => {
 
     expect(transaction?.transactionEntries).toMatchObject([
       { scale: 2, amount: -75_00, userId: member.id },
-      { scale: 2, amount: 75_00, userId: user.id },
       { scale: 2, amount: -25_00, userId: user.id },
       { scale: 2, amount: 25_00, userId: user.id },
+      { scale: 2, amount: 75_00, userId: user.id },
     ]);
   });
 
@@ -605,20 +667,23 @@ describe("createGroupSheetTransaction", () => {
       id: expect.any(String),
     });
 
-    const transaction = await prisma.transaction.findUnique({
-      where: { id: response.id },
-      include: { transactionEntries: true },
-    });
+    const transaction = await prisma.orm.public.Transaction.where({
+      id: response.id,
+    })
+      .include("transactionEntries", (entries) =>
+        entries.orderBy((entry) => entry.amount.asc()),
+      )
+      .first();
 
     expect(transaction).toMatchObject({
       type: TransactionType.INCOME,
     });
 
     expect(transaction?.transactionEntries).toMatchObject([
-      { scale: 2, amount: 75_00, userId: member.id },
       { scale: 2, amount: -75_00, userId: user.id },
-      { scale: 2, amount: 25_00, userId: user.id },
       { scale: 2, amount: -25_00, userId: user.id },
+      { scale: 2, amount: 25_00, userId: user.id },
+      { scale: 2, amount: 75_00, userId: member.id },
     ]);
   });
 
@@ -809,10 +874,13 @@ describe("createGroupSheetSettlement", () => {
       id: expect.any(String),
     });
 
-    const transaction = await prisma.transaction.findUnique({
-      where: { id: response.id },
-      include: { transactionEntries: true },
-    });
+    const transaction = await prisma.orm.public.Transaction.where({
+      id: response.id,
+    })
+      .include("transactionEntries", (entries) =>
+        entries.orderBy((entry) => entry.amount.asc()),
+      )
+      .first();
 
     expect(transaction).toMatchObject({
       type: TransactionType.TRANSFER,
@@ -986,7 +1054,7 @@ describe("deleteTransaction", () => {
       });
 
       await expect(
-        prisma.transaction.findUnique({ where: { id: transaction.id } }),
+        prisma.orm.public.Transaction.where({ id: transaction.id }).first(),
       ).resolves.toBeNull();
     });
 
@@ -1080,9 +1148,9 @@ describe("deleteTransactionSchedule", () => {
     });
 
     await expect(
-      prisma.transaction.findUnique({
-        where: { id: transactionSchedule.id },
-      }),
+      prisma.orm.public.Transaction.where({
+        id: transactionSchedule.id,
+      }).first(),
     ).resolves.toBeNull();
   });
 

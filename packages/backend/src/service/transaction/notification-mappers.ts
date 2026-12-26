@@ -2,7 +2,7 @@ import type { Money } from "@nihalgonsalves/expenses-shared/money";
 import type { NotificationPayload } from "@nihalgonsalves/expenses-shared/types/notification";
 import type { Sheet } from "@nihalgonsalves/expenses-shared/types/sheet";
 
-import type { Transaction } from "../../prisma/client.ts";
+import type { Transaction } from "../../prisma-types.ts";
 
 export const transactionToNotificationPayload = (
   transaction: Omit<Transaction, "type"> & { type: "INCOME" | "EXPENSE" },

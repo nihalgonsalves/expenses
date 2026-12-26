@@ -71,7 +71,10 @@ const handleAuthRequest = async (request: Request) => {
 const handleHealthRequest = async () => {
   try {
     const backend = await getBackendWebApp();
-    const result = await backend.runtime.prisma.$queryRaw`SELECT 1 as one`;
+    const plan = backend.runtime.prisma.raw.sql`SELECT 1 as one`
+      .returnsRow({ one: "pg/int4@1" })
+      .build();
+    const result = await backend.runtime.prisma.query(plan);
     z.array(z.object({ one: z.literal(1) })).parse(result);
 
     return Response.json({ status: "ok" });

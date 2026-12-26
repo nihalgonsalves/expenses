@@ -8,7 +8,7 @@ import {
 } from "../../../test/factories.ts";
 import { getApiCaller } from "../../../test/get-api-caller.ts";
 import { createGroupSheetTransactionInput } from "../../../test/input.ts";
-import { SheetParticipantRole } from "../../prisma/client.ts";
+import { SheetParticipantRole } from "../../prisma-types.ts";
 import { generateId } from "../../utils/nanoid.ts";
 
 const { prisma, betterAuth, useProtectedCaller } = await getApiCaller();
@@ -261,7 +261,7 @@ describe("updateSheet", () => {
       await caller.sheet.updateSheet({ id: sheet.id, name: "Updated sheet" });
 
       await expect(
-        prisma.sheet.findUnique({ where: { id: sheet.id } }),
+        prisma.orm.public.Sheet.where({ id: sheet.id }).first(),
       ).resolves.toMatchObject({ name: "Updated sheet" });
     });
 
@@ -308,7 +308,7 @@ describe("deleteSheet", () => {
       await caller.sheet.deleteSheet(sheet.id);
 
       await expect(
-        prisma.sheet.findUnique({ where: { id: sheet.id } }),
+        prisma.orm.public.Sheet.where({ id: sheet.id }).first(),
       ).resolves.toBeNull();
     });
 
@@ -358,7 +358,7 @@ describe("archiveSheet", () => {
         await caller.sheet.archiveSheet({ sheetId: sheet.id, isArchived });
 
         await expect(
-          prisma.sheet.findUnique({ where: { id: sheet.id } }),
+          prisma.orm.public.Sheet.where({ id: sheet.id }).first(),
         ).resolves.toMatchObject({ isArchived });
       }
     });
@@ -515,14 +515,10 @@ describe("deleteParticipant", () => {
     });
 
     await expect(
-      prisma.sheetMemberships.findUnique({
-        where: {
-          sheetMembership: {
-            participantId: member.id,
-            sheetId: groupSheet.id,
-          },
-        },
-      }),
+      prisma.orm.public.SheetMemberships.where({
+        participantId: member.id,
+        sheetId: groupSheet.id,
+      }).first(),
     ).resolves.toBeNull();
   });
 
@@ -541,14 +537,10 @@ describe("deleteParticipant", () => {
     });
 
     await expect(
-      prisma.sheetMemberships.findUnique({
-        where: {
-          sheetMembership: {
-            participantId: user.id,
-            sheetId: groupSheet.id,
-          },
-        },
-      }),
+      prisma.orm.public.SheetMemberships.where({
+        participantId: user.id,
+        sheetId: groupSheet.id,
+      }).first(),
     ).resolves.toBeNull();
   });
 
@@ -578,14 +570,10 @@ describe("deleteParticipant", () => {
     });
 
     await expect(
-      prisma.sheetMemberships.findUnique({
-        where: {
-          sheetMembership: {
-            participantId: user.id,
-            sheetId: groupSheet.id,
-          },
-        },
-      }),
+      prisma.orm.public.SheetMemberships.where({
+        participantId: user.id,
+        sheetId: groupSheet.id,
+      }).first(),
     ).resolves.toBeNull();
   });
 

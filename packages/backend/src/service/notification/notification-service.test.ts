@@ -115,8 +115,10 @@ describe("NotificationService", () => {
       });
 
       await expect(
-        prisma.notificationSubscription.count({ where: { id } }),
-      ).resolves.toBe(0);
+        prisma.orm.public.NotificationSubscription.where({ id }).aggregate(
+          (a) => ({ count: a.count() }),
+        ),
+      ).resolves.toMatchObject({ count: 0 });
     });
   });
 });

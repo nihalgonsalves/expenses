@@ -188,7 +188,7 @@ describe("creating a transaction from a draft", () => {
     });
 
     await expect(
-      prisma.transaction.findUnique({ where: { id } }),
+      prisma.orm.public.Transaction.where({ id }).first(),
     ).resolves.not.toBeNull();
     await expect(
       caller.transactionDraft.getTransactionDrafts(),
@@ -222,7 +222,7 @@ describe("creating a transaction from a draft", () => {
     });
 
     await expect(
-      prisma.transaction.findUnique({ where: { id } }),
+      prisma.orm.public.Transaction.where({ id }).first(),
     ).resolves.not.toBeNull();
     await expect(
       caller.transactionDraft.getTransactionDrafts(),
@@ -255,8 +255,10 @@ describe("creating a transaction from a draft", () => {
     ).rejects.toThrow("Draft not found");
 
     await expect(
-      prisma.transaction.count({ where: { sheetId: personalSheet.id } }),
-    ).resolves.toBe(1);
+      prisma.orm.public.Transaction.where({
+        sheetId: personalSheet.id,
+      }).aggregate((a) => ({ count: a.count() })),
+    ).resolves.toMatchObject({ count: 1 });
   });
 
   it("does not create a transaction from another user's draft", async () => {
@@ -282,8 +284,10 @@ describe("creating a transaction from a draft", () => {
     ).rejects.toThrow("Draft not found");
 
     await expect(
-      prisma.transaction.count({ where: { sheetId: personalSheet.id } }),
-    ).resolves.toBe(0);
+      prisma.orm.public.Transaction.where({
+        sheetId: personalSheet.id,
+      }).aggregate((a) => ({ count: a.count() })),
+    ).resolves.toMatchObject({ count: 0 });
     await expect(
       useProtectedCaller(userA).transactionDraft.getTransactionDrafts(),
     ).resolves.toHaveLength(1);
