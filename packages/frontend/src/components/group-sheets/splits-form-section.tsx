@@ -426,7 +426,7 @@ export const SplitsFormSection = ({
           const participantName = participantNameById[participantId];
           const share = shareByParticipantId[participantId];
 
-          if (!participantName || !share) {
+          if (participantName === undefined || !share) {
             throw new Error("Invalid form state");
           }
 
