@@ -2,6 +2,7 @@ import { createMiddleware } from "@tanstack/react-start";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import { getBackendWebContext } from "@nihalgonsalves/expenses-backend/src/web-context";
 import { AppError } from "@nihalgonsalves/expenses-backend/src/utils/errors";
+import type { AuthenticatedContextObj } from "@nihalgonsalves/expenses-backend/src/context";
 
 const commitResponseHeaders = (headers: Headers) => {
   for (const [name, value] of headers.entries()) {
@@ -44,12 +45,11 @@ export const requiredServerContextMiddleware = createMiddleware({
       throw new AppError({ code: "UNAUTHORIZED", message: "Unauthorized" });
     }
 
-    return await next({
-      context: {
-        ...serverContext,
-        user: serverContext.user,
-      },
-    });
+    const context: AuthenticatedContextObj = {
+      ...serverContext,
+      user: serverContext.user,
+    };
+    return await next({ context });
   } finally {
     commitResponseHeaders(responseHeaders);
   }
