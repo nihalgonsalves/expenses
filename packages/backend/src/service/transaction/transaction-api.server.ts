@@ -25,7 +25,7 @@ import {
 } from "@nihalgonsalves/expenses-shared/types/transaction";
 import { ZCategoryEmoji } from "@nihalgonsalves/expenses-shared/types/user";
 
-import type { Transaction as PrismaTransaction } from "../../prisma/client.ts";
+import type { Transaction as PrismaTransaction } from "../../prisma-types.ts";
 import type { ContextObj } from "../../context.ts";
 
 import { calculateBalances } from "./transaction-service.ts";

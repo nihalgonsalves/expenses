@@ -9,7 +9,7 @@ import type { Pool } from "pg";
 
 import { TRANSACTION_SCHEDULE_BULLMQ_QUEUE } from "../../config.ts";
 import type { PrismaClientType } from "../../create-prisma.ts";
-import type { Prisma } from "../../prisma/client.ts";
+import type { TransactionCreateInput } from "../../prisma-types.ts";
 import type { IWorker } from "../../start-workers.ts";
 import { generateId } from "../../utils/nanoid.ts";
 import { createPostgresBackend, toBullMQConnection } from "../../postgres.ts";
@@ -71,20 +71,12 @@ export class TransactionScheduleQueue {
   protected async process(
     now: Temporal.Instant,
   ): Promise<TransactionScheduleWorkerResult> {
-    const schedulesToProcess = await this.prisma.transactionSchedule.findMany({
-      where: {
-        nextOccurrenceAt: {
-          lte: now.toString(),
-        },
-      },
-      include: {
-        sheet: {
-          include: {
-            participants: true,
-          },
-        },
-      },
-    });
+    const schedulesToProcess =
+      await this.prisma.orm.public.TransactionSchedule.where((s) =>
+        s.nextOccurrenceAt.lte(new Date(now.epochMilliseconds)),
+      )
+        .include("sheet", (sheet) => sheet.include("participants"))
+        .all();
 
     const successfulSchedules: TransactionScheduleWorkerResult["successfulSchedules"] =
       {};
@@ -101,7 +93,7 @@ export class TransactionScheduleQueue {
 
         if (tzAwarePastInstances.length > 0) {
           try {
-            const userId = schedule.sheet.participants.find(
+            const userId = schedule.sheet?.participants.find(
               ({ role }) => role === "ADMIN",
             )?.participantId;
 
@@ -109,7 +101,7 @@ export class TransactionScheduleQueue {
               throw new Error("Unexpected schedule with no sheet admin");
             }
 
-            const transactionInputWithIds: Prisma.TransactionCreateManyInput[] =
+            const transactionInputWithIds: TransactionCreateInput[] =
               tzAwarePastInstances.map((instance) => ({
                 id: generateId(),
                 transactionScheduleId: schedule.id,
@@ -119,34 +111,42 @@ export class TransactionScheduleQueue {
                 description: schedule.description,
                 amount: schedule.amount,
                 scale: schedule.scale,
-                spentAt: instance.toInstant().toString(),
+                spentAt: new Date(instance.toInstant().epochMilliseconds),
               }));
 
-            const [transactions] = await this.prisma.$transaction([
-              this.prisma.transaction.createMany({
-                data: transactionInputWithIds,
-              }),
-              this.prisma.transactionEntry.createMany({
-                data: transactionInputWithIds.map(
-                  ({ id: transactionId, amount, scale }) => ({
-                    id: generateId(),
-                    transactionId,
-                    userId,
-                    amount,
-                    scale,
-                  }),
-                ),
-              }),
-              this.prisma.transactionSchedule.update({
-                where: { id: schedule.id },
-                data: {
-                  nextOccurrenceAt: nextOccurrenceAt.toInstant().toString(),
-                },
-              }),
-            ]);
+            const createdCount = await this.prisma.transaction(
+              async (txClient) => {
+                const count =
+                  await txClient.orm.public.Transaction.createAndCount(
+                    transactionInputWithIds,
+                  );
+
+                await txClient.orm.public.TransactionEntry.createAll(
+                  transactionInputWithIds.map(
+                    ({ id: transactionId, amount, scale }) => ({
+                      id: generateId(),
+                      transactionId,
+                      userId,
+                      amount,
+                      scale,
+                    }),
+                  ),
+                );
+
+                await txClient.orm.public.TransactionSchedule.where({
+                  id: schedule.id,
+                }).updateFirst({
+                  nextOccurrenceAt: new Date(
+                    nextOccurrenceAt.toInstant().epochMilliseconds,
+                  ),
+                });
+
+                return count;
+              },
+            );
 
             successfulSchedules[schedule.id] = {
-              created: transactions.count,
+              created: createdCount,
               nextOccurrenceAt: nextOccurrenceAt.toString(),
               instances: tzAwarePastInstances.map((instance) =>
                 instance.toString(),

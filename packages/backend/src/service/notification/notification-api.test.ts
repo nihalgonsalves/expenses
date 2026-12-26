@@ -78,7 +78,7 @@ describe("deleteSubscription", () => {
     await caller.notification.deleteSubscription(id);
 
     await expect(
-      prisma.notificationSubscription.findUnique({ where: { id } }),
+      prisma.orm.public.NotificationSubscription.where({ id }).first(),
     ).resolves.toBeNull();
   });
 });

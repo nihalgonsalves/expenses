@@ -146,8 +146,7 @@ jobs:
       - uses: $/.github/actions/setup
       - working-directory: ./packages/backend/
         run: |
-          pnpm db:generate
-          pnpm prisma migrate deploy
+          pnpm db:migrate
       - working-directory: ./packages/e2e/
         run: pnpm test
 

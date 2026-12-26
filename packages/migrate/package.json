@@ -3,9 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "migrate": "prisma migrate deploy"
+    "migrate": "node prisma.mjs db migrate --no-advance-ref"
   },
   "dependencies": {
-    "prisma": "7.10.1"
+    "@prisma/cli-engine": "0.12.5",
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-target-postgres": "8.0.1",
+    "@prisma/orm-toolchain": "8.0.1"
   }
 }

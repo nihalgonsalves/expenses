@@ -14,7 +14,7 @@ import {
 } from "@nihalgonsalves/expenses-shared/types/sheet";
 
 import type { ContextObj } from "../../context.ts";
-import { SheetParticipantRole } from "../../prisma/client.ts";
+import { SheetParticipantRole } from "../../prisma-types.ts";
 import { AppError } from "../../utils/errors.ts";
 
 type AuthenticatedContext = Pick<ContextObj, "sheetService"> & {

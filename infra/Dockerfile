@@ -1,6 +1,9 @@
 # NODE_VERSION
 FROM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS node
 
+FROM gcr.io/distroless/nodejs26:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 AS runtime
+# NODE_VERSION
+
 FROM node AS pnpm
 
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
@@ -22,17 +25,21 @@ COPY ./packages/migrate/package.json ./packages/migrate/
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --prod --filter=@nihalgonsalves/expenses-migrate
 
-FROM node AS migrate
+WORKDIR /opt/app/packages/migrate
+
+COPY ./packages/migrate/ ./
+COPY ./packages/backend/prisma/ ./prisma/
+RUN node prisma.mjs contract emit
+
+FROM runtime AS migrate
 
 WORKDIR /opt/app/packages/migrate
 
-COPY --from=migrate-deps /opt/app/ /opt/app/
-COPY ./packages/backend/prisma.config.ts ./
-COPY ./packages/backend/prisma/ ./prisma/
+COPY --from=migrate-deps /opt/app/node_modules/ /opt/app/node_modules/
+COPY --from=migrate-deps /opt/app/packages/migrate/ ./
+COPY ./packages/backend/migrations/ ./migrations/
 
-USER 1000
-
-CMD ["node", "--run", "migrate"]
+CMD ["prisma.mjs", "db", "migrate", "--no-advance-ref"]
 
 FROM pnpm AS builder
 
@@ -74,8 +81,7 @@ RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN \
     SENTRY_PROJECT="$(cat /run/secrets/SENTRY_PROJECT 2>/dev/null || true)" \
     pnpm build:vite
 
-FROM gcr.io/distroless/nodejs26:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661
-# NODE_VERSION
+FROM runtime
 
 WORKDIR /app
 

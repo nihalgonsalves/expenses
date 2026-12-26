@@ -7,12 +7,11 @@ import type {
 } from "@nihalgonsalves/expenses-shared/types/sheet";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
-import type { PrismaClientType } from "../../create-prisma.ts";
-import {
-  SheetType,
-  SheetParticipantRole,
-  Prisma,
-} from "../../prisma/client.ts";
+import { isStructuredError, param } from "@prisma/orm-postgres/runtime";
+import { SqlQueryError } from "@prisma/orm-family-sql/errors";
+
+import type { DbWithModels, PrismaClientType } from "../../create-prisma.ts";
+import { SheetType, SheetParticipantRole } from "../../prisma-types.ts";
 import { generateId } from "../../utils/nanoid.ts";
 import { AppError, getInternalError } from "../../utils/errors.ts";
 import type { TransactionService } from "../transaction/transaction-service.ts";
@@ -20,11 +19,11 @@ import type { UserService } from "../user/user-service.ts";
 
 class SheetServiceError extends AppError {}
 
+type SheetServiceDb = DbWithModels<"Sheet" | "SheetMemberships"> &
+  Pick<PrismaClientType, "raw" | "query">;
+
 export class SheetService {
-  private prismaClient: Pick<
-    PrismaClientType,
-    "$queryRaw" | "sheet" | "sheetMemberships"
-  >;
+  private prismaClient: SheetServiceDb;
   private transactionService: TransactionService;
   private userService: Pick<UserService, "findByEmail" | "inviteUser">;
 
@@ -40,27 +39,22 @@ export class SheetService {
 
   async createPersonalSheet(input: CreatePersonalSheetInput, owner: User) {
     try {
-      return await this.prismaClient.sheet.create({
-        data: {
-          id: generateId(),
-          type: SheetType.PERSONAL,
-          name: input.name,
-          currencyCode: input.currencyCode,
-          participants: {
-            create: [
-              {
-                role: SheetParticipantRole.ADMIN,
-                participant: { connect: { id: owner.id } },
-              },
-            ],
-          },
-        },
+      return await this.prismaClient.orm.public.Sheet.create({
+        id: generateId(),
+        type: SheetType.PERSONAL,
+        name: input.name,
+        currencyCode: input.currencyCode,
+        participants: (participants) =>
+          participants.create([
+            {
+              role: SheetParticipantRole.ADMIN,
+              participant: (participant) =>
+                participant.connect({ id: owner.id }),
+            },
+          ]),
       });
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError ||
-        error instanceof Prisma.PrismaClientValidationError
-      ) {
+      if (isStructuredError(error) || SqlQueryError.is(error)) {
         throw new SheetServiceError({
           code: "BAD_REQUEST",
           message: "Invalid input",
@@ -74,28 +68,24 @@ export class SheetService {
 
   async createGroupSheet(input: CreateGroupSheetInput, owner: User) {
     try {
-      return await this.prismaClient.sheet.create({
-        data: {
-          id: generateId(),
-          type: SheetType.GROUP,
-          name: input.name,
-          currencyCode: input.currencyCode,
-          participants: {
-            create: [
-              {
-                role: SheetParticipantRole.ADMIN,
-                participant: { connect: { id: owner.id } },
-              },
-            ],
-          },
-        },
-        include: { participants: true },
+      return await this.prismaClient.orm.public.Sheet.include(
+        "participants",
+      ).create({
+        id: generateId(),
+        type: SheetType.GROUP,
+        name: input.name,
+        currencyCode: input.currencyCode,
+        participants: (participants) =>
+          participants.create([
+            {
+              role: SheetParticipantRole.ADMIN,
+              participant: (participant) =>
+                participant.connect({ id: owner.id }),
+            },
+          ]),
       });
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError ||
-        error instanceof Prisma.PrismaClientValidationError
-      ) {
+      if (isStructuredError(error) || SqlQueryError.is(error)) {
         throw new SheetServiceError({
           code: "BAD_REQUEST",
           message: "Invalid input",
@@ -108,23 +98,21 @@ export class SheetService {
   }
 
   async getPersonalSheetById(id: string, viewer: User) {
-    return this.prismaClient.sheet.findUnique({
-      where: {
-        id,
-        type: SheetType.PERSONAL,
-        participants: { some: { participantId: viewer.id } },
-      },
-    });
+    return this.prismaClient.orm.public.Sheet.where({ id })
+      .where((s) => s.type.eq(SheetType.PERSONAL))
+      .where((s) => s.participants.some({ participantId: viewer.id }))
+      .first();
   }
 
   async getSheets(user: User, includeArchived: boolean) {
-    return this.prismaClient.sheet.findMany({
-      where: {
-        participants: { some: { participantId: user.id } },
-        ...(includeArchived ? {} : { isArchived: false }),
-      },
-      include: { participants: { include: { participant: true } } },
-    });
+    return this.prismaClient.orm.public.Sheet.where((s) =>
+      s.participants.some({ participantId: user.id }),
+    )
+      .with((q) =>
+        includeArchived ? undefined : q.where({ isArchived: false }),
+      )
+      .include("participants", (p) => p.include("participant"))
+      .all();
   }
 
   async getFrequentlyUsedCurrencyCodes(
@@ -133,16 +121,15 @@ export class SheetService {
   ) {
     if (supportedCurrencyCodes.length === 0) return [];
 
-    const currencies = await this.prismaClient.$queryRaw<
-      { currencyCode: string }[]
-    >`
+    const strings = [
+      `
       WITH accessible_sheets AS (
         SELECT sheets.id, sheets.currency_code, sheets.updated_at
         FROM sheets
         INNER JOIN sheet_memberships
           ON sheet_memberships.sheet_id = sheets.id
-        WHERE sheet_memberships.participant_id = ${user.id}
-      ),
+        WHERE sheet_memberships.participant_id = `,
+      `),
       currency_usage AS (
         SELECT
           accessible_sheets.currency_code,
@@ -167,7 +154,9 @@ export class SheetService {
       )
       SELECT currency_code AS "currencyCode"
       FROM currency_usage
-      WHERE currency_code IN (${Prisma.join(supportedCurrencyCodes)})
+      WHERE currency_code IN (`,
+      ...supportedCurrencyCodes.slice(1).map(() => ", "),
+      `)
       GROUP BY currency_code
       ORDER BY
         SUM(transaction_count) DESC,
@@ -175,49 +164,53 @@ export class SheetService {
         SUM(sheet_count) DESC,
         currency_code ASC
       LIMIT 5
-    `;
+    `,
+    ];
+    const template = Object.assign(strings, { raw: strings });
+
+    const plan = this.prismaClient.raw
+      .sql(
+        template,
+        param(user.id, { codecId: "pg/text@1" }),
+        ...supportedCurrencyCodes.map((code) =>
+          param(code, { codecId: "pg/text@1" }),
+        ),
+      )
+      .returnsRow({ currencyCode: "pg/text@1" })
+      .build();
+
+    const currencies = await this.prismaClient.query(plan);
 
     return currencies.map(({ currencyCode }) => currencyCode);
   }
 
   async getGroupSheetById(id: string, viewer: User) {
-    return this.prismaClient.sheet.findUnique({
-      where: {
-        id,
-        type: SheetType.GROUP,
-        participants: { some: { participantId: viewer.id } },
-      },
-      include: { participants: { include: { participant: true } } },
-    });
+    return this.prismaClient.orm.public.Sheet.where({ id })
+      .where((s) => s.type.eq(SheetType.GROUP))
+      .where((s) => s.participants.some({ participantId: viewer.id }))
+      .include("participants", (p) => p.include("participant"))
+      .first();
   }
 
   async deleteSheet(id: string) {
-    return this.prismaClient.sheet.delete({
-      where: {
-        id,
-      },
-    });
+    return this.prismaClient.orm.public.Sheet.where({
+      id,
+    }).deleteFirst();
   }
 
   async updateSheet(input: UpdateSheetInput) {
-    return this.prismaClient.sheet.update({
-      where: {
-        id: input.id,
-      },
-      data: {
-        name: input.name,
-      },
+    return this.prismaClient.orm.public.Sheet.where({
+      id: input.id,
+    }).updateFirst({
+      name: input.name,
     });
   }
 
   async setSheetArchived(id: string, isArchived: boolean) {
-    return this.prismaClient.sheet.update({
-      where: {
-        id,
-      },
-      data: {
-        isArchived,
-      },
+    return this.prismaClient.orm.public.Sheet.where({
+      id,
+    }).updateFirst({
+      isArchived,
     });
   }
 
@@ -237,22 +230,17 @@ export class SheetService {
       }));
 
     try {
-      const member = await this.prismaClient.sheetMemberships.create({
-        data: {
-          sheet: { connect: { id: input.groupSheet.id } },
-          participant: {
-            connect: { id: user.id },
-          },
-        },
-        include: { participant: true },
-      });
+      const member =
+        await this.prismaClient.orm.public.SheetMemberships.include(
+          "participant",
+        ).create({
+          sheet: (sheet) => sheet.connect({ id: input.groupSheet.id }),
+          participant: (participant) => participant.connect({ id: user.id }),
+        });
 
       return member;
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2002"
-      ) {
+      if (SqlQueryError.is(error) && error.sqlState === "23505") {
         throw new SheetServiceError({
           code: "CONFLICT",
           message: "Participant already exists",
@@ -277,14 +265,10 @@ export class SheetService {
       });
     }
 
-    await this.prismaClient.sheetMemberships.delete({
-      where: {
-        sheetMembership: {
-          participantId,
-          sheetId: groupSheet.id,
-        },
-      },
-    });
+    await this.prismaClient.orm.public.SheetMemberships.where({
+      participantId,
+      sheetId: groupSheet.id,
+    }).deleteFirst();
   }
 
   async ensurePersonalSheetMembership(personalSheetId: string, userId: string) {
@@ -307,10 +291,11 @@ export class SheetService {
     sheet: GroupSheetWithParticipants;
     role: SheetParticipantRole;
   }> {
-    const sheet = await this.prismaClient.sheet.findUnique({
-      where: { id: groupSheetId },
-      include: { participants: true },
-    });
+    const sheet = await this.prismaClient.orm.public.Sheet.where({
+      id: groupSheetId,
+    })
+      .include("participants")
+      .first();
 
     if (!sheet || (type && sheet.type !== type)) {
       throw new SheetServiceError({

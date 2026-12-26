@@ -75,13 +75,9 @@ export class NotificationDispatchQueue implements INotificationDispatchWorker {
     messagesByUserId: Record<string, NotificationPayload>,
   ) {
     const subscriptions =
-      await this.prismaClient.notificationSubscription.findMany({
-        where: {
-          userId: {
-            in: Object.keys(messagesByUserId),
-          },
-        },
-      });
+      await this.prismaClient.orm.public.NotificationSubscription.where((s) =>
+        s.userId.in(Object.keys(messagesByUserId)),
+      ).all();
 
     await this.queue.addBulk(
       subscriptions.map(({ id, userId, endpoint, keyAuth, keyP256dh }) => ({
@@ -123,9 +119,9 @@ export class NotificationDispatchQueue implements INotificationDispatchWorker {
         );
 
         if ([400, 404, 410].includes(error.statusCode)) {
-          await this.prismaClient.notificationSubscription.deleteMany({
-            where: { id: subscriptionId },
-          });
+          await this.prismaClient.orm.public.NotificationSubscription.where({
+            id: subscriptionId,
+          }).deleteAll();
         }
 
         return {

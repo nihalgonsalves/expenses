@@ -3,3 +3,5 @@
 **/dist
 **/node_modules
 *.tsbuildinfo
+# symlink to packages/backend/prisma, copied in its place in infra/Dockerfile
+packages/migrate/prisma

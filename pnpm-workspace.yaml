@@ -18,6 +18,7 @@ allowBuilds:
 engineStrict: true
 
 patchedDependencies:
+  '@better-auth/core@1.7.30': patches/@better-auth__core@1.7.30.patch
   rrule@2.8.1: patches/rrule@2.8.1.patch
   sonner: patches/sonner.patch
 

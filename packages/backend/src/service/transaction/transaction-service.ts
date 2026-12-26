@@ -25,13 +25,14 @@ import type {
 } from "@nihalgonsalves/expenses-shared/types/transaction";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
-import type { PrismaClientType } from "../../create-prisma.ts";
+import type { DbWithModels, PrismaClientType } from "../../create-prisma.ts";
 import {
-  Prisma,
   TransactionType,
+  type TransactionClient,
   type TransactionEntry,
+  type TransactionEntryCreateWithoutTransactionInput,
   type User as PrismaUser,
-} from "../../prisma/client.ts";
+} from "../../prisma-types.ts";
 import { generateId } from "../../utils/nanoid.ts";
 import { AppError } from "../../utils/errors.ts";
 import type { INotificationDispatchWorker } from "../notification/notification-dispatch-worker.ts";
@@ -48,6 +49,9 @@ import {
 } from "./prisma-mappers.ts";
 
 class TransactionServiceError extends AppError {}
+
+// Postgres allows at most 65,535 bind parameters per statement
+const ROWS_PER_INSERT = 1000;
 
 const sumTransactions = (
   currencyCode: string,
@@ -166,27 +170,21 @@ const verifyCurrencies = (
   }
 };
 
+type TransactionServiceDb = DbWithModels<
+  | "Transaction"
+  | "TransactionSchedule"
+  | "TransactionEntry"
+  | "SheetMemberships"
+> &
+  Pick<PrismaClientType, "transaction">;
+
 export class TransactionService {
-  private prismaClient: Pick<
-    PrismaClientType,
-    | "$transaction"
-    | "transaction"
-    | "transactionSchedule"
-    | "transactionEntry"
-    | "sheetMemberships"
-  >;
+  private prismaClient: TransactionServiceDb;
   private notificationDispatchWorker: INotificationDispatchWorker;
   private transactionDraftService: Pick<TransactionDraftService, "deleteDraft">;
 
   constructor(
-    prismaClient: Pick<
-      PrismaClientType,
-      | "$transaction"
-      | "transaction"
-      | "transactionSchedule"
-      | "transactionEntry"
-      | "sheetMemberships"
-    >,
+    prismaClient: TransactionServiceDb,
     notificationDispatchWorker: INotificationDispatchWorker,
     transactionDraftService: Pick<TransactionDraftService, "deleteDraft">,
   ) {
@@ -202,7 +200,7 @@ export class TransactionService {
   private async deleteDraftIfPresent(
     user: User,
     draftId: string | undefined,
-    txClient: Prisma.TransactionClient,
+    txClient: TransactionClient,
   ) {
     if (draftId) {
       await this.transactionDraftService.deleteDraft(user, draftId, txClient);
@@ -219,28 +217,17 @@ export class TransactionService {
       to: Temporal.Instant;
     },
   ) {
-    const data = await this.prismaClient.transaction.findMany({
-      where: {
-        sheet: {
-          participants: {
-            some: { participantId: user.id },
-          },
-        },
-        spentAt: {
-          gte: from.toString(),
-          lte: to.toString(),
-        },
-      },
-      include: {
-        sheet: true,
-        transactionEntries: {
-          include: {
-            user: true,
-          },
-        },
-      },
-      orderBy: { spentAt: "desc" },
-    });
+    const data = await this.prismaClient.orm.public.Transaction.where((t) =>
+      t.sheet.some((s) => s.participants.some({ participantId: user.id })),
+    )
+      .where((t) => t.spentAt.gte(new Date(from.epochMilliseconds)))
+      .where((t) => t.spentAt.lte(new Date(to.epochMilliseconds)))
+      .include("sheet")
+      .include("transactionEntries", (e) =>
+        e.include("user").orderBy((entry) => entry.id.asc()),
+      )
+      .orderBy((t) => t.spentAt.desc())
+      .all();
 
     return data.map(({ amount: _amount, scale: _scale, ...transaction }) => ({
       ...transaction,
@@ -262,33 +249,21 @@ export class TransactionService {
   }
 
   async getFutureTransactions(user: User) {
-    const [count, last] = await Promise.all([
-      this.prismaClient.transaction.count({
-        where: {
-          sheet: {
-            participants: {
-              some: { participantId: user.id },
-            },
-          },
-          spentAt: {
-            gte: Temporal.Now.instant().toString(),
-          },
-        },
-      }),
-      this.prismaClient.transaction.findFirst({
-        where: {
-          sheet: {
-            participants: {
-              some: { participantId: user.id },
-            },
-          },
-          spentAt: {
-            gte: Temporal.Now.instant().toString(),
-          },
-        },
-        orderBy: { spentAt: "desc" },
-      }),
+    const [countResult, last] = await Promise.all([
+      this.prismaClient.orm.public.Transaction.where((t) =>
+        t.sheet.some((s) => s.participants.some({ participantId: user.id })),
+      )
+        .where((t) => t.spentAt.gte(new Date()))
+        .aggregate((a) => ({ count: a.count() })),
+      this.prismaClient.orm.public.Transaction.where((t) =>
+        t.sheet.some((s) => s.participants.some({ participantId: user.id })),
+      )
+        .where((t) => t.spentAt.gte(new Date()))
+        .orderBy((t) => t.spentAt.desc())
+        .first(),
     ]);
+
+    const count = countResult.count;
 
     return {
       count,
@@ -325,13 +300,10 @@ export class TransactionService {
   }
 
   async getTransactionSchedules({ sheetId }: { sheetId: string }) {
-    return this.prismaClient.transactionSchedule.findMany({
-      where: { sheetId },
-      include: {
-        transactions: true,
-      },
-      orderBy: { nextOccurrenceAt: "asc" },
-    });
+    return this.prismaClient.orm.public.TransactionSchedule.where({ sheetId })
+      .include("transactions")
+      .orderBy((s) => s.nextOccurrenceAt.asc())
+      .all();
   }
 
   private async getTransactions({
@@ -341,25 +313,20 @@ export class TransactionService {
     sheetId: string;
     limit?: number | undefined;
   }) {
-    const [transactions, total] = await this.prismaClient.$transaction([
-      this.prismaClient.transaction.findMany({
-        where: { sheetId },
-        include: {
-          transactionEntries: {
-            include: {
-              user: true,
-            },
-          },
-        },
-        orderBy: { spentAt: "desc" },
-        ...(limit != null ? { take: limit } : {}),
-      }),
-      this.prismaClient.transaction.count({ where: { sheetId } }),
-    ]);
+    const base = this.prismaClient.orm.public.Transaction.where({ sheetId })
+      .include("transactionEntries", (e) =>
+        e.include("user").orderBy((entry) => entry.id.asc()),
+      )
+      .orderBy((t) => t.spentAt.desc());
+
+    const transactions = await (limit != null ? base.limit(limit) : base).all();
+    const totalResult = await this.prismaClient.orm.public.Transaction.where({
+      sheetId,
+    }).aggregate((a) => ({ count: a.count() }));
 
     return {
       transactions,
-      total,
+      total: totalResult.count,
     };
   }
 
@@ -372,23 +339,18 @@ export class TransactionService {
     verifyAmountIsAbsolute(input.money);
     verifyOriginalMoney(personalSheet.currencyCode, input.originalMoney);
 
-    return this.prismaClient.$transaction(async (txClient) => {
+    return this.prismaClient.transaction(async (txClient) => {
       await this.deleteDraftIfPresent(user, input.draftId, txClient);
 
-      return txClient.transaction.create({
-        include: {
-          transactionEntries: {
-            include: {
-              user: true,
-            },
-          },
-        },
-        data: {
-          ...mapInputToCreatePersonalTransaction(input, personalSheet),
-          transactionEntries: {
-            create: [mapInputToCreatePersonalTransactionEntry(input, user)],
-          },
-        },
+      return txClient.orm.public.Transaction.include(
+        "transactionEntries",
+        (e) => e.include("user").orderBy((entry) => entry.id.asc()),
+      ).create({
+        ...mapInputToCreatePersonalTransaction(input, personalSheet),
+        transactionEntries: (entries) =>
+          entries.create([
+            mapInputToCreatePersonalTransactionEntry(input, user),
+          ]),
       });
     });
   }
@@ -402,44 +364,35 @@ export class TransactionService {
     verifyAmountIsAbsolute(input.money);
     verifyOriginalMoney(personalSheet.currencyCode, input.originalMoney);
 
-    const transaction = await this.prismaClient.transaction.findUnique({
-      where: { id: input.id },
-    });
+    return this.prismaClient.transaction(async (txClient) => {
+      const deletedTransaction = await txClient.orm.public.Transaction.where({
+        id: input.id,
+        sheetId: personalSheet.id,
+      }).deleteFirst();
 
-    if (!transaction) {
-      throw new TransactionServiceError({
-        code: "NOT_FOUND",
-        message: "Transaction not found",
+      if (deletedTransaction === null) {
+        throw new TransactionServiceError({
+          code: "NOT_FOUND",
+          message: "Transaction not found",
+        });
+      }
+
+      return txClient.orm.public.Transaction.include(
+        "transactionEntries",
+        (e) => e.include("user").orderBy((entry) => entry.id.asc()),
+      ).create({
+        ...mapInputToCreatePersonalTransaction(
+          input,
+          personalSheet,
+          deletedTransaction.id,
+        ),
+        createdAt: deletedTransaction.createdAt,
+        transactionEntries: (entries) =>
+          entries.create([
+            mapInputToCreatePersonalTransactionEntry(input, user),
+          ]),
       });
-    }
-
-    const [, result] = await this.prismaClient.$transaction([
-      this.prismaClient.transaction.delete({
-        where: { id: transaction.id },
-      }),
-      this.prismaClient.transaction.create({
-        include: {
-          transactionEntries: {
-            include: {
-              user: true,
-            },
-          },
-        },
-        data: {
-          ...mapInputToCreatePersonalTransaction(
-            input,
-            personalSheet,
-            transaction.id,
-          ),
-          createdAt: transaction.createdAt,
-          transactionEntries: {
-            create: [mapInputToCreatePersonalTransactionEntry(input, user)],
-          },
-        },
-      }),
-    ]);
-
-    return result;
+    });
   }
 
   async createPersonalSheetTransactionSchedule(
@@ -449,9 +402,9 @@ export class TransactionService {
     verifyCurrencies(personalSheet.currencyCode, input.money.currencyCode);
     verifyAmountIsAbsolute(input.money);
 
-    return this.prismaClient.transactionSchedule.create({
-      data: mapInputToCreatePersonalTransactionSchedule(input, personalSheet),
-    });
+    return this.prismaClient.orm.public.TransactionSchedule.create(
+      mapInputToCreatePersonalTransactionSchedule(input, personalSheet),
+    );
   }
 
   async batchCreatePersonalSheetTransactions(
@@ -471,19 +424,32 @@ export class TransactionService {
 
     const inputWithIds = input.map((item) => ({ id: generateId(), item }));
 
-    return this.prismaClient.$transaction([
-      this.prismaClient.transaction.createMany({
-        data: inputWithIds.map(({ id, item }) =>
-          mapInputToCreatePersonalTransaction(item, personalSheet, id),
-        ),
-      }),
-      this.prismaClient.transactionEntry.createMany({
-        data: inputWithIds.map(({ id, item }) => ({
-          ...mapInputToCreatePersonalTransactionEntry(item, user),
-          transactionId: id,
-        })),
-      }),
-    ]);
+    await this.prismaClient.transaction(async (txClient) => {
+      for (
+        let start = 0;
+        start < inputWithIds.length;
+        start += ROWS_PER_INSERT
+      ) {
+        const batch = inputWithIds.slice(start, start + ROWS_PER_INSERT);
+
+        // oxlint-disable-next-line no-await-in-loop -- one connection, so inserts are sequential
+        await txClient.orm.public.Transaction.createAll(
+          batch.map(({ id, item }) =>
+            mapInputToCreatePersonalTransaction(item, personalSheet, id),
+          ),
+        );
+
+        // oxlint-disable-next-line no-await-in-loop -- one connection, so inserts are sequential
+        await txClient.orm.public.TransactionEntry.createAll(
+          batch.map(({ id, item }) => ({
+            ...mapInputToCreatePersonalTransactionEntry(item, user),
+            transactionId: id,
+          })),
+        );
+      }
+    });
+
+    return undefined;
   }
 
   async createGroupSheetTransaction(
@@ -491,7 +457,7 @@ export class TransactionService {
     input: Omit<CreateGroupSheetTransactionInput, "groupSheetId">,
     groupSheet: Sheet,
   ) {
-    const transaction = await this.prismaClient.$transaction(async (txClient) =>
+    const transaction = await this.prismaClient.transaction(async (txClient) =>
       this.insertGroupSheetTransaction(txClient, user, input, groupSheet),
     );
 
@@ -507,7 +473,7 @@ export class TransactionService {
   }
 
   private async insertGroupSheetTransaction(
-    txClient: Prisma.TransactionClient,
+    txClient: TransactionClient,
     user: User,
     input: Omit<CreateGroupSheetTransactionInput, "groupSheetId">,
     groupSheet: Sheet,
@@ -538,68 +504,61 @@ export class TransactionService {
 
     await this.deleteDraftIfPresent(user, input.draftId, txClient);
 
-    return txClient.transaction.create({
-      include: {
-        transactionEntries: {
-          include: {
-            user: true,
+    const entries = input.splits
+      .filter(({ share }) => share.amount !== 0)
+      .flatMap(
+        (
+          split,
+        ): [
+          TransactionEntryCreateWithoutTransactionInput,
+          TransactionEntryCreateWithoutTransactionInput,
+        ] => [
+          {
+            id: generateId(),
+            userId: input.paidOrReceivedById,
+            amount:
+              input.type === "EXPENSE"
+                ? split.share.amount
+                : -split.share.amount,
+            scale: split.share.scale,
           },
-        },
-      },
-      data: {
-        id: transactionId,
-        sheet: { connect: { id: groupSheet.id } },
-        amount: input.money.amount,
-        scale: input.money.scale,
-        ...(input.originalMoney
-          ? {
-              originalAmount: input.originalMoney.amount,
-              originalScale: input.originalMoney.scale,
-              originalCurrencyCode: input.originalMoney.currencyCode,
-            }
-          : {}),
-        type: input.type,
-        category: input.category,
-        description: input.description,
-        spentAt: Temporal.ZonedDateTime.from(input.spentAt)
-          .toInstant()
-          .toString(),
-        transactionEntries: {
-          create: input.splits
-            .filter(({ share }) => share.amount !== 0)
-            .flatMap(
-              (
-                split,
-              ): [
-                Prisma.TransactionEntryCreateWithoutTransactionInput,
-                Prisma.TransactionEntryCreateWithoutTransactionInput,
-              ] => [
-                {
-                  id: generateId(),
-                  user: {
-                    connect: {
-                      id: input.paidOrReceivedById,
-                    },
-                  },
-                  amount:
-                    input.type === "EXPENSE"
-                      ? split.share.amount
-                      : -split.share.amount,
-                  scale: split.share.scale,
-                },
-                {
-                  id: generateId(),
-                  user: { connect: { id: split.participantId } },
-                  amount:
-                    input.type === "EXPENSE"
-                      ? -split.share.amount
-                      : split.share.amount,
-                  scale: split.share.scale,
-                },
-              ],
-            ),
-        },
-      },
+          {
+            id: generateId(),
+            userId: split.participantId,
+            amount:
+              input.type === "EXPENSE"
+                ? -split.share.amount
+                : split.share.amount,
+            scale: split.share.scale,
+          },
+        ],
+      );
+
+    return txClient.orm.public.Transaction.include("transactionEntries", (e) =>
+      e.include("user").orderBy((entry) => entry.id.asc()),
+    ).create({
+      id: transactionId,
+      sheetId: groupSheet.id,
+      amount: input.money.amount,
+      scale: input.money.scale,
+      ...(input.originalMoney
+        ? {
+            originalAmount: input.originalMoney.amount,
+            originalScale: input.originalMoney.scale,
+            originalCurrencyCode: input.originalMoney.currencyCode,
+          }
+        : {}),
+      type: input.type,
+      category: input.category,
+      description: input.description,
+      spentAt: new Date(
+        Temporal.ZonedDateTime.from(input.spentAt).toInstant()
+          .epochMilliseconds,
+      ),
+      // Prisma rejects an empty nested create
+      ...(entries.length > 0
+        ? { transactionEntries: (e) => e.create(entries) }
+        : {}),
     });
   }
 
@@ -654,7 +613,7 @@ export class TransactionService {
     input: Omit<ReplaceGroupSheetTransactionInput, "groupSheetId">,
     groupSheet: Sheet,
   ) {
-    const transaction = await this.prismaClient.$transaction(
+    const transaction = await this.prismaClient.transaction(
       async (txClient) => {
         await this.deleteTransaction(input.transactionId, groupSheet, txClient);
 
@@ -687,33 +646,30 @@ export class TransactionService {
     verifyCurrencies(groupSheet.currencyCode, input.money.currencyCode);
     verifyAmountIsAbsolute(input.money);
 
-    const transaction = await this.prismaClient.transaction.create({
-      data: {
-        id: generateId(),
-        sheet: { connect: { id: groupSheet.id } },
-        amount: input.money.amount,
-        scale: input.money.scale,
-        type: TransactionType.TRANSFER,
-        category: "transfer",
-        description: "",
-        spentAt: Temporal.Now.instant().toString(),
-        transactionEntries: {
-          create: [
-            {
-              id: generateId(),
-              user: { connect: { id: input.fromId } },
-              amount: input.money.amount,
-              scale: input.money.scale,
-            },
-            {
-              id: generateId(),
-              user: { connect: { id: input.toId } },
-              amount: -input.money.amount,
-              scale: input.money.scale,
-            },
-          ],
-        },
-      },
+    const transaction = await this.prismaClient.orm.public.Transaction.create({
+      id: generateId(),
+      sheetId: groupSheet.id,
+      amount: input.money.amount,
+      scale: input.money.scale,
+      type: TransactionType.TRANSFER,
+      category: "transfer",
+      description: "",
+      spentAt: new Date(),
+      transactionEntries: (entries) =>
+        entries.create([
+          {
+            id: generateId(),
+            userId: input.fromId,
+            amount: input.money.amount,
+            scale: input.money.scale,
+          },
+          {
+            id: generateId(),
+            userId: input.toId,
+            amount: -input.money.amount,
+            scale: input.money.scale,
+          },
+        ]),
     });
 
     const messages: Record<string, NotificationPayload> = {};
@@ -736,60 +692,47 @@ export class TransactionService {
   }
 
   async getTransaction(id: string, sheet: Sheet) {
-    return this.prismaClient.transaction.findUnique({
-      where: { id, sheetId: sheet.id },
-      include: {
-        sheet: true,
-        transactionEntries: {
-          include: {
-            user: true,
-          },
-        },
-      },
-    });
+    return this.prismaClient.orm.public.Transaction.where({
+      id,
+      sheetId: sheet.id,
+    })
+      .include("sheet")
+      .include("transactionEntries", (e) =>
+        e.include("user").orderBy((entry) => entry.id.asc()),
+      )
+      .first();
   }
 
   async deleteTransaction(
     id: string,
     groupSheet: Sheet,
-    prismaClient = this.prismaClient,
+    prismaClient: DbWithModels<"Transaction"> = this.prismaClient,
   ) {
-    try {
-      await prismaClient.transaction.delete({
-        where: { id, sheetId: groupSheet.id },
-      });
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2025"
-      ) {
-        throw new TransactionServiceError({
-          code: "NOT_FOUND",
-          message: "Transaction not found",
-        });
-      }
+    const deleted = await prismaClient.orm.public.Transaction.where({
+      id,
+      sheetId: groupSheet.id,
+    }).deleteFirst();
 
-      throw error;
+    if (deleted === null) {
+      throw new TransactionServiceError({
+        code: "NOT_FOUND",
+        message: "Transaction not found",
+      });
     }
   }
 
   async deleteTransactionSchedule(id: string, groupSheet: Sheet) {
-    try {
-      await this.prismaClient.transactionSchedule.delete({
-        where: { id, sheetId: groupSheet.id },
-      });
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2025"
-      ) {
-        throw new TransactionServiceError({
-          code: "NOT_FOUND",
-          message: "Transaction schedule not found",
-        });
-      }
+    const deleted =
+      await this.prismaClient.orm.public.TransactionSchedule.where({
+        id,
+        sheetId: groupSheet.id,
+      }).deleteFirst();
 
-      throw error;
+    if (deleted === null) {
+      throw new TransactionServiceError({
+        code: "NOT_FOUND",
+        message: "Transaction schedule not found",
+      });
     }
   }
 
@@ -800,7 +743,7 @@ export class TransactionService {
       summary: {
         userId: string;
         scale: number;
-        _sum: { amount: number | null };
+        sum: number | null;
       }[],
     ) =>
       Object.fromEntries(
@@ -818,9 +761,9 @@ export class TransactionService {
             sumMoney(
               summary
                 .filter(({ userId }) => userId === id)
-                .map(({ scale, _sum }): Money => ({
+                .map(({ scale, sum }): Money => ({
                   scale,
-                  amount: _sum.amount ?? 0,
+                  amount: sum ?? 0,
                   currencyCode: groupSheet.currencyCode,
                 })),
               groupSheet.currencyCode,
@@ -830,18 +773,18 @@ export class TransactionService {
       );
 
     const [balanceMap, participants] = await Promise.all([
-      this.prismaClient.transactionEntry
-        .groupBy({
-          by: ["userId", "scale"],
-          where: { transaction: { sheetId: groupSheet.id } },
-          _sum: { amount: true },
-        })
+      this.prismaClient.orm.public.TransactionEntry.where((e) =>
+        e.transaction.some({ sheetId: groupSheet.id }),
+      )
+        .groupBy("userId", "scale")
+        .aggregate((a) => ({ sum: a.sum("amount") }))
         .then(mapTotalSummary),
       // TODO: access via sheetService
-      this.prismaClient.sheetMemberships.findMany({
-        where: { sheetId: groupSheet.id },
-        include: { participant: true },
-      }),
+      this.prismaClient.orm.public.SheetMemberships.where({
+        sheetId: groupSheet.id,
+      })
+        .include("participant")
+        .all(),
     ]);
 
     return participants.map(({ participant: { name, id } }) => ({
@@ -858,18 +801,21 @@ export class TransactionService {
     // Perhaps always work with records and convert it to an array in the frontend when needed
 
     // TODO: access via sheetService
-    const participants = await this.prismaClient.sheetMemberships.findMany({
-      where: { sheetId: groupSheet.id },
-      include: { participant: true },
-    });
+    const participants =
+      await this.prismaClient.orm.public.SheetMemberships.where({
+        sheetId: groupSheet.id,
+      })
+        .include("participant")
+        .all();
 
     const participantById = Object.fromEntries(
       participants.map(({ participant }) => [participant.id, participant]),
     );
 
-    const transactions = await this.prismaClient.transactionEntry.findMany({
-      where: { transaction: { sheetId: groupSheet.id } },
-    });
+    const transactions =
+      await this.prismaClient.orm.public.TransactionEntry.where((e) =>
+        e.transaction.some({ sheetId: groupSheet.id }),
+      ).all();
 
     const balances = Object.fromEntries(
       participants.map(({ participant }) => [
@@ -902,12 +848,11 @@ export class TransactionService {
 
   async getParticipantBalance(groupSheet: Sheet, userId: string) {
     const transactionEntries =
-      await this.prismaClient.transactionEntry.findMany({
-        where: {
-          transaction: { sheetId: groupSheet.id },
-          userId,
-        },
-      });
+      await this.prismaClient.orm.public.TransactionEntry.where((e) =>
+        e.transaction.some({ sheetId: groupSheet.id }),
+      )
+        .where({ userId })
+        .all();
 
     const balance = sumMoney(
       transactionEntries.map(({ amount, scale }) => ({
@@ -922,21 +867,12 @@ export class TransactionService {
   }
 
   async getCategories(user: User) {
-    const data = await this.prismaClient.transaction.findMany({
-      where: {
-        sheet: {
-          participants: {
-            some: {
-              participant: user,
-            },
-          },
-        },
-      },
-      distinct: ["category"],
-      select: {
-        category: true,
-      },
-    });
+    const data = await this.prismaClient.orm.public.Transaction.where((t) =>
+      t.sheet.some((s) => s.participants.some({ participantId: user.id })),
+    )
+      .select("category")
+      .distinct("category")
+      .all();
 
     return data.map(({ category }) => category);
   }

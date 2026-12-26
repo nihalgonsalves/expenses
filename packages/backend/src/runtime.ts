@@ -53,7 +53,7 @@ export const createBackendRuntime = async (): Promise<BackendRuntime> => {
       workers,
     };
   } catch (error) {
-    await Promise.allSettled([prisma.$disconnect(), bullMQPool.end()]);
+    await Promise.allSettled([prisma.close(), bullMQPool.end()]);
     throw error;
   }
 };
@@ -84,7 +84,7 @@ export const createBackendWebRuntime = async (): Promise<BackendWebRuntime> => {
       queues: [email.queue, notification.queue, transactionSchedule.queue],
     };
   } catch (error) {
-    await Promise.allSettled([prisma.$disconnect(), bullMQPool.end()]);
+    await Promise.allSettled([prisma.close(), bullMQPool.end()]);
     throw error;
   }
 };
@@ -97,5 +97,5 @@ export const closeBackendRuntime = async (
   } else {
     await Promise.all(runtime.queues.map(async (queue) => queue.close()));
   }
-  await Promise.all([runtime.prisma.$disconnect(), runtime.bullMQPool.end()]);
+  await Promise.all([runtime.prisma.close(), runtime.bullMQPool.end()]);
 };

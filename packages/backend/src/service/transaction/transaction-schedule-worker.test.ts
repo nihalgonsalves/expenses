@@ -40,8 +40,8 @@ describe("TransactionScheduleWorker", () => {
     const { user } = await userFactory(prisma, betterAuth);
     const sheet = await personalSheetFactory(prisma, { withOwnerId: user.id });
 
-    const { id } = await prisma.transactionSchedule.create({
-      data: mapInputToCreatePersonalTransactionSchedule(
+    const { id } = await prisma.orm.public.TransactionSchedule.create(
+      mapInputToCreatePersonalTransactionSchedule(
         {
           ...createPersonalSheetTransactionScheduleInput(
             sheet.id,
@@ -55,7 +55,7 @@ describe("TransactionScheduleWorker", () => {
         },
         sheet,
       ),
-    });
+    );
 
     const now = Temporal.ZonedDateTime.from(
       "2024-01-01T00:00:00+01:00[Europe/Berlin]",
@@ -91,9 +91,9 @@ describe("TransactionScheduleWorker", () => {
       failedSchedules: {},
     });
 
-    const schedule = await prisma.transactionSchedule.findUniqueOrThrow({
-      where: { id },
-    });
+    const schedule = await prisma.orm.public.TransactionSchedule.where({
+      id,
+    }).firstOrThrow();
 
     expect(
       Temporal.Instant.fromEpochMilliseconds(

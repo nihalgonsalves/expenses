@@ -1,24 +1,20 @@
 import type { NotificationSubscriptionUpsertInput } from "@nihalgonsalves/expenses-shared/types/notification";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
-import type { PrismaClientType } from "../../create-prisma.ts";
+import type { DbWithModels } from "../../create-prisma.ts";
 import { generateId } from "../../utils/nanoid.ts";
 
 export class NotificationService {
-  private prismaClient: Pick<PrismaClientType, "notificationSubscription">;
+  private prismaClient: DbWithModels<"NotificationSubscription">;
 
-  constructor(
-    prismaClient: Pick<PrismaClientType, "notificationSubscription">,
-  ) {
+  constructor(prismaClient: DbWithModels<"NotificationSubscription">) {
     this.prismaClient = prismaClient;
   }
 
   async getSubscriptions(user: User) {
-    return this.prismaClient.notificationSubscription.findMany({
-      where: {
-        userId: user.id,
-      },
-    });
+    return this.prismaClient.orm.public.NotificationSubscription.where({
+      userId: user.id,
+    }).all();
   }
 
   async upsertSubscription(
@@ -35,21 +31,17 @@ export class NotificationService {
       keyP256dh: input.pushSubscription.keys.p256dh,
     };
 
-    return this.prismaClient.notificationSubscription.upsert({
-      where: {
-        endpoint: input.pushSubscription.endpoint,
-      },
+    return this.prismaClient.orm.public.NotificationSubscription.upsert({
       create: { ...createOrUpdate, id: generateId() },
       update: createOrUpdate,
+      conflictOn: ["endpoint"],
     });
   }
 
   async deleteSubscription(user: User, id: string) {
-    await this.prismaClient.notificationSubscription.delete({
-      where: {
-        id,
-        userId: user.id,
-      },
-    });
+    await this.prismaClient.orm.public.NotificationSubscription.where({
+      id,
+      userId: user.id,
+    }).deleteFirst();
   }
 }

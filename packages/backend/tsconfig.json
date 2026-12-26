@@ -1,6 +1,14 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["./bin/", "./src/", "./test/", "*.config.*", "package.json"],
+  "include": [
+    "./bin/",
+    "./src/",
+    "./src/prisma/contract.json",
+    "./test/",
+    "*.config.*",
+    "./prisma/*.ts",
+    "package.json"
+  ],
   "references": [
     {
       "path": "../shared"

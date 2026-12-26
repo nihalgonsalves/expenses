@@ -19,7 +19,7 @@
   },
   "onCreateCommand": "pnpm install",
   "postCreateCommand": {
-    "migrate": "pnpm be prisma migrate dev",
+    "migrate": "pnpm be db:migrate",
     "prepare": "pnpm be prepare:local"
   },
   "postAttachCommand": "pnpm dev",

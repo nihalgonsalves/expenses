@@ -72,10 +72,11 @@ model SheetMemberships {
   @@map("sheet_memberships")
 }
 
+// In the order the values have in existing databases, which Prisma 8 cannot change
 enum TransactionType {
   EXPENSE
-  INCOME
   TRANSFER
+  INCOME
 
   @@map("transaction_type")
 }

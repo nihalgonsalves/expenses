@@ -3,6 +3,8 @@
   "extends": ["node_modules/@nihalgonsalves/esconfig/.oxlintrc.json"],
   "plugins": ["vitest", "node", "unicorn"],
   "ignorePatterns": [
+    "packages/backend/migrations/**",
+    "packages/migrate/prisma/**",
     "**/build",
     "**/coverage",
     "**/dist",

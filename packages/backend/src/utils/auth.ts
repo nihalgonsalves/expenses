@@ -1,6 +1,6 @@
 /// <reference types="@simplewebauthn/server" />
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
-import { prismaAdapter } from "@better-auth/prisma-adapter";
+import { prismaAdapter } from "@prisma/orm-better-auth";
 import { createPrisma, type PrismaClientType } from "../create-prisma.ts";
 import { config, IS_PROD } from "../config.ts";
 import type { IEmailWorker } from "../service/email/email-worker.ts";
@@ -23,7 +23,6 @@ export const createAuth = (
 ) =>
   betterAuth({
     database: prismaAdapter(prismaClient, {
-      provider: "postgresql",
       transaction: true,
     }),
     baseURL: config.PUBLIC_ORIGIN,
@@ -36,6 +35,16 @@ export const createAuth = (
     user: {
       changeEmail: {
         enabled: true,
+      },
+    },
+    account: {
+      // Written by generic-oauth but missing from better-auth's account model
+      additionalFields: {
+        issuer: {
+          type: "string",
+          required: true,
+          input: false,
+        },
       },
     },
     emailAndPassword: { enabled: !IS_PROD },
@@ -62,7 +71,8 @@ export const createAuth = (
       trustedOrigins: config.TRUSTED_ORIGINS,
       disableOriginCheck: !IS_PROD,
       database: {
-        generateId: false,
+        // Patched to generate UUIDv7; @prisma/orm-better-auth requires "uuid" for @db.Uuid ids
+        generateId: "uuid",
         joins: true,
       },
     },

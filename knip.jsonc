@@ -1,7 +1,19 @@
 {
   "$schema": "node_modules/knip/schema.json",
   "workspaces": {
-    "packages/backend": {},
+    "packages/backend": {
+      // read by the prisma CLI
+      "ignoreFiles": ["migrations/**", "prisma/schema/*.prisma"],
+    },
+    "packages/migrate": {
+      // imported via the prisma/ symlink, which resolves to packages/backend locally,
+      // but is a copy in the Docker image, resolving from this package
+      "ignoreDependencies": [
+        "@prisma/orm-family-sql",
+        "@prisma/orm-postgres",
+        "@prisma/orm-target-postgres",
+      ],
+    },
     "packages/frontend": {
       "entry": [
         "src/sw.ts!",

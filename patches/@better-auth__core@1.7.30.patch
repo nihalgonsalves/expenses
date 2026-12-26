@@ -1,0 +1,14 @@
+diff --git a/dist/db/adapter/get-id-field.mjs b/dist/db/adapter/get-id-field.mjs
+index 79dde8f0c19c04e8b5fce7bf3bfeb8b04f487577..fadf477b3190a658074181636a3e561c874bbaa1 100644
+--- a/dist/db/adapter/get-id-field.mjs
++++ b/dist/db/adapter/get-id-field.mjs
+@@ -66,7 +66,8 @@ const initGetIdField = ({ usePlural, schema, disableIdGeneration, options, custo
+ 				const generateId$1 = options.advanced?.database?.generateId;
+ 				if (generateId$1 === false || generateId$1 === "serial") return void 0;
+ 				if (typeof generateId$1 === "function") return generateId$1({ model });
+-				if (generateId$1 === "uuid") return crypto.randomUUID();
++				// Matches the uuidv7() database default
++				if (generateId$1 === "uuid") return process.getBuiltinModule("node:crypto").randomUUIDv7();
+ 				if (customIdGenerator) return customIdGenerator({ model });
+ 				return generateId();
+ 			} } : {},
