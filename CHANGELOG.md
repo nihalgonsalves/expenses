@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/nihalgonsalves/expenses/compare/expenses-v1.0.1...expenses-v2.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* use prisma@8 ([#442](https://github.com/nihalgonsalves/expenses/issues/442))
+
+### refactor
+
+* use prisma@8 ([#442](https://github.com/nihalgonsalves/expenses/issues/442)) ([d2c260c](https://github.com/nihalgonsalves/expenses/commit/d2c260c380cc18b9696c8728fe817ef7f9feae14))
+
 ## [1.0.1](https://github.com/nihalgonsalves/expenses/compare/expenses-v1.0.0...expenses-v1.0.1) (2026-12-24)
 
 
