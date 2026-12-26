@@ -20,15 +20,19 @@ export const getCurrentUser = (ctx: Pick<AuthenticatedContext, "user">) =>
   ZUser.parse(ctx.user);
 
 export const signOut = async (ctx: ContextObj) => {
+  const { headers } = await ctx.betterAuth.api.signOut({
+    // Otherwise a provider with a logout URL adds a Location header
+    body: { disableRedirect: true },
+    headers: ctx.headers,
+    returnHeaders: true,
+  });
+  ctx.appendResponseHeaders(headers);
   ctx.clearSiteData();
 };
 
 export const anonymizeUser = async (ctx: AuthenticatedContext) => {
-  const deletedId = await ctx.userService.anonymizeUser(
-    ctx.user.id,
-    ctx.headers,
-  );
-  ctx.clearSiteData();
+  const deletedId = await ctx.userService.anonymizeUser(ctx.user.id);
+  await signOut(ctx);
   return z.string().parse(deletedId);
 };
 
