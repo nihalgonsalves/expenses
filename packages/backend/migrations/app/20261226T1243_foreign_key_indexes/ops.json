@@ -1,0 +1,432 @@
+[
+  {
+    "id": "alterNullability.setNotNull.category_groups.categories",
+    "label": "Set NOT NULL on \"category_groups\".\"categories\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "categories",
+        "table": "category_groups"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"categories\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "category_groups", "categories"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"categories\" on \"category_groups\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"categories\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"category_groups\" WHERE \"categories\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "category_groups",
+            "column": "categories",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"categories\"",
+        "sql": "ALTER TABLE \"public\".\"category_groups\" ALTER COLUMN \"categories\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"categories\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": ["public", "category_groups", "categories", "NO"]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.category_groups.category_groups_categories_elem_not_null_959d4498",
+    "label": "Add check constraint \"category_groups_categories_elem_not_null_959d4498\" on \"category_groups\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "category_groups_categories_elem_not_null_959d4498",
+        "table": "category_groups"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"category_groups_categories_elem_not_null_959d4498\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "category_groups_categories_elem_not_null_959d4498",
+          "public",
+          "\"public\".\"category_groups\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"category_groups_categories_elem_not_null_959d4498\" on \"category_groups\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"category_groups_categories_elem_not_null_959d4498\"",
+        "sql": "ALTER TABLE \"public\".\"category_groups\" ADD CONSTRAINT \"category_groups_categories_elem_not_null_959d4498\" CHECK (array_position(\"categories\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"category_groups_categories_elem_not_null_959d4498\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "category_groups_categories_elem_not_null_959d4498",
+          "public",
+          "\"public\".\"category_groups\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.transactions.transactions_original_money_all_or_none",
+    "label": "Add check constraint \"transactions_original_money_all_or_none\" on \"transactions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "transactions_original_money_all_or_none",
+        "table": "transactions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"transactions_original_money_all_or_none\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "transactions_original_money_all_or_none",
+          "public",
+          "\"public\".\"transactions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"transactions_original_money_all_or_none\" on \"transactions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"transactions_original_money_all_or_none\"",
+        "sql": "ALTER TABLE \"public\".\"transactions\" ADD CONSTRAINT \"transactions_original_money_all_or_none\" CHECK ((((original_amount IS NULL) AND (original_scale IS NULL) AND (original_currency_code IS NULL)) OR ((original_amount IS NOT NULL) AND (original_scale IS NOT NULL) AND (original_currency_code IS NOT NULL))))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"transactions_original_money_all_or_none\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "transactions_original_money_all_or_none",
+          "public",
+          "\"public\".\"transactions\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.notification_subscriptions.notification_subscriptions_user_id_idx_6c952402",
+    "label": "Create index \"notification_subscriptions_user_id_idx_6c952402\" on \"notification_subscriptions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "notification_subscriptions_user_id_idx_6c952402",
+        "table": "notification_subscriptions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"notification_subscriptions_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"notification_subscriptions_user_id_idx_6c952402\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"notification_subscriptions_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"notification_subscriptions_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"notification_subscriptions_user_id_idx_6c952402\" ON \"public\".\"notification_subscriptions\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"notification_subscriptions_user_id_idx_6c952402\" exists on \"notification_subscriptions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"notification_subscriptions_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"notification_subscriptions\"",
+          "btree",
+          "[\"user_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.sheet_memberships.sheet_memberships_sheet_id_idx_b7489a7c",
+    "label": "Create index \"sheet_memberships_sheet_id_idx_b7489a7c\" on \"sheet_memberships\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "sheet_memberships_sheet_id_idx_b7489a7c",
+        "table": "sheet_memberships"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"sheet_memberships_sheet_id_idx_b7489a7c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"sheet_memberships_sheet_id_idx_b7489a7c\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"sheet_memberships_sheet_id_idx_b7489a7c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"sheet_memberships_sheet_id_idx_b7489a7c\"",
+        "sql": "CREATE INDEX \"sheet_memberships_sheet_id_idx_b7489a7c\" ON \"public\".\"sheet_memberships\" (\"sheet_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"sheet_memberships_sheet_id_idx_b7489a7c\" exists on \"sheet_memberships\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"sheet_memberships_sheet_id_idx_b7489a7c\"",
+          "i",
+          "I",
+          "\"public\".\"sheet_memberships\"",
+          "btree",
+          "[\"sheet_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.transaction_entries.transaction_entries_transaction_id_idx_d55c89e2",
+    "label": "Create index \"transaction_entries_transaction_id_idx_d55c89e2\" on \"transaction_entries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "transaction_entries_transaction_id_idx_d55c89e2",
+        "table": "transaction_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"transaction_entries_transaction_id_idx_d55c89e2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"transaction_entries_transaction_id_idx_d55c89e2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"transaction_entries_transaction_id_idx_d55c89e2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"transaction_entries_transaction_id_idx_d55c89e2\"",
+        "sql": "CREATE INDEX \"transaction_entries_transaction_id_idx_d55c89e2\" ON \"public\".\"transaction_entries\" (\"transaction_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"transaction_entries_transaction_id_idx_d55c89e2\" exists on \"transaction_entries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"transaction_entries_transaction_id_idx_d55c89e2\"",
+          "i",
+          "I",
+          "\"public\".\"transaction_entries\"",
+          "btree",
+          "[\"transaction_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.transaction_entries.transaction_entries_user_id_idx_6c952402",
+    "label": "Create index \"transaction_entries_user_id_idx_6c952402\" on \"transaction_entries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "transaction_entries_user_id_idx_6c952402",
+        "table": "transaction_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"transaction_entries_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"transaction_entries_user_id_idx_6c952402\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"transaction_entries_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"transaction_entries_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"transaction_entries_user_id_idx_6c952402\" ON \"public\".\"transaction_entries\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"transaction_entries_user_id_idx_6c952402\" exists on \"transaction_entries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"transaction_entries_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"transaction_entries\"",
+          "btree",
+          "[\"user_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.transaction_schedule.transaction_schedule_sheet_id_idx_b7489a7c",
+    "label": "Create index \"transaction_schedule_sheet_id_idx_b7489a7c\" on \"transaction_schedule\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "transaction_schedule_sheet_id_idx_b7489a7c",
+        "table": "transaction_schedule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"transaction_schedule_sheet_id_idx_b7489a7c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"transaction_schedule_sheet_id_idx_b7489a7c\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"transaction_schedule_sheet_id_idx_b7489a7c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"transaction_schedule_sheet_id_idx_b7489a7c\"",
+        "sql": "CREATE INDEX \"transaction_schedule_sheet_id_idx_b7489a7c\" ON \"public\".\"transaction_schedule\" (\"sheet_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"transaction_schedule_sheet_id_idx_b7489a7c\" exists on \"transaction_schedule\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"transaction_schedule_sheet_id_idx_b7489a7c\"",
+          "i",
+          "I",
+          "\"public\".\"transaction_schedule\"",
+          "btree",
+          "[\"sheet_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.transactions.transactions_sheet_id_spent_at_idx",
+    "label": "Create index \"transactions_sheet_id_spent_at_idx\" on \"transactions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "transactions_sheet_id_spent_at_idx",
+        "table": "transactions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"transactions_sheet_id_spent_at_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"transactions_sheet_id_spent_at_idx\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"transactions_sheet_id_spent_at_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"transactions_sheet_id_spent_at_idx\"",
+        "sql": "CREATE INDEX \"transactions_sheet_id_spent_at_idx\" ON \"public\".\"transactions\" (\"sheet_id\", \"spent_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"transactions_sheet_id_spent_at_idx\" exists on \"transactions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"transactions_sheet_id_spent_at_idx\"",
+          "i",
+          "I",
+          "\"public\".\"transactions\"",
+          "btree",
+          "[\"sheet_id\",\"spent_at\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  }
+]

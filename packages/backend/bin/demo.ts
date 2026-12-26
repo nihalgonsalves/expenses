@@ -73,7 +73,7 @@ await sheetApi.addGroupSheetMember(contextA, {
   email: DEMO_B_EMAIL,
 });
 
-const spentAt = Temporal.Now.zonedDateTimeISO("Europe/Berlin").toString();
+const spentAt = Temporal.Now.zonedDateTimeISO("Europe/Berlin");
 
 await transactionApi.batchCreatePersonalSheetTransactions(contextA, {
   personalSheetId,

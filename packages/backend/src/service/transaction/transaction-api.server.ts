@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { Money } from "@nihalgonsalves/expenses-shared/money";
+import { ZInstant } from "@nihalgonsalves/expenses-shared/temporal";
 import {
   type ZCreateGroupSheetTransactionInput,
   type ZCreateGroupSheetSettlementInput,
@@ -15,12 +16,10 @@ import {
   ZTransactionScheduleListItem,
   ZTransactionSummaryResponse,
   ZBalanceSimplificationResponse,
-  type TransactionScheduleListItem,
   ZRecurrenceFrequency,
   type ZUpdatePersonalSheetTransactionInput,
   type ZGetAllUserTransactionsInput,
   ZGetPersonalSheetTransactionsResponse,
-  type TransactionWithSheet,
   type ZReplaceGroupSheetTransactionInput,
 } from "@nihalgonsalves/expenses-shared/types/transaction";
 import { ZCategoryEmoji } from "@nihalgonsalves/expenses-shared/types/user";
@@ -35,7 +34,6 @@ type StoredTransactionMoney = Pick<
   PrismaTransaction,
   | "amount"
   | "scale"
-  | "spentAt"
   | "originalAmount"
   | "originalScale"
   | "originalCurrencyCode"
@@ -45,7 +43,6 @@ const mapTransaction = <T extends StoredTransactionMoney>(
   {
     amount,
     scale,
-    spentAt,
     originalAmount,
     originalScale,
     originalCurrencyCode,
@@ -56,17 +53,14 @@ const mapTransaction = <T extends StoredTransactionMoney>(
   T,
   | "amount"
   | "scale"
-  | "spentAt"
   | "originalAmount"
   | "originalScale"
   | "originalCurrencyCode"
 > & {
-  spentAt: string;
   money: Money;
   originalMoney?: Money;
 } => ({
   ...transaction,
-  spentAt: spentAt.toISOString(),
   money: { amount, scale, currencyCode: sheet.currencyCode },
   ...(originalAmount != null &&
   originalScale != null &&
@@ -110,12 +104,12 @@ export const ZGetGroupSheetTransactionsInput = z.object({
 });
 const ZGetFutureTransactionsResponse = z.object({
   count: z.number(),
-  last: z.iso.datetime().optional(),
+  last: ZInstant.optional(),
 });
 
 export const createPersonalSheetTransaction = async (
   ctx: AuthenticatedContext,
-  input: z.input<typeof ZCreatePersonalSheetTransactionInput>,
+  input: z.output<typeof ZCreatePersonalSheetTransactionInput>,
 ) => {
   const { sheet } = await ctx.sheetService.ensurePersonalSheetMembership(
     input.personalSheetId,
@@ -133,7 +127,7 @@ export const createPersonalSheetTransaction = async (
 
 export const updatePersonalSheetTransaction = async (
   ctx: AuthenticatedContext,
-  input: z.input<typeof ZUpdatePersonalSheetTransactionInput>,
+  input: z.output<typeof ZUpdatePersonalSheetTransactionInput>,
 ) => {
   const { sheet } = await ctx.sheetService.ensurePersonalSheetMembership(
     input.personalSheetId,
@@ -151,7 +145,7 @@ export const updatePersonalSheetTransaction = async (
 
 export const createPersonalSheetTransactionSchedule = async (
   ctx: AuthenticatedContext,
-  input: z.input<typeof ZCreatePersonalSheetTransactionScheduleInput>,
+  input: z.output<typeof ZCreatePersonalSheetTransactionScheduleInput>,
 ) => {
   const { sheet } = await ctx.sheetService.ensurePersonalSheetMembership(
     input.personalSheetId,
@@ -168,7 +162,7 @@ export const createPersonalSheetTransactionSchedule = async (
 
 export const batchCreatePersonalSheetTransactions = async (
   ctx: AuthenticatedContext,
-  input: z.input<typeof ZBatchCreatePersonalSheetTransactionInput>,
+  input: z.output<typeof ZBatchCreatePersonalSheetTransactionInput>,
 ) => {
   const { sheet } = await ctx.sheetService.ensurePersonalSheetMembership(
     input.personalSheetId,
@@ -185,7 +179,7 @@ export const batchCreatePersonalSheetTransactions = async (
 
 export const createGroupSheetTransaction = async (
   ctx: AuthenticatedContext,
-  input: z.input<typeof ZCreateGroupSheetTransactionInput>,
+  input: z.output<typeof ZCreateGroupSheetTransactionInput>,
 ) => {
   const { sheet } = await ctx.sheetService.ensureGroupSheetMembership(
     input.groupSheetId,
@@ -216,7 +210,7 @@ export const createGroupSheetTransaction = async (
 
 export const replaceGroupSheetTransaction = async (
   ctx: AuthenticatedContext,
-  input: z.input<typeof ZReplaceGroupSheetTransactionInput>,
+  input: z.output<typeof ZReplaceGroupSheetTransactionInput>,
 ) => {
   const { sheet } = await ctx.sheetService.ensureGroupSheetMembership(
     input.groupSheetId,
@@ -324,7 +318,7 @@ export const getTransaction = async (
   const sheetType = sheet.type;
   switch (sheetType) {
     case "PERSONAL": {
-      return ZTransactionWithSheet.parse({
+      return z.encode(ZTransactionWithSheet, {
         ...mapTransaction(transaction, sheet),
         sheet,
         sheetType,
@@ -338,7 +332,7 @@ export const getTransaction = async (
         transaction.transactionEntries,
       );
 
-      return ZTransactionWithSheet.parse({
+      return z.encode(ZTransactionWithSheet, {
         ...mapTransaction(transaction, sheet),
         sheet,
         sheetType,
@@ -358,23 +352,23 @@ export const getTransaction = async (
 
 export const getAllUserTransactions = async (
   ctx: AuthenticatedContext,
-  input: z.input<typeof ZGetAllUserTransactionsInput>,
+  input: z.output<typeof ZGetAllUserTransactionsInput>,
 ) => {
   const data = await ctx.transactionService.getAllUserTransactions(ctx.user, {
-    from: Temporal.Instant.from(input.fromTimestamp),
-    to: Temporal.Instant.from(input.toTimestamp),
+    from: input.fromTimestamp,
+    to: input.toTimestamp,
   });
 
-  return ZGetAllUserTransactionsResponse.parse(
+  return z.encode(
+    ZGetAllUserTransactionsResponse,
     data.map(
       ({
         sheet,
-        spentAt,
         originalAmount,
         originalScale,
         originalCurrencyCode,
         ...transaction
-      }): TransactionWithSheet => {
+      }) => {
         const sheetType = sheet.type;
         const originalMoney =
           originalAmount != null &&
@@ -393,7 +387,6 @@ export const getAllUserTransactions = async (
             ...(originalMoney ? { originalMoney } : {}),
             sheet,
             sheetType,
-            spentAt: spentAt.toISOString(),
           };
         }
 
@@ -408,7 +401,6 @@ export const getAllUserTransactions = async (
           ...(originalMoney ? { originalMoney } : {}),
           sheet,
           sheetType,
-          spentAt: spentAt.toISOString(),
           participants: participantBalances,
           yourBalance: participantBalances.find(({ id }) => id === ctx.user.id)
             ?.balance,
@@ -423,16 +415,16 @@ export const getFutureTransactions = async (ctx: AuthenticatedContext) => {
     ctx.user,
   );
 
-  return ZGetFutureTransactionsResponse.parse({
+  return z.encode(ZGetFutureTransactionsResponse, {
     count,
-    last: last?.toISOString(),
+    last: last ?? undefined,
   });
 };
 
 export const getPersonalSheetTransactions = async (
   ctx: AuthenticatedContext,
   input: z.input<typeof ZGetPersonalSheetTransactionsInput>,
-): Promise<z.output<typeof ZGetPersonalSheetTransactionsResponse>> => {
+) => {
   const { personalSheetId, limit } = input;
   const { sheet } = await ctx.sheetService.ensurePersonalSheetMembership(
     personalSheetId,
@@ -445,7 +437,7 @@ export const getPersonalSheetTransactions = async (
       limit,
     });
 
-  return ZGetPersonalSheetTransactionsResponse.parse({
+  return z.encode(ZGetPersonalSheetTransactionsResponse, {
     transactions: transactions.map((transaction) =>
       mapTransaction(transaction, sheet),
     ),
@@ -468,25 +460,22 @@ export const getPersonalSheetTransactionSchedules = async (
       sheetId: sheet.id,
     });
 
-  return z.array(ZTransactionScheduleListItem).parse(
-    transactionSchedules.map(
-      ({ rruleFreq, amount, scale, ...item }): TransactionScheduleListItem => ({
-        ...item,
-        nextOccurrenceAt: Temporal.Instant.fromEpochMilliseconds(
-          item.nextOccurrenceAt.valueOf(),
-        )
-          .toZonedDateTimeISO(item.nextOccurrenceTzId)
-          .toString(),
-        money: {
-          amount,
-          scale,
-          currencyCode: sheet.currencyCode,
-        },
-        recurrenceRule: {
-          freq: ZRecurrenceFrequency.parse(rruleFreq),
-        },
-      }),
-    ),
+  return z.encode(
+    z.array(ZTransactionScheduleListItem),
+    transactionSchedules.map(({ rruleFreq, amount, scale, ...item }) => ({
+      ...item,
+      nextOccurrenceAt: item.nextOccurrenceAt.toZonedDateTimeISO(
+        item.nextOccurrenceTzId,
+      ),
+      money: {
+        amount,
+        scale,
+        currencyCode: sheet.currencyCode,
+      },
+      recurrenceRule: {
+        freq: ZRecurrenceFrequency.parse(rruleFreq),
+      },
+    })),
   );
 };
 
@@ -506,7 +495,7 @@ export const getGroupSheetTransactions = async (
       limit,
     });
 
-  return ZGetGroupSheetTransactionsResponse.parse({
+  return z.encode(ZGetGroupSheetTransactionsResponse, {
     transactions: transactions.map((transaction) => {
       const participantBalances = calculateBalances(
         sheet,

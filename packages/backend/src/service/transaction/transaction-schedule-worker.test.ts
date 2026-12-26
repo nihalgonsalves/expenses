@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { ZCreatePersonalSheetTransactionScheduleInput } from "@nihalgonsalves/expenses-shared/types/transaction";
+
 import { makeWaitForQueueSuccess } from "../../../test/bull-mq-utils.ts";
 import { personalSheetFactory, userFactory } from "../../../test/factories.ts";
 import { FakeEmailWorker } from "../../../test/fake-email-worker.ts";
@@ -42,8 +44,8 @@ describe("TransactionScheduleWorker", () => {
 
     const { id } = await prisma.orm.public.TransactionSchedule.create(
       mapInputToCreatePersonalTransactionSchedule(
-        {
-          ...createPersonalSheetTransactionScheduleInput(
+        ZCreatePersonalSheetTransactionScheduleInput.parse(
+          createPersonalSheetTransactionScheduleInput(
             sheet.id,
             sheet.currencyCode,
             "EXPENSE",
@@ -52,7 +54,7 @@ describe("TransactionScheduleWorker", () => {
               "2023-01-01T00:00:00+01:00[Europe/Berlin]",
             ),
           ),
-        },
+        ),
         sheet,
       ),
     );
@@ -96,12 +98,8 @@ describe("TransactionScheduleWorker", () => {
     }).firstOrThrow();
 
     expect(
-      Temporal.Instant.fromEpochMilliseconds(
-        schedule.nextOccurrenceAt.valueOf(),
-      ).equals(
-        Temporal.ZonedDateTime.from(
-          "2024-01-01T00:00:00+01:00[Europe/Berlin]",
-        ).toInstant(),
+      schedule.nextOccurrenceAt.equals(
+        "2024-01-01T00:00:00+01:00[Europe/Berlin]",
       ),
     ).toBe(true);
 

@@ -28,12 +28,7 @@ const mapOriginalMoney = (
 };
 
 export const mapInputToCreatePersonalTransaction = (
-  input: Omit<
-    CreatePersonalSheetTransactionInput,
-    "personalSheetId" | "spentAt"
-  > & {
-    spentAt: string | Temporal.ZonedDateTime;
-  },
+  input: Omit<CreatePersonalSheetTransactionInput, "personalSheetId">,
   personalSheet: Sheet,
   id = generateId(),
 ): TransactionCreateInput => ({
@@ -44,33 +39,25 @@ export const mapInputToCreatePersonalTransaction = (
   type: input.type,
   category: input.category,
   description: input.description,
-  spentAt: new Date(
-    Temporal.ZonedDateTime.from(input.spentAt).toInstant().epochMilliseconds,
-  ),
+  spentAt: input.spentAt.toInstant(),
   ...mapOriginalMoney(input),
 });
 
 export const mapInputToCreatePersonalTransactionSchedule = (
   input: Omit<CreatePersonalSheetTransactionScheduleInput, "personalSheetId">,
   personalSheet: Sheet,
-): TransactionScheduleCreateInput => {
-  const firstOccurrenceAt = Temporal.ZonedDateTime.from(
-    input.firstOccurrenceAt,
-  );
-
-  return {
-    id: generateId(),
-    sheetId: personalSheet.id,
-    amount: input.type === "EXPENSE" ? -input.money.amount : input.money.amount,
-    scale: input.money.scale,
-    type: input.type,
-    category: input.category,
-    description: input.description,
-    rruleFreq: input.recurrenceRule.freq,
-    nextOccurrenceTzId: firstOccurrenceAt.timeZoneId,
-    nextOccurrenceAt: new Date(firstOccurrenceAt.toInstant().epochMilliseconds),
-  };
-};
+): TransactionScheduleCreateInput => ({
+  id: generateId(),
+  sheetId: personalSheet.id,
+  amount: input.type === "EXPENSE" ? -input.money.amount : input.money.amount,
+  scale: input.money.scale,
+  type: input.type,
+  category: input.category,
+  description: input.description,
+  rruleFreq: input.recurrenceRule.freq,
+  nextOccurrenceTzId: input.firstOccurrenceAt.timeZoneId,
+  nextOccurrenceAt: input.firstOccurrenceAt.toInstant(),
+});
 
 export const mapInputToCreatePersonalTransactionEntry = (
   input: Omit<CreatePersonalSheetTransactionInput, "personalSheetId">,

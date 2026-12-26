@@ -48,7 +48,6 @@
     "npm-run-all2": "9.1.0",
     "oxlint": "1.98.0",
     "prettier": "3.10.3",
-    "prettier-plugin-prisma": "5.0.0",
     "prettier-plugin-sql": "0.20.0",
     "prettier-plugin-tailwindcss": "0.8.1",
     "sherif": "1.13.0",

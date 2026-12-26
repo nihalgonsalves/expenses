@@ -30,7 +30,7 @@ export class TransactionDraftService {
   async createFromAppleWallet(
     user: Pick<User, "id">,
     input: CreateAppleWalletDraftInput,
-    spentAt: Date,
+    spentAt: Temporal.Instant,
   ) {
     const parsed = parseFormattedAmount(input.amount);
 

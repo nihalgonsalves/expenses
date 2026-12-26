@@ -8,10 +8,8 @@ describe("getRRuleInstancesTzAware", () => {
       getRRuleInstancesTzAware(
         {
           rruleFreq: "MONTHLY",
-          nextOccurrenceAt: new Date(
-            Temporal.ZonedDateTime.from(
-              "2023-01-01T00:00:00+01:00[Europe/Berlin]",
-            ).toInstant().epochMilliseconds,
+          nextOccurrenceAt: Temporal.Instant.from(
+            "2023-01-01T00:00:00+01:00[Europe/Berlin]",
           ),
           nextOccurrenceTzId: "Europe/Berlin",
         },

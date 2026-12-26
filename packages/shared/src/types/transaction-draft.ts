@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { ZInstant } from "../temporal.ts";
+
 const ZShortcutText = z.string().trim().max(256);
 
 // Fields from the Shortcuts "Wallet" automation trigger,
@@ -28,11 +30,12 @@ export const ZTransactionDraft = z.object({
       currencyCode: z.string().nullable(),
     })
     .nullable(),
-  spentAt: z.iso.datetime(),
+  spentAt: ZInstant,
   rawInput: z.json(),
 });
 
-export type TransactionDraft = z.infer<typeof ZTransactionDraft>;
+/** for the frontend, which keeps dates as strings */
+export type TransactionDraft = z.input<typeof ZTransactionDraft>;
 
 export const ZDeleteTransactionDraftInput = z.object({
   id: z.string().min(1),

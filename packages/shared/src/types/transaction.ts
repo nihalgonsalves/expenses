@@ -1,19 +1,23 @@
 import { z } from "zod";
 
 import { ZMoney } from "../money.ts";
+import { ZInstant, ZZonedDateTime } from "../temporal.ts";
 
 import { ZParticipant, ZSheet, type SheetType } from "./sheet.ts";
+
+// Where a schema has dates, its `z.input` type has strings (for the frontend)
+// and its `z.infer` type has `Temporal` objects (for the backend).
 
 const ZCreateSheetTransactionInput = z.object({
   type: z.enum(["EXPENSE", "INCOME"]),
   money: ZMoney,
   originalMoney: ZMoney.optional(),
-  spentAt: z.string().min(1, { error: "Required" }),
+  spentAt: ZZonedDateTime,
   description: z.string(),
   category: z.string().min(1, { error: "Required" }),
 });
 
-export type CreateSheetTransactionInput = z.infer<
+export type CreateSheetTransactionInput = z.input<
   typeof ZCreateSheetTransactionInput
 >;
 
@@ -56,9 +60,7 @@ export const ZCreatePersonalSheetTransactionScheduleInput =
     draftId: true,
   })
     .extend({
-      // TODO: add Zod type
-      /** ISO86001 string with timezone */
-      firstOccurrenceAt: z.string().min(1),
+      firstOccurrenceAt: ZZonedDateTime,
       recurrenceRule: ZRecurrenceRule,
     })
     .strict();
@@ -127,34 +129,26 @@ export const ZTransactionListItem = z.object({
   id: z.string().min(1),
   money: ZMoney,
   originalMoney: ZMoney.optional(),
-  spentAt: z.string().min(1),
+  spentAt: ZInstant,
   description: z.string(),
   category: z.string().min(1),
   type: ZTransactionType,
 });
 
-export type TransactionListItem = z.infer<typeof ZTransactionListItem>;
+export type TransactionListItem = z.input<typeof ZTransactionListItem>;
 
 export const ZTransactionScheduleListItem = ZTransactionListItem.omit({
   spentAt: true,
   originalMoney: true,
 }).extend({
-  nextOccurrenceAt: z.string(),
+  nextOccurrenceAt: ZZonedDateTime,
   recurrenceRule: ZRecurrenceRule,
 });
-
-export type TransactionScheduleListItem = z.infer<
-  typeof ZTransactionScheduleListItem
->;
 
 export const ZGetPersonalSheetTransactionsResponse = z.object({
   transactions: z.array(ZTransactionListItem),
   total: z.number().nonnegative(),
 });
-
-export type GetPersonalSheetTransactionsResponse = z.infer<
-  typeof ZGetPersonalSheetTransactionsResponse
->;
 
 export const ZBalance = z.object({
   actual: ZMoney,
@@ -181,7 +175,7 @@ const ZGroupSheetTransactionListItem = ZTransactionListItem.extend({
   yourBalance: ZBalance.optional(),
 });
 
-export type GroupSheetTransactionListItem = z.infer<
+export type GroupSheetTransactionListItem = z.input<
   typeof ZGroupSheetTransactionListItem
 >;
 
@@ -200,21 +194,17 @@ export const ZTransactionWithSheet = z.discriminatedUnion("sheetType", [
     sheet: ZSheet,
   }),
 ]);
-export type TransactionWithSheet = z.infer<typeof ZTransactionWithSheet>;
+export type TransactionWithSheet = z.input<typeof ZTransactionWithSheet>;
 
 export const ZGetAllUserTransactionsInput = z.object({
-  fromTimestamp: z.iso.datetime(),
-  toTimestamp: z.iso.datetime(),
+  fromTimestamp: ZInstant,
+  toTimestamp: ZInstant,
 });
-export type GetAllUserTransactionsInput = z.infer<
+export type GetAllUserTransactionsInput = z.input<
   typeof ZGetAllUserTransactionsInput
 >;
 
 export const ZGetAllUserTransactionsResponse = z.array(ZTransactionWithSheet);
-
-export type GetAllUserTransactionsResponse = z.infer<
-  typeof ZGetAllUserTransactionsResponse
->;
 
 const ZParticipantBalance = ZParticipant.extend({
   balance: ZMoney,

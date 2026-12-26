@@ -14,26 +14,13 @@ const frequencyToRRuleEnum: Record<RecurrenceFrequency, Frequency> = {
 
 const floatingDateToZonedDateTime = (floatingDate: Date, tzId: string) =>
   Temporal.Instant.fromEpochMilliseconds(floatingDate.valueOf())
-    // pretend the date is UTC
     .toZonedDateTimeISO("UTC")
-    // truncate the timezone
     .toPlainDateTime()
-    // and replace it with the local timezone
     .toZonedDateTime(tzId);
 
 const zonedDateTimeToFloatingDate = (zonedDateTime: Temporal.ZonedDateTime) =>
   new Date(
-    zonedDateTime
-      // truncate the timezone
-      .toPlainDateTime()
-      // replace it with UTC
-      .toZonedDateTime("UTC")
-      .toInstant().epochMilliseconds,
-  );
-
-const zonedDateTimeFromDate = (date: Date, tzId: string) =>
-  Temporal.Instant.fromEpochMilliseconds(date.valueOf()).toZonedDateTimeISO(
-    tzId,
+    zonedDateTime.toPlainDateTime().toZonedDateTime("UTC").epochMilliseconds,
   );
 
 export const getRRuleInstancesTzAware = (
@@ -51,8 +38,7 @@ export const getRRuleInstancesTzAware = (
       ZRecurrenceFrequency.parse(transactionSchedule.rruleFreq)
     ],
     dtstart: zonedDateTimeToFloatingDate(
-      zonedDateTimeFromDate(
-        transactionSchedule.nextOccurrenceAt,
+      transactionSchedule.nextOccurrenceAt.toZonedDateTimeISO(
         transactionSchedule.nextOccurrenceTzId,
       ),
     ),

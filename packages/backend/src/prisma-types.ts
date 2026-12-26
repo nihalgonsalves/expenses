@@ -1,6 +1,8 @@
 import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 import type { CreateInput } from "@prisma/orm-postgres/orm-client";
+import postgresStatic from "@prisma/orm-postgres/static";
 
+import { contract } from "./contract.ts";
 import type { PrismaClientType } from "./create-prisma.ts";
 import type { Contract, Models } from "./prisma/contract.d.ts";
 
@@ -11,30 +13,22 @@ export type TransactionEntry = Scalars<Models.public_TransactionEntry>;
 export type TransactionSchedule = Scalars<Models.public_TransactionSchedule>;
 export type TransactionDraft = Scalars<Models.public_TransactionDraft>;
 
-export const TransactionType = {
-  EXPENSE: "EXPENSE",
-  INCOME: "INCOME",
-  TRANSFER: "TRANSFER",
-} as const;
+const { nativeEnums } = postgresStatic({ contract });
+
+export const TransactionType = nativeEnums.public.TransactionType.members;
 export type TransactionType =
   (typeof TransactionType)[keyof typeof TransactionType];
 
-export const SheetType = {
-  PERSONAL: "PERSONAL",
-  GROUP: "GROUP",
-} as const;
+export const SheetType = nativeEnums.public.SheetType.members;
 export type SheetType = (typeof SheetType)[keyof typeof SheetType];
 
-export const SheetParticipantRole = {
-  ADMIN: "ADMIN",
-  MEMBER: "MEMBER",
-} as const;
+export const SheetParticipantRole =
+  nativeEnums.public.SheetParticipantRole.members;
 export type SheetParticipantRole =
   (typeof SheetParticipantRole)[keyof typeof SheetParticipantRole];
 
-export const TransactionDraftSource = {
-  APPLE_WALLET: "APPLE_WALLET",
-} as const;
+export const TransactionDraftSource =
+  nativeEnums.public.TransactionDraftSource.members;
 export type TransactionDraftSource =
   (typeof TransactionDraftSource)[keyof typeof TransactionDraftSource];
 
