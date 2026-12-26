@@ -52,7 +52,7 @@ export const makeCreateContext = (
     req: Request;
     resHeaders: Headers;
   }): Promise<ContextObj> => {
-    const appendHeaders = (headers: Headers) => {
+    const appendResponseHeaders = (headers: Headers) => {
       for (const [key, value] of headers.entries()) {
         if (key === "set-cookie") continue;
         resHeaders.append(key, value);
@@ -73,11 +73,11 @@ export const makeCreateContext = (
         returnHeaders: true,
       });
 
-    appendHeaders(sessionHeaders);
+    appendResponseHeaders(sessionHeaders);
 
-    // TODO: not return full user; use ID and not email
+    // TODO: not return full user
     const user: User | null = session
-      ? await userService.findByEmail(session.user.email)
+      ? await userService.findActiveById(session.user.id)
       : null;
 
     return {
@@ -96,6 +96,7 @@ export const makeCreateContext = (
       frankfurterService,
       notificationSubscriptionService,
       headers: req.headers,
+      appendResponseHeaders,
       clearSiteData,
     };
   };
@@ -116,6 +117,7 @@ export type ContextObj = {
   frankfurterService: FrankfurterService;
   notificationSubscriptionService: NotificationService;
   headers: Headers;
+  appendResponseHeaders: (headers: Headers) => void;
   clearSiteData: () => void;
 };
 

@@ -1,5 +1,14 @@
 /// <reference types="@simplewebauthn/server" />
-import { betterAuth, type BetterAuthPlugin } from "better-auth";
+import {
+  betterAuth,
+  type BetterAuthPlugin,
+  type GenericEndpointContext,
+} from "better-auth";
+import {
+  createAuthMiddleware,
+  getSessionFromCtx,
+  isAPIError,
+} from "better-auth/api";
 import { prismaAdapter } from "@prisma/orm-better-auth";
 import { createPrisma, type PrismaClientType } from "../create-prisma.ts";
 import { config, IS_PROD } from "../config.ts";
@@ -17,6 +26,26 @@ export const getBearerApiKey = (headers: Headers) => {
   const [scheme, key] = authorization.split(" ");
   return scheme === "Bearer" && key !== undefined ? key : null;
 };
+
+/** Keeps the session that made the request, if it has one */
+const revokeOtherSessions = async (
+  ctx: GenericEndpointContext,
+  userId: string,
+) => {
+  const current = await getSessionFromCtx(ctx);
+  const sessions = await ctx.context.internalAdapter.listSessions(userId);
+
+  await ctx.context.internalAdapter.deleteSessions(
+    sessions
+      .map(({ token }) => token)
+      .filter((token) => token !== current?.session.token),
+  );
+};
+
+const CREDENTIAL_REMOVAL_PATHS = new Set([
+  "/passkey/delete-passkey",
+  "/unlink-account",
+]);
 
 export const createAuth = (
   prismaClient: PrismaClientType,
@@ -55,8 +84,28 @@ export const createAuth = (
           before: async (user) => ({
             data: { name: toName(user.name ?? "") || undefined },
           }),
+          // The link in an email change can be opened without a session, so the
+          // user is only known here and not in `hooks.after`
+          after: async (user, ctx) => {
+            if (ctx?.path === "/verify-email") {
+              await revokeOtherSessions(ctx, user.id);
+            }
+          },
         },
       },
+    },
+    hooks: {
+      after: createAuthMiddleware(async (ctx) => {
+        if (
+          !CREDENTIAL_REMOVAL_PATHS.has(ctx.path) ||
+          isAPIError(ctx.context.returned)
+        ) {
+          return;
+        }
+
+        const session = await getSessionFromCtx(ctx);
+        if (session) await revokeOtherSessions(ctx, session.user.id);
+      }),
     },
     account: {
       // Written by generic-oauth but missing from better-auth's account model

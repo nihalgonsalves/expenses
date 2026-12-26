@@ -40,9 +40,7 @@ const getApiKeyContext = async (
       : { type: "unauthorized" };
   }
 
-  const user = await context.prisma.orm.public.User.where({
-    id: result.key.referenceId,
-  }).first();
+  const user = await context.userService.findActiveById(result.key.referenceId);
   if (user === null) return { type: "unauthorized" };
 
   return {

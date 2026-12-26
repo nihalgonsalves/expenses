@@ -70,7 +70,10 @@ const getTestCaller = async () => {
   const betterAuth = createAuth(prisma, emailWorker);
 
   const useCaller = (
-    options: Pick<ContextObj, "user" | "headers" | "clearSiteData">,
+    options: Pick<
+      ContextObj,
+      "user" | "headers" | "appendResponseHeaders" | "clearSiteData"
+    >,
   ) => {
     const userService = new UserService(prisma, betterAuth, emailWorker);
     const notificationSubscriptionService = new NotificationService(prisma);
@@ -119,9 +122,12 @@ const getTestCaller = async () => {
     notificationDispatchService,
     usePublicCaller: ({
       headers = new Headers(),
+      appendResponseHeaders = noop,
       clearSiteData = noop,
-    }: Partial<Pick<ContextObj, "headers" | "clearSiteData">> = {}) =>
-      useCaller({ user: null, headers, clearSiteData }),
+    }: Partial<
+      Pick<ContextObj, "headers" | "appendResponseHeaders" | "clearSiteData">
+    > = {}) =>
+      useCaller({ user: null, headers, appendResponseHeaders, clearSiteData }),
     useProtectedCaller: (
       {
         user,
@@ -135,6 +141,7 @@ const getTestCaller = async () => {
       useCaller({
         user,
         headers: new Headers([["Cookie", cookieHeader]]),
+        appendResponseHeaders: noop,
         clearSiteData,
       }),
   };

@@ -77,15 +77,22 @@ export class UserService {
     });
   }
 
-  async anonymizeUser(id: string, headers: Headers): Promise<string> {
-    await this.betterAuth.api.revokeSessions({ headers });
-
+  async anonymizeUser(id: string): Promise<string> {
     return this.prismaClient.transaction(async (txClient) => {
-      const updated = await txClient.orm.public.User.where({
+      const { public: models } = txClient.orm;
+
+      const updated = await models.User.where({
         id,
       }).updateFirst({
         name: "Deleted User",
         email: `deleted_${id}_${generateId()}@example.com`,
+        emailVerified: false,
+        image: null,
+        theme: null,
+        // Also covers a sign-in that passed its credential check before this
+        banned: true,
+        banReason: "Account deleted",
+        banExpires: null,
       });
 
       if (updated === null) {
@@ -95,11 +102,16 @@ export class UserService {
         });
       }
 
-      await txClient.orm.public.Account.where({
-        userId: id,
-      }).deleteAll();
+      await models.Account.where({ userId: id }).deleteAll();
+      await models.Passkey.where({ userId: id }).deleteAll();
+      await models.Apikey.where({ referenceId: id }).deleteAll();
+      await models.Session.where({ userId: id }).deleteAll();
+      await models.NotificationSubscription.where({ userId: id }).deleteAll();
+      await models.TransactionDraft.where({ userId: id }).deleteAll();
+      await models.Category.where({ userId: id }).deleteAll();
+      await models.CategoryGroup.where({ userId: id }).deleteAll();
       // TODO: access via sheetService
-      await txClient.orm.public.Sheet.where((s) => s.type.eq("PERSONAL"))
+      await models.Sheet.where((s) => s.type.eq("PERSONAL"))
         .where((s) => s.participants.some({ participantId: id, role: "ADMIN" }))
         .deleteAll();
 
@@ -235,6 +247,18 @@ export class UserService {
       id,
       userId: user.id,
     }).deleteAll();
+  }
+
+  /** The user behind a session or API key, or `null` if missing or banned */
+  async findActiveById(id: string) {
+    const user = await this.prismaClient.orm.public.User.where({ id }).first();
+    if (!user) return null;
+
+    const isBanned =
+      user.banned === true &&
+      (user.banExpires === null || user.banExpires.valueOf() > Date.now());
+
+    return isBanned ? null : user;
   }
 
   async findByEmail(email: string) {
