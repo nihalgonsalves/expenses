@@ -256,6 +256,7 @@ jobs:
           persist-credentials: false
       - run: docker compose build migrate web
         env:
+          DOMAIN: localhost # required by compose.yml, but not used by the build
           GIT_COMMIT_SHA: ${{ needs.release.outputs.sha }}
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
