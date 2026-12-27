@@ -34,12 +34,12 @@ jobs:
       - uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: ./infra/Dockerfile
-      - uses: crate-ci/typos@v1.52.2
+      - uses: crate-ci/typos@v1.53.0
 
       - run: zizmor --format=sarif . > results.sarif
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: github/codeql-action/upload-sarif@v4.39.5
+      - uses: github/codeql-action/upload-sarif@v4.39.7
         with:
           sarif_file: results.sarif
           category: zizmor
@@ -235,7 +235,7 @@ jobs:
       version: ${{ steps.release.outputs.version }}
       sha: ${{ steps.release.outputs.sha }}
     steps:
-      - uses: googleapis/release-please-action@v5.0.0
+      - uses: googleapis/release-please-action@v5.0.4
         id: release
 
   publish:
