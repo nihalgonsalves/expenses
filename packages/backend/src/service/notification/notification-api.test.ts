@@ -66,6 +66,35 @@ describe("upsertSubscription", () => {
 
     expect(firstResult.id).toBe(secondResult.id);
   });
+
+  it("moves a subscription to another user of the same browser", async () => {
+    const first = useProtectedCaller(await userFactory(prisma, betterAuth));
+    const second = useProtectedCaller(await userFactory(prisma, betterAuth));
+
+    await first.notification.upsertSubscription(args);
+    await second.notification.upsertSubscription(args);
+
+    expect(await first.notification.getSubscriptions()).toHaveLength(0);
+    expect(await second.notification.getSubscriptions()).toHaveLength(1);
+  });
+
+  it.each(["auth", "p256dh"])(
+    "does not move a subscription if the %s key is different",
+    async (key) => {
+      const owner = useProtectedCaller(await userFactory(prisma, betterAuth));
+      const other = useProtectedCaller(await userFactory(prisma, betterAuth));
+      const { endpoint, keys } = args.pushSubscription;
+
+      await owner.notification.upsertSubscription(args);
+      await expect(
+        other.notification.upsertSubscription({
+          pushSubscription: { endpoint, keys: { ...keys, [key]: "different" } },
+        }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+
+      expect(await owner.notification.getSubscriptions()).toHaveLength(1);
+    },
+  );
 });
 
 describe("deleteSubscription", () => {

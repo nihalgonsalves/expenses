@@ -1,20 +1,24 @@
 import { z } from "zod";
 
-import { ZMoney } from "../money.ts";
+import { ZMoney, ZMoneyInput } from "../money.ts";
 import { ZInstant, ZZonedDateTime } from "../temporal.ts";
+import { ZCategory, ZCategoryInput, ZDescription } from "../text.ts";
 
 import { ZParticipant, ZSheet, type SheetType } from "./sheet.ts";
 
 // Where a schema has dates, its `z.input` type has strings (for the frontend)
 // and its `z.infer` type has `Temporal` objects (for the backend).
 
-const ZCreateSheetTransactionInput = z.object({
+export const MAX_BATCH_TRANSACTIONS = 10_000;
+const MAX_SPLITS = 1000;
+
+export const ZCreateSheetTransactionInput = z.object({
   type: z.enum(["EXPENSE", "INCOME"]),
-  money: ZMoney,
-  originalMoney: ZMoney.optional(),
+  money: ZMoneyInput,
+  originalMoney: ZMoneyInput.optional(),
   spentAt: ZZonedDateTime,
-  description: z.string(),
-  category: z.string().min(1, { error: "Required" }),
+  description: ZDescription,
+  category: ZCategoryInput,
 });
 
 export type CreateSheetTransactionInput = z.input<
@@ -51,6 +55,15 @@ export const ZRecurrenceRule = z.object({
 
 export type RecurrenceRule = z.infer<typeof ZRecurrenceRule>;
 
+export const ZFirstOccurrenceAt = ZZonedDateTime.refine(
+  (value) =>
+    Temporal.ZonedDateTime.compare(
+      value,
+      Temporal.Now.zonedDateTimeISO().subtract({ years: 1 }),
+    ) >= 0,
+  { error: "The first occurrence can be at most one year in the past" },
+);
+
 // TODO: Support a source currency on schedules by converting each occurrence
 // at its own date, with retry and failure handling in the schedule worker.
 export const ZCreatePersonalSheetTransactionScheduleInput =
@@ -60,7 +73,7 @@ export const ZCreatePersonalSheetTransactionScheduleInput =
     draftId: true,
   })
     .extend({
-      firstOccurrenceAt: ZZonedDateTime,
+      firstOccurrenceAt: ZFirstOccurrenceAt,
       recurrenceRule: ZRecurrenceRule,
     })
     .strict();
@@ -71,7 +84,9 @@ export type CreatePersonalSheetTransactionScheduleInput = z.infer<
 
 export const ZBatchCreatePersonalSheetTransactionInput = z.object({
   personalSheetId: z.string().min(1),
-  transactions: z.array(ZCreateSheetTransactionInput),
+  transactions: z
+    .array(ZCreateSheetTransactionInput)
+    .max(MAX_BATCH_TRANSACTIONS),
 });
 
 export const ZCreateGroupSheetTransactionInput =
@@ -80,12 +95,20 @@ export const ZCreateGroupSheetTransactionInput =
     groupSheetId: z.string().min(1),
     /** deleted atomically when the transaction is created */
     draftId: z.string().min(1).optional(),
-    splits: z.array(
-      z.object({
-        participantId: z.string(),
-        share: ZMoney,
-      }),
-    ),
+    splits: z
+      .array(
+        z.object({
+          participantId: z.string(),
+          share: ZMoneyInput,
+        }),
+      )
+      .max(MAX_SPLITS)
+      .refine(
+        (splits) =>
+          new Set(splits.map(({ participantId }) => participantId)).size ===
+          splits.length,
+        { error: "Participants must be unique" },
+      ),
   });
 
 export type CreateGroupSheetTransactionInput = z.infer<
@@ -103,14 +126,14 @@ export type ReplaceGroupSheetTransactionInput = z.infer<
 
 export const ZCreateSheetTransactionResponse = z.object({
   id: z.string().min(1),
-  description: z.string(),
+  description: ZDescription,
 });
 
 export const ZCreateGroupSheetSettlementInput = z.object({
   groupSheetId: z.string().min(1),
   fromId: z.string().min(1, { error: "Sender is required" }),
   toId: z.string().min(1, { error: "Recipient is required" }),
-  money: ZMoney,
+  money: ZMoneyInput,
 });
 
 export type CreateGroupSheetSettlementInput = z.infer<
@@ -130,8 +153,8 @@ export const ZTransactionListItem = z.object({
   money: ZMoney,
   originalMoney: ZMoney.optional(),
   spentAt: ZInstant,
-  description: z.string(),
-  category: z.string().min(1),
+  description: ZDescription,
+  category: ZCategory,
   type: ZTransactionType,
 });
 

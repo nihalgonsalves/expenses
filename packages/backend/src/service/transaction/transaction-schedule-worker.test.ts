@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { ZCreatePersonalSheetTransactionScheduleInput } from "@nihalgonsalves/expenses-shared/types/transaction";
-
 import { makeWaitForQueueSuccess } from "../../../test/bull-mq-utils.ts";
 import { personalSheetFactory, userFactory } from "../../../test/factories.ts";
 import { FakeEmailWorker } from "../../../test/fake-email-worker.ts";
@@ -44,17 +42,18 @@ describe("TransactionScheduleWorker", () => {
 
     const { id } = await prisma.orm.public.TransactionSchedule.create(
       mapInputToCreatePersonalTransactionSchedule(
-        ZCreatePersonalSheetTransactionScheduleInput.parse(
-          createPersonalSheetTransactionScheduleInput(
+        {
+          ...createPersonalSheetTransactionScheduleInput(
             sheet.id,
             sheet.currencyCode,
             "EXPENSE",
             100_00,
-            Temporal.ZonedDateTime.from(
-              "2023-01-01T00:00:00+01:00[Europe/Berlin]",
-            ),
           ),
-        ),
+          // not parsed, since the input schema rejects dates this old
+          firstOccurrenceAt: Temporal.ZonedDateTime.from(
+            "2023-01-01T00:00:00+01:00[Europe/Berlin]",
+          ),
+        },
         sheet,
       ),
     );

@@ -12,6 +12,8 @@ import {
 } from "react";
 import { authClient } from "#/utils/auth";
 import { useInvalidateRouter } from "#/api/use-invalidate-router";
+import { clearSavedData } from "#/api/use-reset-cache";
+import { useIsRestoring, useQueryClient } from "@tanstack/react-query";
 import {
   Card,
   CardHeader,
@@ -295,6 +297,16 @@ function RouteComponent() {
   useEffect(() => {
     void signInPasskey();
   }, []);
+
+  const queryClient = useQueryClient();
+  const isRestoring = useIsRestoring();
+
+  // The last session may have ended without a sign-out, e.g. if it expired, so
+  // its data must not be left for the next user
+  useEffect(() => {
+    // Clearing during the restore would let it add the data back
+    if (!isRestoring) void clearSavedData(queryClient);
+  }, [isRestoring, queryClient]);
 
   return (
     <Root title="Sign in">

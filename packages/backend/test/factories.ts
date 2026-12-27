@@ -147,3 +147,27 @@ export const notificationSubscriptionFactory = async (
     keyP256dh: p256dh,
   });
 };
+
+export const passkeyFactory = async (
+  prisma: PrismaClientType,
+  userId: string,
+) =>
+  prisma.orm.public.Passkey.create({
+    userId,
+    publicKey: "key",
+    credentialID: generateId(),
+    counter: 0,
+    deviceType: "singleDevice",
+    backedUp: false,
+  });
+
+export const accountFactory = async (
+  prisma: PrismaClientType,
+  userId: string,
+) =>
+  prisma.orm.public.Account.create({
+    userId,
+    accountId: generateId(),
+    providerId: "test",
+    issuer: "test",
+  });

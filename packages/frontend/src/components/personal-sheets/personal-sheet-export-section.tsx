@@ -33,18 +33,31 @@ export const PersonalSheetExportSection = ({
         // should not be possible with throwOnError: true
         if (!data) throw new Error("Unknown Error");
 
-        return data.transactions;
+        return {
+          columns: [
+            "id",
+            "category",
+            "description",
+            "spent_at",
+            "currency_code",
+            "amount_decimal",
+            "money_amount",
+            "money_scale",
+          ],
+          rows: data.transactions.map(
+            ({ id, category, description, spentAt, money }) => ({
+              id,
+              category,
+              description,
+              spent_at: spentAt,
+              currency_code: money.currencyCode,
+              amount_decimal: moneyToString(money),
+              money_amount: money.amount,
+              money_scale: money.scale,
+            }),
+          ),
+        };
       },
-      ({ id, category, description, spentAt, money }) => ({
-        id,
-        category,
-        description,
-        spent_at: spentAt,
-        currency_code: money.currencyCode,
-        amount_decimal: moneyToString(money),
-        money_amount: money.amount,
-        money_scale: money.scale,
-      }),
     );
   };
 

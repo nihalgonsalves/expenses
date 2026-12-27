@@ -16,6 +16,7 @@ import {
 
 import { z } from "zod/mini";
 
+import { PAGES_CACHE } from "./config";
 import { prefsDb } from "./state/prefs-db";
 import { formatCurrency, formatDraftMoney } from "./utils/money";
 import { getTransactionDescription } from "./utils/utils";
@@ -40,7 +41,7 @@ if (!import.meta.env.DEV) {
   registerRoute(
     new NavigationRoute(
       new NetworkFirst({
-        cacheName: "pages-cache",
+        cacheName: PAGES_CACHE,
         networkTimeoutSeconds: 3,
         // denylist: [/\/api\/.*/, /\/admin\/.*/, /\/assets\/.*/],
         plugins: [

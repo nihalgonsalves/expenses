@@ -23,6 +23,12 @@ const zonedDateTimeToFloatingDate = (zonedDateTime: Temporal.ZonedDateTime) =>
     zonedDateTime.toPlainDateTime().toZonedDateTime("UTC").epochMilliseconds,
   );
 
+const MAX_INSTANCES = 100;
+
+/**
+ * Returns at most `MAX_INSTANCES` past instances. If there are more,
+ * `nextOccurrenceAt` is in the past, and the next run continues from there.
+ */
 export const getRRuleInstancesTzAware = (
   transactionSchedule: Pick<
     TransactionSchedule,
@@ -53,7 +59,10 @@ export const getRRuleInstancesTzAware = (
       transactionSchedule.nextOccurrenceTzId,
     );
 
-    if (Temporal.ZonedDateTime.compare(instance, now) === -1) {
+    if (
+      tzAwarePastInstances.length < MAX_INSTANCES &&
+      Temporal.ZonedDateTime.compare(instance, now) === -1
+    ) {
       tzAwarePastInstances.push(instance);
       return true;
     } else {

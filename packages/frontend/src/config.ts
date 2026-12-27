@@ -3,6 +3,7 @@ import { z } from "zod";
 export const LOCALSPACE_NAMESPACE = "expenses";
 export const REACT_QUERY_CACHE_LOCALSPACE = "react-query-cache";
 export const PREFERENCES_LOCALSPACE = "preferences";
+export const PAGES_CACHE = "pages-cache";
 
 const ZEnv = z.object({
   VITE_ENV_NAME: z.string().default("development"),

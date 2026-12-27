@@ -58,6 +58,7 @@ const handleManifestRequest = async (request: Request) => {
       headers: {
         ...Object.fromEntries(responseHeaders),
         "content-type": "application/manifest+json",
+        "cache-control": "private, no-store",
       },
     },
   );
