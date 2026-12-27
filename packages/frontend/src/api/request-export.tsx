@@ -3,13 +3,16 @@ import { toast } from "sonner";
 import { Button } from "../components/ui/button";
 import { unparseCsv } from "../utils/csv";
 
-export const requestExport = async <TData,>(
+type ExportData = {
+  columns: readonly string[];
+  rows: Record<string, unknown>[];
+};
+
+export const requestExport = async (
   sheetId: string,
   sheetName: string,
   type: "json" | "csv",
-  fetch: () => Promise<TData[]>,
-  mapItem: (data: TData) => Record<string, unknown>,
-  columns?: readonly string[],
+  fetch: () => Promise<ExportData>,
 ) => {
   const toastId = `${sheetId}-${type}`;
 
@@ -17,15 +20,13 @@ export const requestExport = async <TData,>(
 
   toast.promise(promise, {
     loading: "Preparing download...",
-    success: (data: TData[]) => {
-      const mapped = data.map((item) => mapItem(item));
-
+    success: ({ columns, rows }: ExportData) => {
       const blob =
         type === "json"
-          ? new Blob([JSON.stringify(mapped, null, 2)], {
+          ? new Blob([JSON.stringify(rows, null, 2)], {
               type: "application/json",
             })
-          : new Blob([unparseCsv(mapped, columns)], { type: "text/csv" });
+          : new Blob([unparseCsv(rows, columns)], { type: "text/csv" });
 
       const objectURL = URL.createObjectURL(blob);
 
