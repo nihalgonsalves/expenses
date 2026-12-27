@@ -19,6 +19,8 @@
         "src/sw.ts!",
         // loaded via `node --import` and copied into the build output
         "instrument.server.mjs!",
+        // registered as a Nitro handler in vite.config.ts
+        "src/server/body-limit.server.ts!",
         // used via `rolldown -c` in the build:vite script
         "rolldown.worker.config.ts",
       ],

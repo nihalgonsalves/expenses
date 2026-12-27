@@ -114,6 +114,13 @@ export default defineConfig(({ mode }) => ({
               },
             }
           : {}),
+        handlers: [
+          {
+            route: "/**",
+            middleware: true,
+            handler: "./src/server/body-limit.server.ts",
+          },
+        ],
         routeRules: {
           // Static files skip the server entry
           "/**": {
