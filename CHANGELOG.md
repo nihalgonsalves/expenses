@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.0.1](https://github.com/nihalgonsalves/expenses/compare/expenses-v3.0.0...expenses-v3.0.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* balance settlement correctness ([80d1e47](https://github.com/nihalgonsalves/expenses/commit/80d1e4747a7445efb223c5d0469c29230f9805cd))
+* export decimal string padding ([8262fa4](https://github.com/nihalgonsalves/expenses/commit/8262fa411c1f6654c6daf3a55be9a321df059e4d))
+* graceful shutdown using nitro hooks ([6474509](https://github.com/nihalgonsalves/expenses/commit/647450953b95cdfeeebe7289e1692c0e14aee35a))
+* set nitro body limit ([dd970a4](https://github.com/nihalgonsalves/expenses/commit/dd970a40d0a8acf1518f5febb202c45515637a1c))
+
+
+### Security
+
+* add `—permission` mode sensible defaults ([2c904b4](https://github.com/nihalgonsalves/expenses/commit/2c904b44093bad19d90891955f277ce8e244b219))
+
 ## [3.0.0](https://github.com/nihalgonsalves/expenses/compare/expenses-v2.0.0...expenses-v3.0.0) (2026-12-27)
 
 
