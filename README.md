@@ -48,38 +48,34 @@ descriptions, in my experience.
 
 ## Initial dev setup
 
-If using GitHub Codespaces or a Dev Container, skip to step 5.
+> [!TIP]
+> If using GitHub Codespaces or a Dev Container, skip to step 3.
 
-1. Configure local environment variables
+1. Install dependencies, and configure local environment variables
 
    ```sh
+   pnpm install
    pnpm be prepare:local
    ```
 
-2. Start dev services
+2. Start the app and its services, Storybook, and the type checker, with
+   [mise](https://mise.jdx.dev)
 
    ```sh
-   docker compose -f compose.local.yml up
+   mise dev
    ```
 
-3. Migrate databases
+   - App: <http://localhost:5173>, or with OrbStack, also on <https://web.expenses-dev.orb.local>
+   - Prisma Studio, to explore and edit the database, on <http://localhost:5555>
+   - Mailpit, to read sent emails, on <http://localhost:8025>
+   - Storybook: <http://localhost:6006>
 
-   ```sh
-   pnpm be db:migrate
-   ```
+   Restart it to apply changes to the Prisma schema or migrations. To only start
+   the app and its services, use `mise dev:app`.
 
-4. Start dev servers
+3. Optional: Generate demo data
 
-   ```sh
-   pnpm dev
-   ```
-
-   This also starts Prisma Studio, to explore and edit the database, on
-   <http://localhost:5555> (or another free port, see the output)
-
-5. Optional: Generate demo data
-
-   Dev server must be running
+   The app must be running
 
    ```sh
    pnpm be prepare:demo

@@ -7,9 +7,8 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "pnpm run --stream \"/^dev:.*/\"",
-    "dev:vite": "VITE_ROOT=$(pwd) VITE_GIT_COMMIT_SHA=\"$(git rev-parse HEAD)$(git diff --quiet || echo '-dirty')\" VITE_ENV_NAME=local sh bin/dev-vite.sh --clearScreen=false --host --port 5173",
-    "dev:storybook": "storybook dev --port 6006 --no-open",
+    "dev:vite": "VITE_ROOT=$(pwd) VITE_GIT_COMMIT_SHA=\"$(git rev-parse HEAD)$(git diff --quiet || echo '-dirty')\" sh bin/dev-vite.sh",
+    "dev:storybook": "VITE_STORYBOOK=1 storybook dev --port 6006 --no-open",
     "build": "pnpm run --stream \"/^build:.*/\"",
     "build:vite": "vite build && cp instrument.server.mjs .output/server/ && rolldown -c rolldown.worker.config.ts",
     "build:storybook": "VITE_STORYBOOK=1 storybook build --output-dir=./build/storybook",
