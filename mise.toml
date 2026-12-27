@@ -3,3 +3,16 @@ idiomatic_version_file_enable_tools = ["node", "pnpm"]
 
 [tools]
 zizmor = "1.32.0"
+
+[tasks.dev]
+description = "Start the app and its services, Storybook, and the type checker"
+depends = ["dev:*"]
+
+[tasks."dev:app"]
+run = "docker compose -f compose.dev.yml up --build --watch"
+
+[tasks."dev:storybook"]
+run = "pnpm fe dev:storybook"
+
+[tasks."dev:types"]
+run = "pnpm build:tsc --watch --preserveWatchOutput"

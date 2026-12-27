@@ -41,7 +41,7 @@ COPY ./packages/backend/migrations/ ./migrations/
 
 CMD ["prisma.mjs", "db", "migrate", "--no-advance-ref"]
 
-FROM pnpm AS builder
+FROM pnpm AS deps
 
 COPY package.json .
 COPY ./packages/frontend/package.json ./packages/frontend/
@@ -53,6 +53,23 @@ COPY ./pnpm-workspace.yaml .
 COPY ./patches/ ./patches/
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+
+# Used by compose.dev.yml, which keeps the source up to date with bind mounts and
+# watch mode
+FROM deps AS dev
+
+# "Pin versions in apt-get install"
+# hadolint ignore=DL3008
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends socat \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY ./tsconfig.json ./tsconfig.base.json ./
+COPY ./packages/frontend/ ./packages/frontend/
+COPY ./packages/backend/ ./packages/backend/
+COPY ./packages/shared/ ./packages/shared/
+
+FROM deps AS builder
 
 COPY ./tsconfig.json ./tsconfig.base.json ./
 COPY ./packages/frontend/ ./packages/frontend/

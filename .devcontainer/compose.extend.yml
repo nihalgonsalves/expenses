@@ -1,15 +1,11 @@
-version: "3.8"
 services:
   workspace:
     volumes:
       - .:/workspace:cached
-    build:
-      context: .
-      dockerfile: .devcontainer/Dockerfile
-    environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
-      FRANKFURTER_BASE_URL: http://frankfurter:8080/
-      EGRESS_PROXY_URL: http://smokescreen:4750
+    # NODE_VERSION
+    image: mcr.microsoft.com/devcontainers/javascript-node:26@sha256:294bebcbbc229249a8eb0867cf305e82aee9c307e95d46b02518c3335a663b51
+    env_file:
+      - infra/dev.env
     expose:
       - 5173
     command: /bin/sh -c "while sleep 1000; do :; done"

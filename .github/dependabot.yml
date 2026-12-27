@@ -43,7 +43,7 @@ updates:
           - "*"
     cooldown:
       default-days: 7
-  - package-ecosystem: docker
+  - package-ecosystem: docker-compose
     directory: "/.devcontainer"
     schedule:
       interval: weekly

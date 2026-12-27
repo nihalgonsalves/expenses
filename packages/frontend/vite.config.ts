@@ -20,6 +20,10 @@ import { SERVICE_WORKER_CSP } from "./src/csp.ts";
 import { trustedTypesPlugin } from "./bin/trusted-types-plugin.ts";
 import { jsonCodec } from "@nihalgonsalves/expenses-shared/zod";
 
+const trustedHosts = jsonCodec(z.array(z.url()))
+  .parse(process.env["TRUSTED_ORIGINS"] || "[]")
+  .map((url) => new URL(url).hostname);
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   build: {
@@ -50,14 +54,8 @@ export default defineConfig(({ mode }) => ({
       "zod/mini",
     ],
   },
-  server: process.env["TRUSTED_ORIGINS"]
-    ? {
-        host: true,
-        allowedHosts: jsonCodec(z.array(z.url()))
-          .parse(process.env["TRUSTED_ORIGINS"])
-          .map((url) => new URL(url).hostname),
-      }
-    : {},
+  server:
+    trustedHosts.length > 0 ? { host: true, allowedHosts: trustedHosts } : {},
   plugins: [
     devtools({
       consolePiping: { enabled: true },
@@ -103,6 +101,19 @@ export default defineConfig(({ mode }) => ({
       },
     !process.env["VITE_STORYBOOK"] &&
       nitro({
+        // The dev server only answers local requests. In compose.dev.yml, those come
+        // from the gateway of the container network
+        ...(process.env["DEV_TRUSTED_IP"]
+          ? {
+              devServer: {
+                accessControl: {
+                  trustedIPs: [process.env["DEV_TRUSTED_IP"]],
+                  // trustedIPs only applies to these host names
+                  trustedHosts: ["localhost", ...trustedHosts],
+                },
+              },
+            }
+          : {}),
         routeRules: {
           // Static files skip the server entry
           "/**": {

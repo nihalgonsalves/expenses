@@ -2,6 +2,7 @@
   "name": "Node.js",
   "dockerComposeFile": ["../compose.dev.yml", "./compose.extend.yml"],
   "service": "workspace",
+  "runServices": ["postgres", "frankfurter", "mailpit", "smokescreen"],
   "workspaceFolder": "/workspace",
   "shutdownAction": "stopCompose",
   "customizations": {
@@ -22,7 +23,13 @@
     "migrate": "pnpm be db:migrate",
     "prepare": "pnpm be prepare:local"
   },
-  "postAttachCommand": "pnpm dev",
+  "postAttachCommand": {
+    "web": "pnpm fe dev:vite",
+    "worker": "pnpm be start",
+    "studio": "pnpm be db:studio --no-browser",
+    "storybook": "pnpm fe dev:storybook",
+    "types": "pnpm build:tsc --watch --preserveWatchOutput"
+  },
   "forwardPorts": [5173],
   "portsAttributes": {
     "5173": {
@@ -33,6 +40,9 @@
     },
     "5555": {
       "label": "Prisma Studio"
+    },
+    "8025": {
+      "label": "Mailpit"
     }
   },
   "remoteUser": "node"

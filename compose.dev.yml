@@ -1,7 +1,117 @@
-# base file, extended either for local or devcontainer usage
+# Local development, see README.md. Also used by .devcontainer
 name: expenses-dev
+
+x-dev: &dev
+  build:
+    context: .
+    dockerfile: ./infra/Dockerfile
+    target: dev
+  init: true
+  env_file: # VAPID keys, which must be the same for web and worker
+    - path: .env.app
+      required: false
+    # After .env.app, which has the addresses used outside of containers
+    - infra/dev.env
+  volumes: # Bind mounts rather than watch, as files are also generated in these
+    - ./packages/frontend/src:/opt/app/packages/frontend/src
+    - ./packages/backend/src:/opt/app/packages/backend/src
+    - ./packages/backend/prisma:/opt/app/packages/backend/prisma
+    - ./packages/backend/migrations:/opt/app/packages/backend/migrations
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+x-develop: &develop
+  watch:
+    - action: rebuild
+      path: ./pnpm-lock.yaml
+    - action: rebuild
+      path: ./pnpm-workspace.yaml
+    - action: rebuild
+      path: ./patches
+    - action: rebuild
+      path: ./infra/Dockerfile
+    - action: rebuild
+      path: ./packages/frontend/package.json
+    - action: rebuild
+      path: ./packages/backend/package.json
+    - action: rebuild
+      path: ./packages/shared/package.json
+    - action: sync
+      path: ./packages/shared/src
+      target: /opt/app/packages/shared/src
+      initial_sync: true
+    - action: sync
+      path: ./packages/frontend
+      target: /opt/app/packages/frontend
+      initial_sync: true
+      ignore:
+        - node_modules/
+        - src/
+        - .output/
+        - .tanstack/
+        - build/
+        - coverage/
+        - dist/
+        - vitest-report/
+        - stats.html
+        - "*.log"
+
 services:
+  migrate:
+    <<: *dev
+    working_dir: /opt/app/packages/backend
+    command: ["pnpm", "db:migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    <<: *dev
+    develop: *develop
+    working_dir: /opt/app/packages/frontend
+    environment:
+      # The gateway of the network below. Only safe as the port is only published on 127.0.0.1:
+      # every client of a published port connects from this address
+      DEV_TRUSTED_IP: &gateway 10.213.73.1
+      # OrbStack serves this automatically, with HTTPS
+      TRUSTED_ORIGINS: '["https://web.${COMPOSE_PROJECT_NAME}.orb.local"]'
+    labels:
+      dev.orbstack.http-port: 5173
+    # The devtools event bus only listens on localhost, so forward it
+    command:
+      - sh
+      - -c
+      - |
+        socat TCP-LISTEN:4207,fork,reuseaddr TCP6:localhost:4206 &
+        exec sh bin/dev-vite.sh
+    ports:
+      - "127.0.0.1:5173:5173"
+      - "127.0.0.1:4206:4207"
+
+  worker:
+    <<: *dev
+    develop: *develop
+    working_dir: /opt/app/packages/backend
+    command: ["pnpm", "start"]
+
+  studio:
+    <<: *dev
+    attach: false
+    develop: *develop
+    working_dir: /opt/app/packages/backend
+    # Studio only listens on 127.0.0.1, so forward it. It also only accepts requests
+    # addressed to localhost on its own port, so it must be published as 5555.
+    command:
+      - sh
+      - -c
+      - |
+        socat TCP-LISTEN:5556,fork,reuseaddr TCP:127.0.0.1:5555 &
+        exec pnpm db:studio --port 5555 --no-browser
+    ports:
+      - "127.0.0.1:5555:5556"
   postgres:
+    attach: false
     image: "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5"
     environment:
       # server
@@ -11,33 +121,43 @@ services:
       PGPASSWORD: postgres
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
+      start_period: 30s
+      start_interval: 1s
       interval: 10s
       timeout: 5s
       retries: 5
     volumes:
       - postgresql:/var/lib/postgresql
       - ./infra/postgres-init.local.sql:/docker-entrypoint-initdb.d/init.sql
-    expose:
-      - 5432
+    ports:
+      - "127.0.0.1:5432:5432"
 
   frankfurter:
+    attach: false
     image: lineofflight/frankfurter:v2.7.0@sha256:0fc5ff0896e1d1a43f04c8ff9d37b6890ae5e94c7c825f73ce93fcdd788545ac
 
   mailpit:
+    attach: false
     image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
-    expose:
-      - 8025 # web
-      - 1025 # smtp
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025" # SMTP, for e2e tests, which run the app outside of containers
 
   smokescreen:
+    attach: false
     image: ghcr.io/stripe/smokescreen:v1.0.1@sha256:e62052a184ce5ef97c32b00a32583fc5376d4ca5d9ec941cf9a4566eef0556e8
     command:
       - --timeout=5s
       - --dns-timeout=3s
       - --max-concurrent-requests=20
       - --max-concurrent-connect-tunnels=20
-    expose:
-      - 4750
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.213.73.0/24
+          gateway: *gateway
 
 volumes:
   postgresql:
