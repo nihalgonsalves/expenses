@@ -106,6 +106,8 @@ COPY --from=builder /opt/app/packages/frontend/.output/ ./
 
 ENV NODE_ENV=production
 
+ENV NODE_OPTIONS="--permission --allow-fs-read=/app --allow-net"
+
 # Read at runtime by instrument.server.mjs
 ARG VITE_ENV_NAME=production
 ARG VITE_GIT_COMMIT_SHA
