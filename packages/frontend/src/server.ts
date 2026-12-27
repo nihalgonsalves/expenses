@@ -1,15 +1,21 @@
 import { wrapFetchWithSentry } from "@sentry/tanstackstart-react";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
+import { useNitroHooks as getNitroHooks } from "nitro/app";
 import { z } from "zod";
 import { config } from "@nihalgonsalves/expenses-backend/src/config";
 import { config as frontendConfig } from "./config";
 import { createSecurityHeaders, generateNonce } from "./csp";
-import { getBackendWebApp } from "@nihalgonsalves/expenses-backend/src/web-context";
+import {
+  closeBackendWebApp,
+  getBackendWebApp,
+} from "@nihalgonsalves/expenses-backend/src/web-context";
 import {
   THEME_DEFAULT,
   themeColors,
   ZTheme,
 } from "@nihalgonsalves/expenses-shared/types/theme";
+
+getNitroHooks().hook("close", closeBackendWebApp);
 
 const handleManifestRequest = async (request: Request) => {
   const backend = await getBackendWebApp();

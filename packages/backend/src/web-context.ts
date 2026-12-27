@@ -11,21 +11,13 @@ export const backendWebApp = await (async () => {
   const createContext = makeCreateContext(runtime.prisma, runtime.services);
   const auth = createAuth(runtime.prisma, runtime.services.emailWorker);
 
-  let isDisposed = false;
-
-  return {
-    runtime,
-    createContext,
-    auth,
-    [Symbol.asyncDispose]: async () => {
-      if (isDisposed) return;
-      isDisposed = true;
-      await closeBackendRuntime(runtime);
-    },
-  };
+  return { runtime, createContext, auth };
 })();
 
 export const getBackendWebApp = async () => backendWebApp;
+
+export const closeBackendWebApp = async () =>
+  closeBackendRuntime(backendWebApp.runtime);
 
 export const getBackendWebContext = async (
   request: Request,

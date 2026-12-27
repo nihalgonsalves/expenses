@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker";
 
-import { getBackendWebApp } from "../src/web-context.ts";
+import { closeBackendWebApp, getBackendWebApp } from "../src/web-context.ts";
 import * as sheetApi from "../src/service/sheet/sheet-api.server.ts";
 import * as transactionApi from "../src/service/transaction/transaction-api.server.ts";
 
@@ -11,7 +11,7 @@ const DEMO_A_DEX_SUBJECT =
   "CiQ2ZjBjMWE1Mi00ZjBlLTRjNTMtOWQwYi0wZDZhNGY2ZjhhMTESBWxvY2Fs";
 const BASE_URL = "http://localhost:5173";
 
-await using backend = await getBackendWebApp();
+const backend = await getBackendWebApp();
 
 const getContextForUser = async (user: {
   id: string;
@@ -130,5 +130,7 @@ await Promise.all(
     }),
   ),
 );
+
+await closeBackendWebApp();
 
 console.log("Done");
