@@ -6,20 +6,21 @@ FROM gcr.io/distroless/nodejs26:nonroot@sha256:1999add58ac3e8267655ac284abb7a518
 
 FROM node AS pnpm
 
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-# "Pin versions in npm"
-# hadolint ignore=DL3016
-RUN npm install -g corepack && corepack enable
-
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
 RUN mkdir -p /opt/app
 WORKDIR /opt/app
 
+COPY package.json ./
+
+# "Pin versions in npm": pinned by packageManager in package.json
+# hadolint ignore=DL3016
+RUN npm install --global "$(node -p 'require("./package.json").packageManager.split("+")[0]')"
+
 FROM pnpm AS migrate-deps
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY ./patches/ ./patches/
 COPY ./packages/migrate/package.json ./packages/migrate/
 
@@ -43,7 +44,6 @@ CMD ["prisma.mjs", "db", "migrate", "--no-advance-ref"]
 
 FROM pnpm AS deps
 
-COPY package.json .
 COPY ./packages/frontend/package.json ./packages/frontend/
 COPY ./packages/backend/package.json ./packages/backend/
 COPY ./packages/shared/package.json ./packages/shared/
