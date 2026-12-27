@@ -114,9 +114,7 @@ jobs:
     timeout-minutes: 15
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
-      SMTP_HOST: mailpit
-      SMTP_PORT: 1025
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
       SECURE: "false"
       FRANKFURTER_BASE_URL: https://api.frankfurter.dev/
       JWT_SECRET: test-secret
@@ -124,32 +122,19 @@ jobs:
       VAPID_EMAIL: "ci+test@example.com"
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
       VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
-    container:
-      image: mcr.microsoft.com/playwright:v1.66.1@sha256:07fc423d482c7c7f6d901f2f0ed3b1c8d091210f10d413a4ea03d8d3a24ec8d7
-    services:
-      postgres:
-        image: postgres:18-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
-        env:
-          POSTGRES_PASSWORD: postgres
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-      mailpit:
-        image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      # https://github.com/actions/runner/issues/2033#issuecomment-1204205989
-      - run: chown -R $(id -u):$(id -g) $PWD
+      - run: docker compose -f compose.dev.yml up --wait postgres mailpit dex
       - uses: $/.github/actions/setup
       - working-directory: ./packages/backend/
         run: |
           pnpm db:migrate
       - working-directory: ./packages/e2e/
-        run: pnpm test
+        run: |
+          pnpm prepare-pw --only-shell chromium
+          pnpm test
 
       - uses: actions/upload-artifact@v7.0.2
         with:

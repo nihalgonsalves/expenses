@@ -1,0 +1,36 @@
+# OpenID Connect provider for local development and e2e tests
+
+# Must be the same for the browser and the app. Browsers resolve *.localhost to the
+# loopback address, and compose.dev.yml adds it as an alias for the other containers
+issuer: http://dex.localhost:5556
+
+storage:
+  type: memory
+
+web:
+  http: 0.0.0.0:5556
+
+oauth2:
+  skipApprovalScreen: true
+
+staticClients:
+  - id: expenses
+    name: Expenses
+    secret: insecure-dev-secret
+    redirectURIs:
+      - http://localhost:5173/api/auth/callback/dex
+
+enablePasswordDB: true
+
+# The password of all users is "password1234"
+staticPasswords:
+  # Linked to the demo user by packages/backend/bin/demo.ts
+  - email: user@example.com
+    hash: &password "$2a$10$UL7NbTrqwOzbRLcLw4QCrOLJVt2F3lb.krkrPsT3Px2g4U6MDIM7q"
+    username: Demo User
+    userID: 6f0c1a52-4f0e-4c53-9d0b-0d6a4f6f8a11
+  # Deleted from the app by the e2e tests
+  - email: e2e-dex@example.com
+    hash: *password
+    username: E2E Dex User
+    userID: b1f0c0de-7d43-4f0a-8a43-3a1c2f5d9e22

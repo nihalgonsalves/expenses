@@ -1,5 +1,4 @@
 import { faker } from "@faker-js/faker";
-import { createAuthClient } from "better-auth/react";
 
 import { getBackendWebApp } from "../src/web-context.ts";
 import * as sheetApi from "../src/service/sheet/sheet-api.server.ts";
@@ -7,17 +6,12 @@ import * as transactionApi from "../src/service/transaction/transaction-api.serv
 
 const DEMO_A_EMAIL = "user@example.com";
 const DEMO_B_EMAIL = "other-user@example.com";
-const DEMO_PASSWORD = "password1234";
+// The subject Dex derives from the `userID` of the user in infra/dex.yml
+const DEMO_A_DEX_SUBJECT =
+  "CiQ2ZjBjMWE1Mi00ZjBlLTRjNTMtOWQwYi0wZDZhNGY2ZjhhMTESBWxvY2Fs";
 const BASE_URL = "http://localhost:5173";
 
 await using backend = await getBackendWebApp();
-
-const authClient = createAuthClient({
-  baseURL: `${BASE_URL}/api/auth`,
-  fetchOptions: {
-    headers: { Origin: BASE_URL },
-  },
-});
 
 const getContextForUser = async (user: {
   id: string;
@@ -35,10 +29,7 @@ const getContextForUser = async (user: {
 };
 
 const createDemoUser = async (name: string, email: string) =>
-  authClient.signUp.email(
-    { name, email, password: DEMO_PASSWORD },
-    { throw: true },
-  );
+  backend.auth.api.createUser({ body: { name, email } });
 
 const eur = (amountCents: number) => ({
   currencyCode: "EUR" as const,
@@ -58,6 +49,12 @@ const [{ user: userA }, { user: userB }] = await Promise.all([
 ]);
 
 const contextA = await getContextForUser(userA);
+await contextA.prisma.orm.public.Account.create({
+  userId: userA.id,
+  providerId: "dex",
+  accountId: DEMO_A_DEX_SUBJECT,
+});
+
 const { id: personalSheetId } = await sheetApi.createPersonalSheet(contextA, {
   name: "Personal Expenses",
   currencyCode: "EUR",

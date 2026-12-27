@@ -169,5 +169,4 @@ export const accountFactory = async (
     userId,
     accountId: generateId(),
     providerId: "test",
-    issuer: "test",
   });

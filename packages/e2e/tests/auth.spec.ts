@@ -9,6 +9,12 @@ const signInForm = async (page: Page, email: string) => {
   await page.getByRole("button", { name: /send code/i }).click();
 };
 
+const signOut = async (page: Page, email: string) => {
+  await page.getByRole("button", { name: email }).click();
+  await page.getByRole("menuitem", { name: /sign out/i }).click();
+  await expect(page).toHaveTitle(/sign in/i);
+};
+
 test("signs in and out successfully", async ({ page, request, createUser }) => {
   const { email } = await createUser();
 
@@ -23,8 +29,33 @@ test("signs in and out successfully", async ({ page, request, createUser }) => {
 
   await expect(page).toHaveTitle(/transactions/i);
 
-  await page.getByRole("button", { name: email }).click();
-  await page.getByRole("menuitem", { name: /sign out/i }).click();
+  await signOut(page, email);
+});
+
+test("signs up and back in with an OAuth provider", async ({
+  page,
+  backendSheets,
+}) => {
+  // See infra/dex.yml
+  const email = "e2e-dex@example.com";
+  await backendSheets.deleteUser(email);
+
+  const signInWithDex = async () => {
+    await page.goto("/auth/sign-in");
+    await page.getByRole("button", { name: /login with dex/i }).click();
+
+    await page.getByLabel(/email address/i).fill(email);
+    await page.getByLabel(/password/i).fill("password1234");
+    await page.getByRole("button", { name: /login/i }).click();
+
+    await expect(page).toHaveTitle(/transactions/i);
+  };
+
+  await signInWithDex();
+
+  await signOut(page, email);
+
+  await signInWithDex();
 });
 
 test("clears saved data when the session has ended", async ({

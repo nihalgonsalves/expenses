@@ -1,0 +1,134 @@
+[
+  {
+    "id": "dropIndex.accounts.accounts_issuer_account_id_key",
+    "label": "Drop index \"accounts_issuer_account_id_key\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "accounts_issuer_account_id_key",
+        "table": "accounts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"accounts_issuer_account_id_key\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": ["\"public\".\"accounts_issuer_account_id_key\""],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"accounts_issuer_account_id_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"accounts_issuer_account_id_key\"",
+        "sql": "DROP INDEX \"public\".\"accounts_issuer_account_id_key\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"accounts_issuer_account_id_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"accounts_issuer_account_id_key\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"accounts_issuer_account_id_key\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.accounts.issuer",
+    "label": "Drop column \"issuer\" from \"accounts\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "issuer",
+        "table": "accounts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"issuer\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "accounts", "issuer"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"issuer\" on \"accounts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"issuer\"",
+        "sql": "ALTER TABLE \"public\".\"accounts\" DROP COLUMN \"issuer\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"issuer\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "accounts", "issuer"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"issuer\" on \"accounts\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.accounts.accounts_provider_id_account_id_key",
+    "label": "Create index \"accounts_provider_id_account_id_key\" on \"accounts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "accounts_provider_id_account_id_key",
+        "table": "accounts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"accounts_provider_id_account_id_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"accounts_provider_id_account_id_key\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"accounts_provider_id_account_id_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"accounts_provider_id_account_id_key\"",
+        "sql": "CREATE UNIQUE INDEX \"accounts_provider_id_account_id_key\" ON \"public\".\"accounts\" (\"provider_id\", \"account_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"accounts_provider_id_account_id_key\" exists on \"accounts\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"accounts_provider_id_account_id_key\"",
+          "i",
+          "I",
+          "\"public\".\"accounts\"",
+          "btree",
+          "[\"provider_id\",\"account_id\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  }
+]
