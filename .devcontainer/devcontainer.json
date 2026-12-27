@@ -2,7 +2,7 @@
   "name": "Node.js",
   "dockerComposeFile": ["../compose.dev.yml", "./compose.extend.yml"],
   "service": "workspace",
-  "runServices": ["postgres", "frankfurter", "mailpit", "smokescreen"],
+  "runServices": ["postgres", "frankfurter", "mailpit", "dex", "smokescreen"],
   "workspaceFolder": "/workspace",
   "shutdownAction": "stopCompose",
   "customizations": {

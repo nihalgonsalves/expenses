@@ -68,6 +68,7 @@ descriptions, in my experience.
    - App: <http://localhost:5173>, or with OrbStack, also on <https://web.expenses-dev.orb.local>
    - Prisma Studio, to explore and edit the database, on <http://localhost:5555>
    - Mailpit, to read sent emails, on <http://localhost:8025>
+   - Dex, to test OAuth. Login with `user@example.com` and `password1234` (see `infra/dex.yml`)
    - Storybook: <http://localhost:6006>
 
    Restart it to apply changes to the Prisma schema or migrations. To only start
@@ -75,18 +76,20 @@ descriptions, in my experience.
 
 3. Optional: Generate demo data
 
-   The app must be running
+   The services must be running
 
    ```sh
    pnpm be prepare:demo
    ```
 
-   Login with `user@example.com` and `password1234` (see
-   `packages/backend/bin/demo.ts` for more details)
+   Login as `user@example.com` with an email OTP (see Mailpit above), or through
+   Dex (see `packages/backend/bin/demo.ts` for more details)
 
 ## Releases
 
-[release-please](https://github.com/googleapis/release-please) keeps a release PR open with the next version and its changelog. Merging it publishes that version of both images:
+[release-please](https://github.com/googleapis/release-please) keeps a release
+PR open with the next version and its changelog. Merging it publishes that
+version of both images:
 
 - `ghcr.io/nihalgonsalves/expenses`: the app
 - `ghcr.io/nihalgonsalves/expenses-migrate`: runs the database migrations

@@ -63,7 +63,7 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # keep in sync with build.yml services
+      # keep in sync with packages/backend/test/global-setup.ts
       - dependency-name: "postgres"
         update-types:
           - "version-update:semver-major"

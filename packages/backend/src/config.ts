@@ -18,8 +18,6 @@ const ZOAuthConfig = z.array(
      * If provided, the authorization and token endpoints will be fetched from this URL.
      */
     discoveryUrl: z.string().optional(),
-    /** Stable issuer namespace for providers that do not supply one. */
-    accountIssuer: z.string().optional(),
     /** Require discovery metadata capable of verifying ID tokens. */
     requireIdTokenVerification: z.boolean().optional(),
     /**
@@ -161,6 +159,16 @@ const devOnlyDefault = <T extends z.ZodType>(
   defaultValue: z.output<T> extends undefined ? never : z.output<T>,
 ) => (IS_PROD ? type : type.default(defaultValue));
 
+// See infra/dex.yml
+const DEV_OAUTH_PROVIDER = {
+  name: "Dex",
+  providerId: "dex",
+  discoveryUrl: "http://dex.localhost:5556/.well-known/openid-configuration",
+  clientId: "expenses",
+  clientSecret: "insecure-dev-secret",
+  scopes: ["openid", "profile", "email"],
+};
+
 const DEV_VAPID_KEYS = generateVAPIDKeys();
 
 const ZEnv = z.object({
@@ -182,9 +190,11 @@ const ZEnv = z.object({
 
   SECURE: z.stringbool().default(IS_PROD),
   JWT_SECRET: devOnlyDefault(z.string().min(1), defaultSecret),
-  TRUSTED_ORIGINS: jsonCodec(z.array(z.string())).optional(),
+  TRUSTED_ORIGINS: jsonCodec(z.array(z.string())).default([]),
   TRUSTED_PROXY_HEADERS: z.stringbool().default(false),
-  OAUTH_PROVIDER_CONFIG: jsonCodec(ZOAuthConfig).default([]),
+  OAUTH_PROVIDER_CONFIG: jsonCodec(ZOAuthConfig).default(
+    IS_PROD ? [] : [DEV_OAUTH_PROVIDER],
+  ),
   VAPID_EMAIL: devOnlyDefault(z.email(), "nobody@example.com"),
   VAPID_PRIVATE_KEY: devOnlyDefault(
     z.string().min(1),

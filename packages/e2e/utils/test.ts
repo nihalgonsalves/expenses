@@ -26,6 +26,7 @@ type WorkerFixtures = {
       user: Omit<User, "theme">;
       cookies: Parameters<BrowserContext["addCookies"]>[0];
     }>;
+    deleteUser: (email: string) => Promise<void>;
     createPersonal: (user: Omit<User, "theme">) => Promise<{ id: string }>;
     createGroup: (user: Omit<User, "theme">) => Promise<{ id: string }>;
   };
@@ -151,6 +152,9 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
             }),
             input,
           ),
+        deleteUser: async (email) => {
+          await runtime.prisma.orm.public.User.where({ email }).deleteAll();
+        },
         createPersonal: async (user) =>
           sheetApi.createPersonalSheet(await contextFor(user), {
             name: "Test Sheet",

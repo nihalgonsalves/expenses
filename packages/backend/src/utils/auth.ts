@@ -57,6 +57,7 @@ export const createAuth = (
     }),
     baseURL: config.PUBLIC_ORIGIN,
     basePath: "/api/auth",
+    trustedOrigins: config.TRUSTED_ORIGINS,
     secret: config.JWT_SECRET,
     session: {
       expiresIn: durationSeconds({ days: 30 }),
@@ -107,17 +108,6 @@ export const createAuth = (
         if (session) await revokeOtherSessions(ctx, session.user.id);
       }),
     },
-    account: {
-      // Written by generic-oauth but missing from better-auth's account model
-      additionalFields: {
-        issuer: {
-          type: "string",
-          required: true,
-          input: false,
-        },
-      },
-    },
-    emailAndPassword: { enabled: !IS_PROD },
     emailVerification: {
       sendVerificationEmail: async ({ user, url }) => {
         void emailWorker.sendEmail({
@@ -138,8 +128,6 @@ export const createAuth = (
     },
     advanced: {
       trustedProxyHeaders: config.TRUSTED_PROXY_HEADERS,
-      trustedOrigins: config.TRUSTED_ORIGINS,
-      disableOriginCheck: !IS_PROD,
       database: {
         // Patched to generate UUIDv7; @prisma/orm-better-auth requires "uuid" for @db.Uuid ids
         generateId: "uuid",
