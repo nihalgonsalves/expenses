@@ -24,6 +24,7 @@ const notificationDispatchService = new NotificationDispatchWorker(
   prisma,
   pool,
   getVapidDetails(),
+  "unsafe-no-proxy",
 );
 const mockServer = setupMockServer();
 

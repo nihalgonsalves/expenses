@@ -66,11 +66,16 @@ export const closeWorkers = async (workers: Workers) => {
 
 export const startWorkers = async (prisma: PrismaClientType, pool: Pool) => {
   const workers = {
-    notificationDispatchService: new NotificationDispatchWorker(prisma, pool, {
-      publicKey: config.VAPID_PUBLIC_KEY,
-      privateKey: config.VAPID_PRIVATE_KEY,
-      subject: `mailto:${config.VAPID_EMAIL}`,
-    }),
+    notificationDispatchService: new NotificationDispatchWorker(
+      prisma,
+      pool,
+      {
+        publicKey: config.VAPID_PUBLIC_KEY,
+        privateKey: config.VAPID_PRIVATE_KEY,
+        subject: `mailto:${config.VAPID_EMAIL}`,
+      },
+      config.EGRESS_PROXY_URL,
+    ),
     transactionScheduleWorker: new TransactionScheduleWorker(prisma, pool),
     emailWorker: new EmailWorker(pool),
     // oxlint-disable typescript/no-explicit-any

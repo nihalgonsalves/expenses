@@ -95,6 +95,31 @@ describe("upsertSubscription", () => {
       expect(await owner.notification.getSubscriptions()).toHaveLength(1);
     },
   );
+
+  it("replaces the user's oldest subscription above the limit", async () => {
+    const caller = useProtectedCaller(await userFactory(prisma, betterAuth));
+    const other = useProtectedCaller(await userFactory(prisma, betterAuth));
+    const subscribe = async (target: typeof caller, name: string) =>
+      target.notification.upsertSubscription({
+        pushSubscription: {
+          ...args.pushSubscription,
+          endpoint: `https://push.example.com/${name}`,
+        },
+      });
+
+    await subscribe(other, "other");
+    const ids: string[] = [];
+    for (let i = 0; i < 11; i += 1) {
+      const { id } = await subscribe(caller, `device-${i}`);
+      ids.push(id);
+    }
+
+    const remaining = await caller.notification.getSubscriptions();
+    expect(remaining.map(({ id }) => id).toSorted()).toStrictEqual(
+      ids.slice(1).toSorted(),
+    );
+    expect(await other.notification.getSubscriptions()).toHaveLength(1);
+  });
 });
 
 describe("deleteSubscription", () => {

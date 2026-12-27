@@ -41,6 +41,7 @@ services:
     env_file: *env_file
     environment: &environment
       FRANKFURTER_BASE_URL: https://api.frankfurter.dev/
+      EGRESS_PROXY_URL: http://smokescreen:4750
     ports:
       - 3000:3000
 
@@ -59,6 +60,17 @@ services:
       ]
     env_file: *env_file
     environment: *environment
+
+  smokescreen:
+    restart: unless-stopped
+    image: ghcr.io/stripe/smokescreen:v1.0.1@sha256:e62052a184ce5ef97c32b00a32583fc5376d4ca5d9ec941cf9a4566eef0556e8
+    command:
+      - --timeout=5s
+      - --dns-timeout=3s
+      - --max-concurrent-requests=20
+      - --max-concurrent-connect-tunnels=20
+      # Add your server's public addresses, which may bypass its firewall from here:
+      # - --deny-range=203.0.113.1/32
 
   postgres:
     restart: unless-stopped
