@@ -1,4 +1,4 @@
-import { dinero, convert, transformScale, toUnits } from "dinero.js";
+import { dinero, convert, transformScale } from "dinero.js";
 
 import {
   type Money,
@@ -31,6 +31,13 @@ export const formatCurrency = (
   }).format(floatValue);
 };
 
+/** A plain decimal, with as many decimal places as the scale, e.g. `10.05` */
+export const moneyToString = ({
+  amount,
+  scale,
+}: Pick<Money, "amount" | "scale">) =>
+  (amount / Math.pow(10, scale)).toFixed(scale);
+
 /**
  * Draft amounts may be missing a currency, or have one that `Intl` doesn't
  * support in this browser
@@ -42,7 +49,7 @@ export const formatDraftMoney = ({
 }: Pick<Money, "amount" | "scale"> & { currencyCode: string | null }) =>
   currencyCode && CURRENCY_CODES.includes(currencyCode)
     ? formatCurrency({ amount, scale, currencyCode })
-    : [(amount / Math.pow(10, scale)).toFixed(scale), currencyCode]
+    : [moneyToString({ amount, scale }), currencyCode]
         .filter(Boolean)
         .join(" ");
 
@@ -73,16 +80,6 @@ export const toMoneyValues = (rawAmount: number, currencyCode: string) => {
   const moneySnapshot = dineroToMoney(dineroValue);
 
   return [dineroValue, moneySnapshot] as const;
-};
-
-export const moneyToString = ({ currencyCode, amount, scale }: Money) => {
-  const unsigned = toUnits(
-    moneyToDinero({ currencyCode, amount: Math.abs(amount), scale }),
-  )
-    .map((val) => val.toFixed(0))
-    .join(".");
-
-  return `${amount < 0 ? "-" : ""}${unsigned}`;
 };
 
 /**

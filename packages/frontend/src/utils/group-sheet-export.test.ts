@@ -28,12 +28,12 @@ describe("getGroupSheetExport", () => {
     [
       "the same first name",
       ["Ana Silva", "Ana Costa"],
-      { ana_silva_share: "-1.0", ana_costa_share: "-2.0" },
+      { ana_silva_share: "-1.00", ana_costa_share: "-2.00" },
     ],
     [
       "the same full name",
       ["Ana", "Ana", "Ana 2"],
-      { ana_share: "-1.0", ana_2_share: "-2.0", ana_2_2_share: "-3.0" },
+      { ana_share: "-1.00", ana_2_share: "-2.00", ana_2_2_share: "-3.00" },
     ],
   ])("keeps participants with %s apart", (_case, names, shares) => {
     const participants = names.map((name, i) => ({ id: `${i}`, name }));
@@ -57,6 +57,6 @@ describe("getGroupSheetExport", () => {
 
     expect(columns).toContain("ana_share");
     expect(columns).toContain("ben_share");
-    expect(rows[0]).toMatchObject({ ben_share: "-5.0" });
+    expect(rows[0]).toMatchObject({ ben_share: "-5.00" });
   });
 });
