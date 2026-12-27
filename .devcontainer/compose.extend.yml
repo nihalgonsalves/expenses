@@ -9,6 +9,7 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
       FRANKFURTER_BASE_URL: http://frankfurter:8080/
+      EGRESS_PROXY_URL: http://smokescreen:4750
     expose:
       - 5173
     command: /bin/sh -c "while sleep 1000; do :; done"

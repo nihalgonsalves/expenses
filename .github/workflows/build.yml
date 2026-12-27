@@ -120,6 +120,7 @@ jobs:
       SECURE: "false"
       FRANKFURTER_BASE_URL: https://api.frankfurter.dev/
       JWT_SECRET: test-secret
+      EGRESS_PROXY_URL: unsafe-no-proxy
       VAPID_EMAIL: "ci+test@example.com"
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
       VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
@@ -255,6 +256,7 @@ jobs:
           persist-credentials: false
       - run: docker compose build migrate web
         env:
+          DOMAIN: localhost # required by compose.yml, but not used by the build
           GIT_COMMIT_SHA: ${{ needs.release.outputs.sha }}
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}

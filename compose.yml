@@ -15,6 +15,26 @@ x-build: &build
     org.opencontainers.image.revision: ${GIT_COMMIT_SHA:-unknown}
 
 services:
+  traefik:
+    restart: unless-stopped
+    image: traefik:v3.8@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09
+    command:
+      - --providers.file.filename=/etc/traefik/dynamic.yml
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.websecure.http.tls.certresolver=letsencrypt
+      - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+    configs:
+      - source: traefik
+        target: /etc/traefik/dynamic.yml
+    volumes:
+      - letsencrypt:/letsencrypt
+    ports:
+      - 80:80
+      - 443:443
+
   migrate:
     image: ghcr.io/nihalgonsalves/expenses-migrate:${VERSION:-local}
     build:
@@ -36,13 +56,13 @@ services:
     build: *build
     # TODO: centralise/autogenerate this. must contain:
     # DATABASE_URL, JWT_SECRET, VAPID_EMAIL, VAPID_PRIVATE_KEY,
-    # VAPID_PUBLIC_KEY, PUBLIC_ORIGIN, SMTP_HOST, SMTP_PORT, SMTP_USER,
+    # VAPID_PUBLIC_KEY, SMTP_HOST, SMTP_PORT, SMTP_USER,
     # SMTP_PASSWORD
     env_file: *env_file
     environment: &environment
+      PUBLIC_ORIGIN: https://${DOMAIN:?}
       FRANKFURTER_BASE_URL: https://api.frankfurter.dev/
-    ports:
-      - 3000:3000
+      EGRESS_PROXY_URL: http://smokescreen:4750
 
   worker:
     restart: unless-stopped
@@ -60,6 +80,17 @@ services:
     env_file: *env_file
     environment: *environment
 
+  smokescreen:
+    restart: unless-stopped
+    image: ghcr.io/stripe/smokescreen:v1.0.1@sha256:e62052a184ce5ef97c32b00a32583fc5376d4ca5d9ec941cf9a4566eef0556e8
+    command:
+      - --timeout=5s
+      - --dns-timeout=3s
+      - --max-concurrent-requests=20
+      - --max-concurrent-connect-tunnels=20
+      # Add your server's public addresses, which may bypass its firewall from here:
+      # - --deny-range=203.0.113.1/32
+
   postgres:
     restart: unless-stopped
     image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
@@ -74,6 +105,26 @@ services:
     volumes:
       - postgres:/var/lib/postgresql
 
+configs:
+  traefik:
+    content: |
+      http:
+        routers:
+          web:
+            rule: Host(`${DOMAIN:?}`)
+            service: web
+        services:
+          web:
+            loadBalancer:
+              servers:
+                - url: http://web:3000
+
+networks:
+  default:
+    # Otherwise all IPv6 visitors appear to have the same address, and share
+    # one sign-in rate limit
+    enable_ipv6: true
+
 secrets:
   SENTRY_AUTH_TOKEN:
     environment: SENTRY_AUTH_TOKEN
@@ -83,4 +134,5 @@ secrets:
     environment: SENTRY_PROJECT
 
 volumes:
+  letsencrypt:
   postgres:

@@ -5,6 +5,8 @@ import type { DbWithModels } from "../../create-prisma.ts";
 import { AppError } from "../../utils/errors.ts";
 import { generateId } from "../../utils/nanoid.ts";
 
+const MAX_SUBSCRIPTIONS_PER_USER = 10;
+
 class NotificationServiceError extends AppError {}
 
 export class NotificationService {
@@ -53,11 +55,29 @@ export class NotificationService {
       keyP256dh: keys.p256dh,
     };
 
-    return this.prismaClient.orm.public.NotificationSubscription.upsert({
-      create: { ...createOrUpdate, id: generateId() },
-      update: createOrUpdate,
-      conflictOn: ["endpoint"],
-    });
+    const subscription =
+      await this.prismaClient.orm.public.NotificationSubscription.upsert({
+        create: { ...createOrUpdate, id: generateId() },
+        update: createOrUpdate,
+        conflictOn: ["endpoint"],
+      });
+
+    const excess =
+      await this.prismaClient.orm.public.NotificationSubscription.where({
+        userId: user.id,
+      })
+        .where((s) => s.id.neq(subscription.id))
+        .orderBy((s) => s.updatedAt.desc())
+        .offset(MAX_SUBSCRIPTIONS_PER_USER - 1)
+        .all();
+
+    if (excess.length > 0) {
+      await this.prismaClient.orm.public.NotificationSubscription.where((s) =>
+        s.id.in(excess.map(({ id }) => id)),
+      ).deleteAll();
+    }
+
+    return subscription;
   }
 
   async deleteSubscription(user: User, id: string) {

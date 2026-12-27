@@ -1,3 +1,6 @@
+import https from "node:https";
+import type { SocketConstructorOpts } from "node:net";
+
 import {
   Queue,
   Worker,
@@ -22,6 +25,9 @@ import { NOTIFICATION_BULLMQ_QUEUE } from "../../config.ts";
 import type { PrismaClientType } from "../../create-prisma.ts";
 import type { IWorker } from "../../start-workers.ts";
 import { createPostgresBackend, toBullMQConnection } from "../../postgres.ts";
+
+const PUSH_TIMEOUT_MS = 10_000;
+const PUSH_CONCURRENCY = 5;
 
 type WebPushQueueItem = {
   userId: string;
@@ -53,16 +59,10 @@ export class NotificationDispatchQueue implements INotificationDispatchWorker {
     PostgresConnectionOptions
   >;
 
-  private prismaClient: PrismaClientType;
-  private vapidDetails: NonNullable<RequestOptions["vapidDetails"]>;
+  protected prismaClient: PrismaClientType;
 
-  constructor(
-    prismaClient: PrismaClientType,
-    pool: Pool,
-    vapidDetails: NonNullable<RequestOptions["vapidDetails"]>,
-  ) {
+  constructor(prismaClient: PrismaClientType, pool: Pool) {
     this.prismaClient = prismaClient;
-    this.vapidDetails = vapidDetails;
 
     this.queue = new Queue(
       NOTIFICATION_BULLMQ_QUEUE,
@@ -97,8 +97,48 @@ export class NotificationDispatchQueue implements INotificationDispatchWorker {
       })),
     );
   }
+}
 
-  protected async process({
+export class NotificationDispatchWorker
+  extends NotificationDispatchQueue
+  implements IWorker<WebPushQueueItem, NotificationDispatchResult>
+{
+  worker: Worker<
+    WebPushQueueItem,
+    NotificationDispatchResult,
+    string,
+    PostgresQueueBackend,
+    JobProgress,
+    PostgresConnectionOptions
+  >;
+
+  private vapidDetails: NonNullable<RequestOptions["vapidDetails"]>;
+  private agentOptions: https.AgentOptions;
+
+  constructor(
+    prismaClient: PrismaClientType,
+    pool: Pool,
+    vapidDetails: NonNullable<RequestOptions["vapidDetails"]>,
+    egressProxyUrl: string,
+  ) {
+    super(prismaClient, pool);
+    this.vapidDetails = vapidDetails;
+    this.agentOptions =
+      egressProxyUrl === "unsafe-no-proxy"
+        ? {}
+        : { proxyEnv: { HTTPS_PROXY: egressProxyUrl } };
+    this.worker = new Worker(
+      NOTIFICATION_BULLMQ_QUEUE,
+      async (job) => this.process(job.data),
+      {
+        connection: toBullMQConnection(pool),
+        concurrency: PUSH_CONCURRENCY,
+      },
+      createPostgresBackend,
+    );
+  }
+
+  private async process({
     subscriptionId,
     userId,
     pushSubscription,
@@ -106,9 +146,19 @@ export class NotificationDispatchQueue implements INotificationDispatchWorker {
   }: WebPushQueueItem): Promise<NotificationDispatchResult> {
     const baseResult = { id: subscriptionId, userId };
 
+    // The timeout covers connecting to the proxy, and the signal everything after,
+    // including slow responses. The agent's type is missing the signal option
+    const agentOptions: https.AgentOptions &
+      Pick<SocketConstructorOpts, "signal"> = {
+      ...this.agentOptions,
+      timeout: PUSH_TIMEOUT_MS,
+      signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),
+    };
+
     try {
       await sendNotification(pushSubscription, JSON.stringify(payload), {
         vapidDetails: this.vapidDetails,
+        agent: new https.Agent(agentOptions),
       });
 
       return { ...baseResult, success: true };
@@ -144,33 +194,5 @@ export class NotificationDispatchQueue implements INotificationDispatchWorker {
         };
       }
     }
-  }
-}
-
-export class NotificationDispatchWorker
-  extends NotificationDispatchQueue
-  implements IWorker<WebPushQueueItem, NotificationDispatchResult>
-{
-  worker: Worker<
-    WebPushQueueItem,
-    NotificationDispatchResult,
-    string,
-    PostgresQueueBackend,
-    JobProgress,
-    PostgresConnectionOptions
-  >;
-
-  constructor(
-    prismaClient: PrismaClientType,
-    pool: Pool,
-    vapidDetails: NonNullable<RequestOptions["vapidDetails"]>,
-  ) {
-    super(prismaClient, pool, vapidDetails);
-    this.worker = new Worker(
-      NOTIFICATION_BULLMQ_QUEUE,
-      async (job) => this.process(job.data),
-      { connection: toBullMQConnection(pool) },
-      createPostgresBackend,
-    );
   }
 }

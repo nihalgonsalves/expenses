@@ -191,6 +191,10 @@ const ZEnv = z.object({
     DEV_VAPID_KEYS.privateKey,
   ),
   VAPID_PUBLIC_KEY: devOnlyDefault(z.string().min(1), DEV_VAPID_KEYS.publicKey),
+  EGRESS_PROXY_URL: devOnlyDefault(
+    z.union([z.url({ protocol: /^https?$/ }), z.literal("unsafe-no-proxy")]),
+    "http://localhost:4750",
+  ),
 
   DATABASE_URL: devOnlyDefault(
     z.url(),

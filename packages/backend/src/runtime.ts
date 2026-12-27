@@ -64,11 +64,7 @@ export const createBackendWebRuntime = async (): Promise<BackendWebRuntime> => {
 
   try {
     const email = new EmailQueue(bullMQPool);
-    const notification = new NotificationDispatchQueue(prisma, bullMQPool, {
-      publicKey: config.VAPID_PUBLIC_KEY,
-      privateKey: config.VAPID_PRIVATE_KEY,
-      subject: `mailto:${config.VAPID_EMAIL}`,
-    });
+    const notification = new NotificationDispatchQueue(prisma, bullMQPool);
     const transactionSchedule = new TransactionScheduleQueue(
       prisma,
       bullMQPool,

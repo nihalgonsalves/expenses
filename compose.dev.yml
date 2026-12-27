@@ -29,5 +29,15 @@ services:
       - 8025 # web
       - 1025 # smtp
 
+  smokescreen:
+    image: ghcr.io/stripe/smokescreen:v1.0.1@sha256:e62052a184ce5ef97c32b00a32583fc5376d4ca5d9ec941cf9a4566eef0556e8
+    command:
+      - --timeout=5s
+      - --dns-timeout=3s
+      - --max-concurrent-requests=20
+      - --max-concurrent-connect-tunnels=20
+    expose:
+      - 4750
+
 volumes:
   postgresql:
