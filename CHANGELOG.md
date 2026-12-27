@@ -1,5 +1,35 @@
 # Changelog
 
+## [3.0.0](https://github.com/nihalgonsalves/expenses/compare/expenses-v2.0.0...expenses-v3.0.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* EGRESS_PROXY_URL is now required. Set it to an egress proxy such as Smokescreen, or to `unsafe-no-proxy` to connect directly
+* compose.yml now requires DOMAIN and derives PUBLIC_ORIGIN from it (`https://$DOMAIN`), overriding the value in .env.app
+* compose.yml now includes Traefik on ports 80 and 443, and no longer publishes the app on port 3000
+* restrict push concurrency, timeouts, egress
+
+### Features
+
+* compose.yml now includes Traefik on ports 80 and 443, and no longer publishes the app on port 3000 ([784fd01](https://github.com/nihalgonsalves/expenses/commit/784fd01451d2e841b7b5e79c2f9890fa26901660))
+* compose.yml now requires DOMAIN and derives PUBLIC_ORIGIN from it (`https://$DOMAIN`), overriding the value in .env.app ([784fd01](https://github.com/nihalgonsalves/expenses/commit/784fd01451d2e841b7b5e79c2f9890fa26901660))
+* EGRESS_PROXY_URL is now required. Set it to an egress proxy such as Smokescreen, or to `unsafe-no-proxy` to connect directly ([784fd01](https://github.com/nihalgonsalves/expenses/commit/784fd01451d2e841b7b5e79c2f9890fa26901660))
+
+
+### Bug Fixes
+
+* better auth `issuer` switcheroo ([#455](https://github.com/nihalgonsalves/expenses/issues/455)) ([cfe39d7](https://github.com/nihalgonsalves/expenses/commit/cfe39d7f680e2c144cd46aa01ca5df34c8a5befb))
+* restrict push concurrency, timeouts, egress ([784fd01](https://github.com/nihalgonsalves/expenses/commit/784fd01451d2e841b7b5e79c2f9890fa26901660))
+* stricter input/output validation & session clearing issues ([#450](https://github.com/nihalgonsalves/expenses/issues/450)) ([40fd404](https://github.com/nihalgonsalves/expenses/commit/40fd4045bb50bbbe02f6759ec56ec87b00af70e2))
+
+
+### Dependencies
+
+* **deps:** bump the all group across 1 directory ([#447](https://github.com/nihalgonsalves/expenses/issues/447)) ([e58e0f6](https://github.com/nihalgonsalves/expenses/commit/e58e0f65b423d666b472e63f03540eec63b4d26a))
+* **deps:** bump the all group with 3 updates ([#446](https://github.com/nihalgonsalves/expenses/issues/446)) ([a98e1f6](https://github.com/nihalgonsalves/expenses/commit/a98e1f629fa43d2c919048487eb0a08881467c09))
+* **deps:** bump the all group with 3 updates ([#453](https://github.com/nihalgonsalves/expenses/issues/453)) ([4eaa31e](https://github.com/nihalgonsalves/expenses/commit/4eaa31e8fbcb11f1f6ce556f1a3fdb29c526cdfd))
+
 ## [2.0.0](https://github.com/nihalgonsalves/expenses/compare/expenses-v1.0.1...expenses-v2.0.0) (2026-12-26)
 
 
