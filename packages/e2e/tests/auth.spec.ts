@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { MAILPIT_URL } from "../utils/env";
-import { ZEmail } from "../utils/misc";
+import { waitForInviteUrl, waitForOtp } from "../utils/mailpit";
 import { test, expect } from "../utils/test";
 import { randomUUID } from "crypto";
 
@@ -11,9 +10,6 @@ const signInForm = async (page: Page, email: string) => {
 };
 
 test("signs in and out successfully", async ({ page, request, createUser }) => {
-  // TODO: Enable on CI (mailpit issues)
-  test.skip(process.env["CI"] != null);
-
   const { email } = await createUser();
 
   await page.goto("/auth/sign-in");
@@ -22,14 +18,7 @@ test("signs in and out successfully", async ({ page, request, createUser }) => {
 
   await signInForm(page, email);
 
-  const mailpitResponse = await request.get(
-    new URL("/api/v1/message/latest", MAILPIT_URL).toString(),
-  );
-  const message = ZEmail.parse(await mailpitResponse.json());
-  // HACK: depends on the message format
-  await page
-    .getByLabel(/verification/i)
-    .fill(message.Text.split(/[\n\r]+/)[0]!.split(" ")[3]!);
+  await page.getByLabel(/verification/i).fill(await waitForOtp(request, email));
   await page.getByRole("button", { name: /verify/i }).click();
 
   await expect(page).toHaveTitle(/transactions/i);
@@ -45,9 +34,6 @@ test("signs up via invite flow successfully", async ({
   backendSheets,
   browser,
 }) => {
-  // TODO: Enable on CI (mailpit issues)
-  test.skip(process.env["CI"] != null);
-
   const user = await signIn();
   const { id } = await backendSheets.createGroup(user);
 
@@ -61,31 +47,20 @@ test("signs up via invite flow successfully", async ({
     .getByRole("textbox", { name: /email address/i })
     .fill(invitedUserEmail);
   await page.getByRole("button", { name: /add/i }).click();
+
+  // Closing the page before the invite is sent could abort the request
+  const inviteUrl = await waitForInviteUrl(request, invitedUserEmail);
   await page.context().close();
 
-  const inviteMailpitResponse = await request.get(
-    new URL("/api/v1/message/latest", MAILPIT_URL).toString(),
-  );
-
-  const inviteMessage = ZEmail.parse(await inviteMailpitResponse.json());
-
-  expect(inviteMessage.Text).toContain("You've been invited by");
-
   const otherPage = await (await browser.newContext()).newPage();
-  // HACK: depends on the message format
-  await otherPage.goto(inviteMessage.Text.split(/[\n\r]+/)[2]!);
+  await otherPage.goto(inviteUrl);
   await otherPage.waitForSelector("body[data-hydrated]");
 
   await signInForm(otherPage, invitedUserEmail);
 
-  const otpMailpitResponse = await request.get(
-    new URL("/api/v1/message/latest", MAILPIT_URL).toString(),
-  );
-  const otpMessage = ZEmail.parse(await otpMailpitResponse.json());
-  // HACK: depends on the message format
   await otherPage
     .getByLabel(/verification/i)
-    .fill(otpMessage.Text.split(/[\n\r]+/)[0]!.split(" ")[3]!);
+    .fill(await waitForOtp(request, invitedUserEmail));
   await otherPage.getByRole("button", { name: /verify/i }).click();
 
   await otherPage.getByRole("link", { name: /sheets/i }).click();
