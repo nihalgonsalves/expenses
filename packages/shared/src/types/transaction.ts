@@ -231,6 +231,7 @@ export const ZGetAllUserTransactionsResponse = z.array(ZTransactionWithSheet);
 
 const ZParticipantBalance = ZParticipant.extend({
   balance: ZMoney,
+  hasLeft: z.boolean(),
 });
 
 export const ZTransactionSummaryResponse = z.array(ZParticipantBalance);

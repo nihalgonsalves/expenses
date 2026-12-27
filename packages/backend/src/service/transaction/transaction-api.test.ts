@@ -1769,6 +1769,57 @@ describe("getSimplifiedBalances", () => {
       },
     ]);
   });
+
+  it("includes a former member whose old transaction was deleted", async () => {
+    const [userAndCookie, { user: member }] = await Promise.all([
+      userFactory(prisma, betterAuth),
+      userFactory(prisma, betterAuth),
+    ]);
+    const user = userAndCookie.user;
+    const caller = useProtectedCaller(userAndCookie);
+
+    const groupSheet = await groupSheetFactory(prisma, {
+      withOwnerId: user.id,
+      withParticipantIds: [member.id],
+    });
+    const money = {
+      currencyCode: groupSheet.currencyCode,
+      amount: 75_00,
+      scale: 2,
+    };
+
+    const { id: transactionId } =
+      await caller.transaction.createGroupSheetTransaction(
+        createGroupSheetTransactionInput(
+          "EXPENSE",
+          groupSheet.id,
+          groupSheet.currencyCode,
+          user.id,
+          member.id,
+        ),
+      );
+    await caller.transaction.createGroupSheetSettlement({
+      groupSheetId: groupSheet.id,
+      fromId: member.id,
+      toId: user.id,
+      money,
+    });
+    await caller.sheet.deleteGroupSheetMember({
+      groupSheetId: groupSheet.id,
+      participantId: member.id,
+    });
+
+    await caller.transaction.deleteTransaction({
+      sheetId: groupSheet.id,
+      transactionId,
+    });
+
+    await expect(
+      caller.transaction.getSimplifiedBalances(groupSheet.id),
+    ).resolves.toMatchObject([
+      { from: { id: user.id }, to: { id: member.id }, money },
+    ]);
+  });
 });
 
 describe("getCategories / setCategoryEmoji", () => {

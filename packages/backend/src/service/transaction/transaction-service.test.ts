@@ -55,7 +55,10 @@ const useSetup = async () => {
     user1,
     user2,
     user3,
-    groupSheet,
+    groupSheet: {
+      ...groupSheet,
+      participants: [user1, user2, user3].map(({ id }) => ({ id })),
+    },
   };
 };
 
@@ -197,6 +200,32 @@ describe("TransactionService", () => {
           },
         },
       ]);
+    });
+
+    it("doesn't notify a former member", async () => {
+      const {
+        notificationDispatchService,
+        transactionService,
+        groupSheet,
+        user1: member,
+        user2: formerMember,
+      } = await useSetup();
+
+      await transactionService.createSettlement(
+        member,
+        {
+          money: {
+            amount: 100_00,
+            scale: 2,
+            currencyCode: groupSheet.currencyCode,
+          },
+          fromId: formerMember.id,
+          toId: member.id,
+        },
+        { ...groupSheet, participants: [{ id: member.id }] },
+      );
+
+      expect(notificationDispatchService.messages).toStrictEqual([]);
     });
 
     it("sends a notification to the sender when created by the receiver", async () => {

@@ -8,7 +8,10 @@ import {
 } from "@nihalgonsalves/expenses-shared/money";
 import { simplifyBalances } from "@nihalgonsalves/expenses-shared/simplify-balances";
 import type { NotificationPayload } from "@nihalgonsalves/expenses-shared/types/notification";
-import type { Sheet } from "@nihalgonsalves/expenses-shared/types/sheet";
+import type {
+  GroupSheetWithParticipants,
+  Sheet,
+} from "@nihalgonsalves/expenses-shared/types/sheet";
 import type {
   TransactionSummaryResponse,
   CreateGroupSheetTransactionInput,
@@ -176,6 +179,7 @@ type TransactionServiceDb = DbWithModels<
   | "TransactionSchedule"
   | "TransactionEntry"
   | "SheetMemberships"
+  | "User"
 > &
   Pick<PrismaClientType, "transaction">;
 
@@ -617,7 +621,7 @@ export class TransactionService {
   async createSettlement(
     user: User,
     input: Omit<CreateGroupSheetSettlementInput, "groupSheetId">,
-    groupSheet: Sheet,
+    groupSheet: GroupSheetWithParticipants,
   ) {
     verifyCurrencies(groupSheet.currencyCode, input.money.currencyCode);
     verifyAmountIsAbsolute(input.money);
@@ -649,18 +653,18 @@ export class TransactionService {
     });
 
     const messages: Record<string, NotificationPayload> = {};
-    if (input.fromId !== user.id)
-      messages[input.fromId] = transferToNotificationPayload(
-        { ...transaction, type: "TRANSFER" },
-        groupSheet,
-        "sent",
-      );
-    if (input.toId !== user.id)
-      messages[input.toId] = transferToNotificationPayload(
-        { ...transaction, type: "TRANSFER" },
-        groupSheet,
-        "received",
-      );
+    for (const [id, direction] of [
+      [input.fromId, "sent"],
+      [input.toId, "received"],
+    ] as const) {
+      if (id !== user.id && groupSheet.participants.some((p) => p.id === id)) {
+        messages[id] = transferToNotificationPayload(
+          { ...transaction, type: "TRANSFER" },
+          groupSheet,
+          direction,
+        );
+      }
+    }
 
     await this.trySendNotifications(messages);
 
@@ -732,10 +736,12 @@ export class TransactionService {
     return balances;
   }
 
-  async getParticipantSummaries(
-    groupSheet: Sheet,
-  ): Promise<TransactionSummaryResponse> {
-    const [balances, participants] = await Promise.all([
+  /**
+   * Includes people who left or were removed, for as long as their balance isn't
+   * settled. This can also happen after they leave, if an old transaction changes.
+   */
+  private async getBalanceParticipants(groupSheet: Sheet) {
+    const [balances, memberships] = await Promise.all([
       this.getBalancesByUserId(groupSheet),
       // TODO: access via sheetService
       this.prismaClient.orm.public.SheetMemberships.where({
@@ -745,45 +751,59 @@ export class TransactionService {
         .all(),
     ]);
 
-    return participants.map(({ participant: { name, id } }) => ({
+    const members = memberships.map(({ participant }) => participant);
+    const memberIds = new Set(members.map(({ id }) => id));
+    const formerMemberIds = Object.entries(balances)
+      .filter(([id, { amount }]) => amount !== 0 && !memberIds.has(id))
+      .map(([id]) => id);
+
+    const formerMembers =
+      formerMemberIds.length > 0
+        ? await this.prismaClient.orm.public.User.where((u) =>
+            u.id.in(formerMemberIds),
+          ).all()
+        : [];
+
+    return [...members, ...formerMembers].map(({ id, name }) => ({
       id,
       name,
+      hasLeft: !memberIds.has(id),
+      balance: balances[id] ?? zeroMoney(groupSheet.currencyCode),
+    }));
+  }
+
+  async getParticipantSummaries(
+    groupSheet: Sheet,
+  ): Promise<TransactionSummaryResponse> {
+    const participants = await this.getBalanceParticipants(groupSheet);
+
+    return participants.map(({ balance, ...participant }) => ({
+      ...participant,
       // we negate this because the transaction amounts are stored flipped so that expenses
       // are stored negative and the owed payer balance is positive. to calculate who owes
       // (has a negative balance) or vice versa, it needs to be flipped back.
-      balance: negateMoney(balances[id] ?? zeroMoney(groupSheet.currencyCode)),
+      balance: negateMoney(balance),
     }));
   }
 
   async simplifyBalances(
     groupSheet: Sheet,
   ): Promise<BalanceSimplificationResponse> {
-    // TODO: this could probably use less back and forth between records and { id, ... } arrays
-    // Perhaps always work with records and convert it to an array in the frontend when needed
-
-    const [balances, participants] = await Promise.all([
-      this.getBalancesByUserId(groupSheet),
-      // TODO: access via sheetService
-      this.prismaClient.orm.public.SheetMemberships.where({
-        sheetId: groupSheet.id,
-      })
-        .include("participant")
-        .all(),
-    ]);
-
+    const participants = await this.getBalanceParticipants(groupSheet);
     const participantById = Object.fromEntries(
-      participants.map(({ participant }) => [participant.id, participant]),
+      participants.map((participant) => [participant.id, participant]),
     );
 
-    return simplifyBalances(groupSheet.currencyCode, balances).map(
-      ({ from, to, money }) => ({
-        // oxlint-disable typescript/no-non-null-assertion
-        from: participantById[from]!,
-        // oxlint-disable typescript/no-non-null-assertion
-        to: participantById[to]!,
-        money,
-      }),
-    );
+    return simplifyBalances(
+      groupSheet.currencyCode,
+      Object.fromEntries(participants.map(({ id, balance }) => [id, balance])),
+    ).map(({ from, to, money }) => ({
+      // oxlint-disable-next-line typescript/no-non-null-assertion
+      from: participantById[from]!,
+      // oxlint-disable-next-line typescript/no-non-null-assertion
+      to: participantById[to]!,
+      money,
+    }));
   }
 
   async getParticipantBalance(groupSheet: Sheet, userId: string) {

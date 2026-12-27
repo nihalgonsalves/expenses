@@ -239,7 +239,7 @@ export class SheetService {
     }
   }
 
-  async deleteGroupSheetMember(groupSheet: Sheet, participantId: string) {
+  async leaveGroupSheet(groupSheet: Sheet, participantId: string) {
     const balance = await this.transactionService.getParticipantBalance(
       groupSheet,
       participantId,
@@ -248,10 +248,14 @@ export class SheetService {
     if (balance.amount !== 0) {
       throw new SheetServiceError({
         code: "BAD_REQUEST",
-        message: "Cannot delete a member with a non-zero balance",
+        message: "Cannot leave with a non-zero balance",
       });
     }
 
+    await this.deleteGroupSheetMember(groupSheet, participantId);
+  }
+
+  async deleteGroupSheetMember(groupSheet: Sheet, participantId: string) {
     await this.prismaClient.orm.public.SheetMemberships.where({
       participantId,
       sheetId: groupSheet.id,

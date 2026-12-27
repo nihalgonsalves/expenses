@@ -494,6 +494,39 @@ describe("addGroupSheetMember", () => {
   });
 });
 
+const setupUnsettledGroup = async () => {
+  const [adminWithToken, memberWithToken] = await Promise.all([
+    userFactory(prisma, betterAuth),
+    userFactory(prisma, betterAuth),
+  ]);
+  const admin = adminWithToken.user;
+  const member = memberWithToken.user;
+
+  const adminCaller = useProtectedCaller(adminWithToken);
+  const groupSheet = await groupSheetFactory(prisma, {
+    withOwnerId: admin.id,
+    withParticipantIds: [member.id],
+  });
+
+  await adminCaller.transaction.createGroupSheetTransaction(
+    createGroupSheetTransactionInput(
+      "EXPENSE",
+      groupSheet.id,
+      groupSheet.currencyCode,
+      admin.id,
+      member.id,
+    ),
+  );
+
+  return {
+    admin,
+    member,
+    groupSheet,
+    adminCaller,
+    memberCaller: useProtectedCaller(memberWithToken),
+  };
+};
+
 describe("deleteParticipant", () => {
   it("deletes a participant as admin", async () => {
     const [userAndCookie, memberWithToken] = await Promise.all([
@@ -594,36 +627,62 @@ describe("deleteParticipant", () => {
     ).rejects.toThrow("You cannot delete yourself as the last admin");
   });
 
-  it("returns a 400 if the participant's balance is non zero", async () => {
-    const [adminWithToken, memberWithToken] = await Promise.all([
-      userFactory(prisma, betterAuth),
-      userFactory(prisma, betterAuth),
-    ]);
-    const admin = adminWithToken.user;
-    const member = memberWithToken.user;
+  describe("with a non-zero balance", () => {
+    it("returns a 400 if the member tries to leave", async () => {
+      const { member, groupSheet, memberCaller } = await setupUnsettledGroup();
 
-    const caller = useProtectedCaller(adminWithToken);
-    const groupSheet = await groupSheetFactory(prisma, {
-      withOwnerId: admin.id,
-      withParticipantIds: [member.id],
+      await expect(
+        memberCaller.sheet.deleteGroupSheetMember({
+          groupSheetId: groupSheet.id,
+          participantId: member.id,
+        }),
+      ).rejects.toThrow("Cannot leave with a non-zero balance");
     });
 
-    await caller.transaction.createGroupSheetTransaction(
-      createGroupSheetTransactionInput(
-        "EXPENSE",
-        groupSheet.id,
-        groupSheet.currencyCode,
-        admin.id,
-        member.id,
-      ),
-    );
+    it("lets an admin remove the member, whose balance can still be settled", async () => {
+      const { admin, member, groupSheet, adminCaller, memberCaller } =
+        await setupUnsettledGroup();
 
-    await expect(
-      caller.sheet.deleteGroupSheetMember({
+      await adminCaller.sheet.deleteGroupSheetMember({
         groupSheetId: groupSheet.id,
         participantId: member.id,
-      }),
-    ).rejects.toThrow("Cannot delete a member with a non-zero balance");
+      });
+
+      await expect(
+        memberCaller.transaction.getParticipantSummaries(groupSheet.id),
+      ).rejects.toThrow("Sheet not found");
+
+      await expect(
+        adminCaller.transaction.getParticipantSummaries(groupSheet.id),
+      ).resolves.toMatchObject([
+        { id: admin.id, hasLeft: false, balance: { amount: -75_00 } },
+        { id: member.id, hasLeft: true, balance: { amount: 75_00 } },
+      ]);
+
+      const [transfer] = await adminCaller.transaction.getSimplifiedBalances(
+        groupSheet.id,
+      );
+      expect(transfer).toMatchObject({
+        from: { id: member.id, name: member.name },
+        to: { id: admin.id },
+        money: { amount: 75_00 },
+      });
+
+      const settlement = {
+        groupSheetId: groupSheet.id,
+        fromId: member.id,
+        toId: admin.id,
+        money: transfer!.money,
+      };
+      await adminCaller.transaction.createGroupSheetSettlement(settlement);
+
+      await expect(
+        adminCaller.transaction.getParticipantSummaries(groupSheet.id),
+      ).resolves.toMatchObject([{ id: admin.id, balance: { amount: 0 } }]);
+      await expect(
+        adminCaller.transaction.createGroupSheetSettlement(settlement),
+      ).rejects.toThrow("Invalid participants");
+    });
   });
 
   it("returns a 404 if the participant has no access", async () => {

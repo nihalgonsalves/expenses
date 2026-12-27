@@ -634,10 +634,17 @@ export const EditTransactionDialog = ({
       {isLoading ? (
         <LoadingSpinner />
       ) : data && groupSheetData ? (
-        isNonTransferGroupTransaction(data) ? (
-          <EditTransactionForm transaction={data} groupSheet={groupSheetData} />
-        ) : (
+        !isNonTransferGroupTransaction(data) ? (
           <>Transfers cannot be edited</>
+        ) : !data.participants.every(({ id }) =>
+            groupSheetData.participants.some((p) => p.id === id),
+          ) ? (
+          <>
+            This transaction includes someone who left the group, so it cannot
+            be edited
+          </>
+        ) : (
+          <EditTransactionForm transaction={data} groupSheet={groupSheetData} />
         )
       ) : null}
     </ResponsiveDialog>

@@ -50,6 +50,7 @@ const PersonMenu = ({
   id,
   groupSheetId,
   balance,
+  hasLeft,
   setIsInvalidating,
   actorInfo,
 }: TransactionSummaryResponse[number] & {
@@ -86,11 +87,14 @@ const PersonMenu = ({
         await navigate({ to: "/groups" });
       }
     } catch {
+      // errors are shown by the query client
+    } finally {
       setIsInvalidating(false);
     }
   };
 
-  const visible = actorInfo.isAdmin ? actorInfo.id !== id : actorInfo.id === id;
+  const visible =
+    !hasLeft && (actorInfo.isAdmin ? actorInfo.id !== id : actorInfo.id === id);
 
   if (!visible) {
     return (
@@ -117,7 +121,7 @@ const PersonMenu = ({
       <DropdownMenuContent align="end">
         <DropdownMenuItem
           onClick={handleDelete}
-          disabled={balance.amount !== 0 || !onLine}
+          disabled={(!actorInfo.isAdmin && balance.amount !== 0) || !onLine}
         >
           {actorInfo.isAdmin ? (
             <>
@@ -268,7 +272,12 @@ const SummaryCard = ({
         })}
       >
         <div className="flex grow flex-col">
-          <span className="font-semibold">{summary.name}</span>
+          <span className="font-semibold">
+            {summary.name}
+            {summary.hasLeft && (
+              <span className="text-muted-foreground font-normal"> (left)</span>
+            )}
+          </span>
           <span>
             <BalanceText balance={summary.balance} />
           </span>

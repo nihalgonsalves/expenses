@@ -197,5 +197,11 @@ export const deleteGroupSheetMember = async (
       message: "You cannot delete yourself as the last admin",
     });
   }
-  await ctx.sheetService.deleteGroupSheetMember(sheet, input.participantId);
+
+  if (input.participantId === ctx.user.id) {
+    await ctx.sheetService.leaveGroupSheet(sheet, input.participantId);
+  } else {
+    // Admins can remove anyone, or a member could stay by keeping a balance
+    await ctx.sheetService.deleteGroupSheetMember(sheet, input.participantId);
+  }
 };

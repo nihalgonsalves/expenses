@@ -248,12 +248,12 @@ export const createGroupSheetSettlement = async (
     ctx.user.id,
   );
 
-  const groupParticipants = new Set(sheet.participants.map(({ id }) => id));
+  // Unlike for transactions, former members can still settle their balance
+  const participants =
+    await ctx.transactionService.getParticipantSummaries(sheet);
+  const participantIds = new Set(participants.map(({ id }) => id));
 
-  if (
-    !groupParticipants.has(input.fromId) ||
-    !groupParticipants.has(input.toId)
-  ) {
+  if (!participantIds.has(input.fromId) || !participantIds.has(input.toId)) {
     throw new AppError({
       code: "BAD_REQUEST",
       message: "Invalid participants",
@@ -526,7 +526,9 @@ export const getParticipantSummaries = async (
   const summaries = await ctx.transactionService.getParticipantSummaries(sheet);
 
   return ZTransactionSummaryResponse.parse(
-    summaries.toSorted(({ id }) => (id === ctx.user.id ? -1 : 1)),
+    summaries.toSorted(
+      (a, b) => Number(b.id === ctx.user.id) - Number(a.id === ctx.user.id),
+    ),
   );
 };
 
