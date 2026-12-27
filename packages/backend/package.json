@@ -12,6 +12,7 @@
     "db:sql-lint": "pnpx squawk-cli",
     "db:update": "prisma db update",
     "db:generate": "prisma contract emit",
+    "db:studio": "prisma studio",
     "auth:generate": "BETTER_AUTH_CLI=true auth generate --output=./prisma/schema/auth.prisma",
     "prepare:local": "node bin/prepare-local-env.js",
     "prepare:demo": "node --no-experimental-webstorage bin/demo.ts"

@@ -32,6 +32,7 @@
     "e2e": "pnpm --filter @nihalgonsalves/expenses-e2e --",
     "dev:fe": "pnpm fe dev",
     "dev:be": "pnpm be dev",
+    "dev:studio": "pnpm be db:studio --no-browser",
     "dev:build": "pnpm build:tsc --watch --preserveWatchOutput",
     "validate": "run-p --continue-on-error build 'lint:oxlint --fix' 'lint:sherif' 'lint:knip' 'test --no-watch --reporter=dot' 'format --log-level=warn'"
   },

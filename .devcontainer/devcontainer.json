@@ -30,6 +30,9 @@
     },
     "6006": {
       "label": "Storybook"
+    },
+    "5555": {
+      "label": "Prisma Studio"
     }
   },
   "remoteUser": "node"

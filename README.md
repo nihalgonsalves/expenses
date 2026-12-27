@@ -74,6 +74,9 @@ If using GitHub Codespaces or a Dev Container, skip to step 5.
    pnpm dev
    ```
 
+   This also starts Prisma Studio, to explore and edit the database, on
+   <http://localhost:5555> (or another free port, see the output)
+
 5. Optional: Generate demo data
 
    Dev server must be running
