@@ -41,6 +41,7 @@ const nodemailerTransport = createTransport({
           user: config.SMTP_USER,
           pass: config.SMTP_PASSWORD,
         },
+        requireTLS: true,
       }
     : undefined),
 });
