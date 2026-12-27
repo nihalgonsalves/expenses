@@ -27,6 +27,59 @@ test("signs in and out successfully", async ({ page, request, createUser }) => {
   await page.getByRole("menuitem", { name: /sign out/i }).click();
 });
 
+test("clears saved data when the session has ended", async ({
+  page,
+  context,
+  signIn,
+}) => {
+  const { email } = await signIn();
+  await page.goto("/");
+
+  const getSavedQueries = async () =>
+    page.evaluate(async () => {
+      // Runs in the page, so it cannot use functions from the outer scope
+      // oxlint-disable-next-line unicorn/consistent-function-scoping
+      const settle = async <T>(request: IDBRequest<T>) =>
+        new Promise<T>((resolve, reject) => {
+          request.addEventListener("success", () => {
+            resolve(request.result);
+          });
+          request.addEventListener("error", () => {
+            reject(new Error("IndexedDB request failed"));
+          });
+        });
+
+      const db = await settle(indexedDB.open("expenses"));
+      const values = await settle(
+        db
+          .transaction("react-query-cache")
+          .objectStore("react-query-cache")
+          .getAll(),
+      );
+      db.close();
+
+      return JSON.stringify(values);
+    });
+  const hasSavedPages = async () =>
+    page.evaluate(async () => caches.has("pages-cache"));
+
+  // The service worker does not save pages in this environment
+  await page.evaluate(async () => {
+    const cache = await caches.open("pages-cache");
+    await cache.put("/", new Response("saved page"));
+  });
+  await expect.poll(getSavedQueries).toContain(email);
+
+  await context.clearCookies();
+  await page.goto("/");
+  await expect(page).toHaveTitle(/sign in/i);
+
+  await expect.poll(hasSavedPages).toBe(false);
+  // Longer than the persister's throttle, so that a late write would be seen
+  await page.waitForTimeout(1500);
+  expect(await getSavedQueries()).not.toContain(email);
+});
+
 test("signs up via invite flow successfully", async ({
   page,
   request,
