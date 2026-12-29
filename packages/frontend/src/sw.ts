@@ -1,20 +1,21 @@
 /// <reference lib="webworker" />
 // Must come first: before any module that imports zod
 import "./zod-jitless";
-import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
-import { registerRoute, NavigationRoute } from "workbox-routing";
-import { NetworkFirst, CacheFirst } from "workbox-strategies";
+
+import type { WorkboxPlugin } from "workbox-core";
 import {
   ExpirationPlugin,
   type ExpirationPluginOptions,
 } from "workbox-expiration";
-import type { WorkboxPlugin } from "workbox-core";
+import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
+import { registerRoute, NavigationRoute } from "workbox-routing";
+import { NetworkFirst, CacheFirst } from "workbox-strategies";
+import { z } from "zod/mini";
+
 import {
   ZNotificationPayload,
   type NotificationPayload,
 } from "@nihalgonsalves/expenses-shared/types/notification";
-
-import { z } from "zod/mini";
 
 import { PAGES_CACHE } from "./config";
 import { prefsDb } from "./state/prefs-db";

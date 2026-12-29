@@ -2,9 +2,8 @@ import { wrapFetchWithSentry } from "@sentry/tanstackstart-react";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { useNitroHooks as getNitroHooks } from "nitro/app";
 import { z } from "zod";
+
 import { config } from "@nihalgonsalves/expenses-backend/src/config";
-import { config as frontendConfig } from "./config";
-import { createSecurityHeaders, generateNonce } from "./csp";
 import {
   closeBackendWebApp,
   getBackendWebApp,
@@ -14,6 +13,9 @@ import {
   themeColors,
   ZTheme,
 } from "@nihalgonsalves/expenses-shared/types/theme";
+
+import { config as frontendConfig } from "./config";
+import { createSecurityHeaders, generateNonce } from "./csp";
 
 getNitroHooks().hook("close", closeBackendWebApp);
 

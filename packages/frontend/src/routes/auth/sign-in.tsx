@@ -1,7 +1,7 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useIsRestoring, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { z } from "zod";
-
-import { Root } from "../../pages/root";
+import { FingerprintPatternIcon, MailIcon } from "lucide-react";
 import {
   useEffect,
   useEffectEvent,
@@ -10,10 +10,13 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { authClient } from "#/utils/auth";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+
 import { useInvalidateRouter } from "#/api/use-invalidate-router";
 import { clearSavedData } from "#/api/use-reset-cache";
-import { useIsRestoring, useQueryClient } from "@tanstack/react-query";
+import { Button } from "#/components/ui/button";
 import {
   Card,
   CardHeader,
@@ -31,11 +34,9 @@ import {
   FieldSeparator,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
-import { Button } from "#/components/ui/button";
-import { FingerprintPatternIcon, MailIcon } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
+import { authClient } from "#/utils/auth";
+
+import { Root } from "../../pages/root";
 
 const signInSchema = z.object({
   email: z.email(),

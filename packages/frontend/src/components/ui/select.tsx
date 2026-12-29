@@ -1,10 +1,10 @@
 "use client";
 
 import { Select as SelectPrimitive } from "@base-ui/react/select";
-
-import { cn } from "#/components/ui/utils";
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
 import type { ComponentProps } from "react";
+
+import { cn } from "#/components/ui/utils";
 
 const Select = SelectPrimitive.Root;
 

@@ -1,11 +1,12 @@
+import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronsUpDownIcon, UserIcon } from "lucide-react";
 
-import { useCurrentUser, userApi } from "../api/user.functions";
 import { useResetCache } from "../api/use-reset-cache";
+import { useCurrentUser, userApi } from "../api/user.functions";
 
-import { Button } from "./ui/button";
 import { Avatar, AvatarFallback } from "./ui/avatar";
+import { Button } from "./ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +15,6 @@ import {
 } from "./ui/dropdown-menu";
 import { Separator } from "./ui/separator";
 import { cn } from "./ui/utils";
-import { useMutation } from "@tanstack/react-query";
 
 export const LoggedOutNavBarAvatar = () => (
   <Button

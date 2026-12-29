@@ -1,6 +1,5 @@
-import { haptics } from "bzzz";
-
 import { Link } from "@tanstack/react-router";
+import { haptics } from "bzzz";
 import type { MouseEventHandler, ReactNode, Ref } from "react";
 
 import { Button } from "./ui/button";

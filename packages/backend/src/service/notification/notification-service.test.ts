@@ -1,5 +1,5 @@
-import { afterAll, describe, expect, it } from "vitest";
 import { HttpResponse, http } from "msw";
+import { afterAll, describe, expect, it } from "vitest";
 
 import { makeWaitForQueueSuccess } from "../../../test/bull-mq-utils.ts";
 import {
@@ -7,8 +7,8 @@ import {
   userFactory,
 } from "../../../test/factories.ts";
 import { FakeEmailWorker } from "../../../test/fake-email-worker.ts";
-import { getPrisma } from "../../../test/get-prisma.ts";
 import { getBullMQPool } from "../../../test/get-bullmq.ts";
+import { getPrisma } from "../../../test/get-prisma.ts";
 import { setupMockServer } from "../../../test/msw.ts";
 import { getVapidDetails } from "../../../test/web-push-utils.ts";
 import { NOTIFICATION_BULLMQ_QUEUE } from "../../config.ts";

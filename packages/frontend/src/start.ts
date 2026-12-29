@@ -2,12 +2,13 @@ import {
   captureException,
   sentryGlobalRequestMiddleware,
 } from "@sentry/tanstackstart-react";
+import { isNotFound, isRedirect } from "@tanstack/react-router";
 import {
   createCsrfMiddleware,
   createMiddleware,
   createStart,
 } from "@tanstack/react-start";
-import { isNotFound, isRedirect } from "@tanstack/react-router";
+
 import {
   AppError,
   normalizeAppError,

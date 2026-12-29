@@ -1,5 +1,6 @@
-import { config } from "zod";
 import { describe, expect, it } from "vitest";
+import { config } from "zod";
+
 import { allowHTML, allowScriptURL } from "./trusted-types";
 
 const BASE = "https://expenses.example/sheets/1";

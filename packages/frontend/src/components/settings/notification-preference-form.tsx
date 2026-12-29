@@ -1,11 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useOs } from "@mantine/hooks";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAtomValue } from "jotai";
 import { AlertTriangleIcon, Trash2Icon } from "lucide-react";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { ZPushSubscription } from "@nihalgonsalves/expenses-shared/types/notification";
+
+import { useIsStandalone } from "#/utils/hooks/use-is-standalone";
 
 import {
   notificationMutations,
@@ -14,6 +18,7 @@ import {
 import { useSubscriptionEndpoint } from "../../state/preferences";
 import { useNotificationPermission } from "../../utils/hooks/use-notification-permission";
 import { useServiceWorkerRegistration } from "../../utils/hooks/use-service-worker-registration";
+import { pwaInstallElementAtom } from "../pwa-install";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
@@ -26,10 +31,6 @@ import {
   FormLabel,
 } from "../ui/form";
 import { Switch } from "../ui/switch";
-import { useOs } from "@mantine/hooks";
-import { useAtomValue } from "jotai";
-import { pwaInstallElementAtom } from "../pwa-install";
-import { useIsStandalone } from "#/utils/hooks/use-is-standalone";
 
 const formSchema = z.object({
   notificationsEnabled: z.boolean(),

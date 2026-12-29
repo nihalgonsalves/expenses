@@ -1,24 +1,25 @@
-import { z } from "zod";
 import { codecovVitePlugin } from "@codecov/vite-plugin";
 import { sentryTanstackStart } from "@sentry/tanstackstart-react/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { jotaiPlugin } from "jotai-rolldown";
-
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
 import { visualizer } from "rollup-plugin-visualizer";
 import { defineConfig, type ViteDevServer } from "vite";
 import IstanbulPlugin from "vite-plugin-istanbul";
+import { z } from "zod";
+
+import { jsonCodec } from "@nihalgonsalves/expenses-shared/zod";
+
 // We only need this for Vite's native loader, nowhere else
 // @ts-expect-error An import path can only end with a .ts extension when allowImportingTsExtensions is enabled.
 import { generateSw } from "./bin/generate-sw.ts";
 // @ts-expect-error An import path can only end with a .ts extension when allowImportingTsExtensions is enabled.
-import { SERVICE_WORKER_CSP } from "./src/csp.ts";
-// @ts-expect-error An import path can only end with a .ts extension when allowImportingTsExtensions is enabled.
 import { trustedTypesPlugin } from "./bin/trusted-types-plugin.ts";
-import { jsonCodec } from "@nihalgonsalves/expenses-shared/zod";
+// @ts-expect-error An import path can only end with a .ts extension when allowImportingTsExtensions is enabled.
+import { SERVICE_WORKER_CSP } from "./src/csp.ts";
 
 const trustedHosts = jsonCodec(z.array(z.url()))
   .parse(process.env["TRUSTED_ORIGINS"] || "[]")

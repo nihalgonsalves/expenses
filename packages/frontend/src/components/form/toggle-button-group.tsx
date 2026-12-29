@@ -1,7 +1,7 @@
+import { haptics } from "bzzz";
 import type { ReactNode } from "react";
 
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
-import { haptics } from "bzzz";
 
 export const ToggleButtonGroup = <T extends string>({
   className,

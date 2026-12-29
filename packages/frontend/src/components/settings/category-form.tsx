@@ -8,12 +8,12 @@ import {
 } from "../../api/transaction.functions";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Popover, PopoverTrigger, PopoverContent } from "../ui/popover";
 import {
   EmojiPicker,
   EmojiPickerContent,
   EmojiPickerSearch,
 } from "../ui/emoji-picker";
+import { Popover, PopoverTrigger, PopoverContent } from "../ui/popover";
 
 export const CategoryForm = () => {
   const { invalidate } = useQueryClient();

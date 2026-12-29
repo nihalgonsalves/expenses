@@ -7,6 +7,8 @@ import {
 } from "lucide-react";
 import type { ComponentProps } from "react";
 
+import type { TransactionTableFeatures } from "../transactions/table-features";
+
 import { Button } from "./button";
 import {
   DropdownMenu,
@@ -16,7 +18,6 @@ import {
   DropdownMenuTrigger,
 } from "./dropdown-menu";
 import { cn } from "./utils";
-import type { TransactionTableFeatures } from "../transactions/table-features";
 
 type DataTableColumnHeaderProps<TData extends RowData, TValue> = {
   column: Column<TransactionTableFeatures, TData, TValue>;

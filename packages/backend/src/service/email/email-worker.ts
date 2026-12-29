@@ -5,15 +5,15 @@ import {
   type PostgresConnectionOptions,
   type PostgresQueueBackend,
 } from "bullmq";
-import type { Pool } from "pg";
 import { createTransport, type SendMailOptions } from "nodemailer";
+import type { Pool } from "pg";
 import { RateLimiterPostgres, RateLimiterRes } from "rate-limiter-flexible";
 
 import { EMAIL_BULLMQ_QUEUE, config } from "../../config.ts";
-import type { IWorker } from "../../start-workers.ts";
-import { durationSeconds } from "../../utils/temporal.ts";
 import { createPostgresBackend, toBullMQConnection } from "../../postgres.ts";
+import type { IWorker } from "../../start-workers.ts";
 import { AppError } from "../../utils/errors.ts";
+import { durationSeconds } from "../../utils/temporal.ts";
 
 export type EmailPayload = Pick<
   SendMailOptions,

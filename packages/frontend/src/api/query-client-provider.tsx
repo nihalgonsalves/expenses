@@ -5,9 +5,10 @@ import type { ReactNode } from "react";
 import { toast } from "sonner";
 
 import { config } from "../config";
-import { isAppError, isNonRetryableAppError } from "./errors";
 import { queryCache } from "../state/query-cache";
 import { durationMilliseconds } from "../utils/temporal";
+
+import { isAppError, isNonRetryableAppError } from "./errors";
 
 export const asyncStoragePersister = createAsyncStoragePersister({
   storage: {

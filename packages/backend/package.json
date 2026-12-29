@@ -1,7 +1,7 @@
 {
   "name": "@nihalgonsalves/expenses-backend",
-  "description": "",
   "version": "0.0.1",
+  "description": "",
   "type": "module",
   "scripts": {
     "start": "node --enable-source-maps --no-experimental-webstorage --env-file-if-exists=../../.env.app --watch ./src/worker.ts",

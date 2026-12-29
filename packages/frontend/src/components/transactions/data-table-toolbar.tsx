@@ -2,10 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnFiltersState, RowData } from "@tanstack/react-table";
+import { startOfMonth, endOfMonth } from "date-fns";
 import { XIcon, SlidersHorizontalIcon, CalendarClockIcon } from "lucide-react";
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { z } from "zod";
+
+import { pluralise } from "#/utils/utils";
 
 import { sheetQueries } from "../../api/sheet.functions";
 import { transactionQueries } from "../../api/transaction.functions";
@@ -23,8 +26,6 @@ import { Input } from "../ui/input";
 
 import { DataTableFacetedFilter } from "./data-table-faceted-filter";
 import type { TransactionTable } from "./table-features";
-import { pluralise } from "#/utils/utils";
-import { startOfMonth, endOfMonth } from "date-fns";
 
 type DataTableToolbarProps<TData extends RowData> = {
   table: TransactionTable<TData>;

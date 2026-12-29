@@ -1,3 +1,6 @@
+import { apiKey } from "@better-auth/api-key";
+import { passkey } from "@better-auth/passkey";
+import { prismaAdapter } from "@prisma/orm-better-auth";
 /// <reference types="@simplewebauthn/server" />
 import {
   betterAuth,
@@ -9,14 +12,14 @@ import {
   getSessionFromCtx,
   isAPIError,
 } from "better-auth/api";
-import { prismaAdapter } from "@prisma/orm-better-auth";
-import { createPrisma, type PrismaClientType } from "../create-prisma.ts";
-import { config, IS_PROD } from "../config.ts";
-import type { IEmailWorker } from "../service/email/email-worker.ts";
 import { admin, genericOAuth, emailOTP, testUtils } from "better-auth/plugins";
-import { passkey } from "@better-auth/passkey";
-import { apiKey } from "@better-auth/api-key";
+
 import { toName } from "@nihalgonsalves/expenses-shared/text";
+
+import { config, IS_PROD } from "../config.ts";
+import { createPrisma, type PrismaClientType } from "../create-prisma.ts";
+import type { IEmailWorker } from "../service/email/email-worker.ts";
+
 import { durationSeconds } from "./temporal.ts";
 
 export const getBearerApiKey = (headers: Headers) => {

@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { z } from "zod";
 
-import { AppearanceForm } from "../../components/settings/appearance-form";
 import { ApiKeysForm } from "../../components/settings/api-keys-form";
+import { AppearanceForm } from "../../components/settings/appearance-form";
 import { CategoryForm } from "../../components/settings/category-form";
 import { CategoryGroupsForm } from "../../components/settings/category-groups-form";
 import { NotificationPreferenceForm } from "../../components/settings/notification-preference-form";

@@ -1,3 +1,4 @@
+import { haptics } from "bzzz";
 import type { VariantProps } from "class-variance-authority";
 import { type MouseEvent, type ReactNode, useState } from "react";
 
@@ -7,7 +8,6 @@ import {
   ResponsiveDialog,
   type DialogControlsOrRender,
 } from "./responsive-dialog";
-import { haptics } from "bzzz";
 
 export const ConfirmDialog = ({
   description,

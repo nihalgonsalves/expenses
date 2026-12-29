@@ -2,12 +2,12 @@ import { queryOptions, useQueries, useQuery } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import type { z } from "zod";
 
-import type { Money } from "@nihalgonsalves/expenses-shared/money";
 import {
   ZGetConversionRateInput,
   getConversionRate as getBackendConversionRate,
   getSupportedCurrencies as getBackendSupportedCurrencies,
 } from "@nihalgonsalves/expenses-backend/src/service/frankfurter/currency-conversion-api.server";
+import type { Money } from "@nihalgonsalves/expenses-shared/money";
 
 import { requiredServerContextMiddleware } from "../server/context.functions";
 import { usePreferredCurrencyCode } from "../state/preferences";

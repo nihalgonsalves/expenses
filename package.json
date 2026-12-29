@@ -1,15 +1,11 @@
 {
   "name": "@nihalgonsalves/expenses",
-  "description": "",
   "version": "3.0.1",
-  "type": "module",
-  "author": "Nihal Gonsalves <nihal@nihalgonsalves.com>",
   "private": true,
+  "description": "",
   "license": "MIT",
-  "packageManager": "pnpm@12.31.0",
-  "engines": {
-    "node": "^26.15.0"
-  },
+  "author": "Nihal Gonsalves <nihal@nihalgonsalves.com>",
+  "type": "module",
   "scripts": {
     "build": "pnpm run \"/^build:.*/\"",
     "build:tsc": "tsc --build",
@@ -49,5 +45,9 @@
     "type-fest": "6.0.3",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
-  }
+  },
+  "engines": {
+    "node": "^26.15.0"
+  },
+  "packageManager": "pnpm@12.31.0"
 }

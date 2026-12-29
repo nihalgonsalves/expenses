@@ -1,4 +1,3 @@
-import * as Currencies from "dinero.js/currencies";
 import {
   type Dinero,
   add as dineroAdd,
@@ -7,6 +6,7 @@ import {
   equal,
   compare,
 } from "dinero.js";
+import * as Currencies from "dinero.js/currencies";
 import { z } from "zod";
 
 // hack: avoid ESM/CJS compat things such as `default` and `module.exports`

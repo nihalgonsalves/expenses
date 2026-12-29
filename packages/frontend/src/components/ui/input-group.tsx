@@ -1,12 +1,12 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
+import type { ComponentProps } from "react";
 
-import { cn } from "#/components/ui/utils";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Textarea } from "#/components/ui/textarea";
-import type { ComponentProps } from "react";
+import { cn } from "#/components/ui/utils";
 
 function InputGroup({ className, ...props }: ComponentProps<"div">) {
   return (

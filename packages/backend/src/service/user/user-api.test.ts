@@ -7,11 +7,11 @@ import {
   personalSheetFactory,
   userFactory,
 } from "../../../test/factories.ts";
+import { getApiCaller } from "../../../test/get-api-caller.ts";
+import { createPersonalSheetTransactionInput } from "../../../test/input.ts";
 import { generateId } from "../../utils/nanoid.ts";
 
 import { UserService } from "./user-service.ts";
-import { getApiCaller } from "../../../test/get-api-caller.ts";
-import { createPersonalSheetTransactionInput } from "../../../test/input.ts";
 
 const { usePublicCaller, useProtectedCaller, prisma, betterAuth, emailWorker } =
   getApiCaller();

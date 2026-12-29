@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { haptics } from "bzzz";
 import { TrashIcon } from "lucide-react";
 import { z } from "zod";
 
@@ -23,7 +24,6 @@ import {
 } from "../../components/ui/card";
 import { RootLoader } from "../../pages/root";
 import { formatDateTimeRelative } from "../../utils/temporal";
-import { haptics } from "bzzz";
 
 export const Route = createFileRoute("/_auth/drafts")({
   validateSearch: z.object({

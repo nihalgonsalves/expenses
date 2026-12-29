@@ -1,5 +1,6 @@
 import { QueueEvents } from "bullmq";
 import type { Pool } from "pg";
+
 import { createPostgresBackend, toBullMQConnection } from "../src/postgres.ts";
 
 export const makeWaitForQueueSuccess =

@@ -1,5 +1,6 @@
-import { cn } from "#/components/ui/utils";
 import type { ComponentProps } from "react";
+
+import { cn } from "#/components/ui/utils";
 
 function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (

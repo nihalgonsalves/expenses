@@ -1,8 +1,9 @@
+import { randomUUID } from "crypto";
+
 import type { Page } from "@playwright/test";
 
 import { waitForInviteUrl, waitForOtp } from "../utils/mailpit";
 import { test, expect } from "../utils/test";
-import { randomUUID } from "crypto";
 
 const signInForm = async (page: Page, email: string) => {
   await page.getByLabel(/email/i).fill(email);

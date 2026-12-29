@@ -1,5 +1,6 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { haptics } from "bzzz";
 import {
   ChevronsUpDownIcon,
   CheckIcon,
@@ -17,11 +18,11 @@ import type {
 
 import { currencyConversionQueries } from "../../api/currency-conversion.functions";
 import { useQueryClient } from "../../api/query-client";
+import { sheetMutations, sheetQueries } from "../../api/sheet.functions";
 import {
   transactionMutations,
   transactionQueries,
 } from "../../api/transaction.functions";
-import { sheetMutations, sheetQueries } from "../../api/sheet.functions";
 import { useNavigatorOnLine } from "../../state/use-navigator-on-line";
 import { Avatar } from "../avatar";
 import { CurrencySpan } from "../currency-span";
@@ -42,7 +43,6 @@ import {
 import { cn } from "../ui/utils";
 
 import { ParticipantListItem } from "./participant-list-item";
-import { haptics } from "bzzz";
 
 export type ActorInfo = { id: string; isAdmin: boolean };
 

@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { haptics } from "bzzz";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -21,12 +22,12 @@ import {
   useCurrencyConversion,
 } from "../../api/currency-conversion.functions";
 import { useQueryClient } from "../../api/query-client";
+import { sheetQueries } from "../../api/sheet.functions";
+import { transactionDraftQueries } from "../../api/transaction-draft.functions";
 import {
   transactionMutations,
   transactionQueries,
 } from "../../api/transaction.functions";
-import { sheetQueries } from "../../api/sheet.functions";
-import { transactionDraftQueries } from "../../api/transaction-draft.functions";
 import { usePreferredCurrencyCode } from "../../state/preferences";
 import { useNavigatorOnLine } from "../../state/use-navigator-on-line";
 import { toMoneyValues } from "../../utils/money";
@@ -41,6 +42,10 @@ import { MoneyField } from "../form/money-field";
 import { ResponsiveDialog, useDialog } from "../form/responsive-dialog";
 import { Select, type SelectOption } from "../form/select";
 import { ToggleButtonGroup } from "../form/toggle-button-group";
+import {
+  getDraftDefaultValues,
+  getDraftTransactionType,
+} from "../transaction-drafts/draft-default-values";
 import { Button } from "../ui/button";
 import {
   Form,
@@ -53,12 +58,7 @@ import {
 } from "../ui/form";
 import { Input } from "../ui/input";
 import { Separator } from "../ui/separator";
-import {
-  getDraftDefaultValues,
-  getDraftTransactionType,
-} from "../transaction-drafts/draft-default-values";
 import type { RenderProp } from "../ui/utils";
-import { haptics } from "bzzz";
 
 const TYPE_OPTIONS = [
   {

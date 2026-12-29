@@ -23,8 +23,8 @@ import {
 
 import { NOTIFICATION_BULLMQ_QUEUE } from "../../config.ts";
 import type { PrismaClientType } from "../../create-prisma.ts";
-import type { IWorker } from "../../start-workers.ts";
 import { createPostgresBackend, toBullMQConnection } from "../../postgres.ts";
+import type { IWorker } from "../../start-workers.ts";
 
 const PUSH_TIMEOUT_MS = 10_000;
 const PUSH_CONCURRENCY = 5;

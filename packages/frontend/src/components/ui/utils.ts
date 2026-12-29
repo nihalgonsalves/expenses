@@ -1,6 +1,6 @@
+import { cn } from "cnfast";
 import type { HTMLProps, ReactElement } from "react";
 import { createTwc } from "react-twc";
-import { cn } from "cnfast";
 
 export { cn };
 export const twx = createTwc({ compose: cn });

@@ -5,9 +5,10 @@ import { z } from "zod";
 
 import { ZName } from "@nihalgonsalves/expenses-shared/text";
 
-import { useCurrentUser } from "#/api/user.functions";
 import { useInvalidateRouter } from "#/api/use-invalidate-router.js";
+import { useCurrentUser } from "#/api/user.functions";
 import { authClient } from "#/utils/auth.js";
+
 import { Button } from "../ui/button";
 import { Card, CardContent, CardFooter } from "../ui/card";
 import {

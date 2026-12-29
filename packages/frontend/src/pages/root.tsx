@@ -1,6 +1,7 @@
 import { useInterval } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
+import { haptics } from "bzzz";
 import { atom, useAtom } from "jotai";
 import {
   ArrowLeftIcon,
@@ -16,6 +17,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { appConfigQueryOptions } from "../api/config.functions";
+import { useHasTransactionDrafts } from "../api/transaction-draft.functions";
 import { usePullToRefresh } from "../api/use-pull-to-refresh";
 import { ErrorBoundary } from "../components/error-boundary";
 import { NavBarAvatar, SidebarUserCard } from "../components/nav-bar-avatar";
@@ -37,8 +40,6 @@ import {
 } from "../components/ui/drawer";
 import { LoadingSpinner } from "../components/ui/loading-spinner";
 import { cn } from "../components/ui/utils";
-import { appConfigQueryOptions } from "../api/config.functions";
-import { useHasTransactionDrafts } from "../api/transaction-draft.functions";
 import { useNavigatorOnLine } from "../state/use-navigator-on-line";
 import { useIsStandalone } from "../utils/hooks/use-is-standalone";
 import {
@@ -46,7 +47,6 @@ import {
   formatDateTimeRelative,
   intervalGreaterThan,
 } from "../utils/temporal";
-import { haptics } from "bzzz";
 
 type RootProps = {
   title: string | undefined;

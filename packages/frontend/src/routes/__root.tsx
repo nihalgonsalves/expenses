@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   ClientOnly,
@@ -9,30 +8,32 @@ import {
   ScriptOnce,
 } from "@tanstack/react-router";
 import { MotionConfig } from "motion/react";
+import { useEffect } from "react";
+import installTrustedTypes from "virtual:install-trusted-types";
 
 import {
   THEME_DEFAULT,
   ZTheme,
 } from "@nihalgonsalves/expenses-shared/types/theme";
 
+import { PWAInstall } from "#/components/pwa-install";
+
+import { appConfigQueryOptions } from "../api/config.functions";
+import { transactionDraftQueries } from "../api/transaction-draft.functions";
 import { useOffLineToaster } from "../api/use-off-line-toaster";
 import { usePrefetchQueries } from "../api/use-prefetch-queries";
+import { userApi } from "../api/user.functions";
+import { Devtools } from "../components/devtools";
 import { TooltipRoot } from "../components/tooltip-root";
 import { Toaster } from "../components/ui/toaster";
 import { config } from "../config";
-import { appConfigQueryOptions } from "../api/config.functions";
-import { userApi } from "../api/user.functions";
-import { transactionDraftQueries } from "../api/transaction-draft.functions";
 import mainCss from "../main.css?url";
-import installTrustedTypes from "virtual:install-trusted-types";
 import { useSwUpdateCheck } from "../register-sw";
 import {
   getThemeModeAttribute,
   getThemePreference,
   useThemeSync,
 } from "../state/theme";
-import { PWAInstall } from "#/components/pwa-install";
-import { Devtools } from "../components/devtools";
 
 const GlobalHookContainer = () => {
   useSwUpdateCheck();

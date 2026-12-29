@@ -1,7 +1,8 @@
-import { jsonCodec } from "@nihalgonsalves/expenses-shared/zod";
 import type { GenericOAuthConfig } from "better-auth/plugins";
 import { generateVAPIDKeys } from "web-push";
 import { z } from "zod";
+
+import { jsonCodec } from "@nihalgonsalves/expenses-shared/zod";
 const defaultSecret = "test-secret-hello-world-insecure";
 
 export const IS_PROD = process.env["NODE_ENV"] === "production";

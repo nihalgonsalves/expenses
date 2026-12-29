@@ -1,5 +1,6 @@
-import * as Sentry from "@sentry/tanstackstart-react";
 import replayWorkerUrl from "@sentry/replay/worker-bundler?worker&url";
+import * as Sentry from "@sentry/tanstackstart-react";
+
 import { config } from "./config";
 
 Sentry.init({

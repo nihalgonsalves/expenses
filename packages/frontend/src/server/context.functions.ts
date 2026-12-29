@@ -1,8 +1,9 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
-import { getBackendWebContext } from "@nihalgonsalves/expenses-backend/src/web-context";
-import { AppError } from "@nihalgonsalves/expenses-backend/src/utils/errors";
+
 import type { AuthenticatedContextObj } from "@nihalgonsalves/expenses-backend/src/context";
+import { AppError } from "@nihalgonsalves/expenses-backend/src/utils/errors";
+import { getBackendWebContext } from "@nihalgonsalves/expenses-backend/src/web-context";
 
 const commitResponseHeaders = (headers: Headers) => {
   for (const [name, value] of headers.entries()) {

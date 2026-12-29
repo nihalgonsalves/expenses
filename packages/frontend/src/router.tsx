@@ -1,10 +1,12 @@
 import * as Sentry from "@sentry/tanstackstart-react";
+import { persistQueryClientRestore } from "@tanstack/react-query-persist-client";
 import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import {
   createIsomorphicFn,
   getGlobalStartContext,
 } from "@tanstack/react-start";
+
 import {
   getQueryClient,
   asyncStoragePersister,
@@ -14,8 +16,6 @@ import { ErrorBoundary } from "./components/error-boundary";
 import { NotFoundPage } from "./components/not-found-page";
 import { config } from "./config";
 import { routeTree } from "./routeTree.gen";
-
-import { persistQueryClientRestore } from "@tanstack/react-query-persist-client";
 
 export const getRouter = async () => {
   const queryClient = getQueryClient();

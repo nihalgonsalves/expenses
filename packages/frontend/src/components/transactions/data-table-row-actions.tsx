@@ -2,6 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import type { Row } from "@tanstack/react-table";
+import { haptics } from "bzzz";
 import {
   MoreVerticalIcon,
   PencilIcon,
@@ -18,6 +19,7 @@ import {
 import type { ConvertedTransactionWithSheet } from "../../api/use-all-user-transactions";
 import { ConfirmDialog } from "../form/confirm-dialog";
 import { useDialogControls } from "../form/responsive-dialog";
+import { EditTransactionDialog } from "../group-sheets/transaction-form";
 import { EditPersonalTransactionDialog } from "../personal-sheets/edit-personal-transaction-form";
 import { Button } from "../ui/button";
 import {
@@ -26,8 +28,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { EditTransactionDialog } from "../group-sheets/transaction-form";
-import { haptics } from "bzzz";
+
 import type { TransactionTableFeatures } from "./table-features";
 
 type DataTableRowActionsProps = {

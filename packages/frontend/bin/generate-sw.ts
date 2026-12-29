@@ -1,8 +1,8 @@
-import { injectManifest } from "workbox-build";
 import { resolve } from "node:path";
-import { build } from "vite";
-
 import { fileURLToPath } from "node:url";
+
+import { build } from "vite";
+import { injectManifest } from "workbox-build";
 
 export const generateSw = async () => {
   const swBuildDir = fileURLToPath(new URL("../build/sw/", import.meta.url));

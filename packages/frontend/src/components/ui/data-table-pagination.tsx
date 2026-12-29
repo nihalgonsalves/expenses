@@ -6,6 +6,8 @@ import {
   ChevronsRightIcon,
 } from "lucide-react";
 
+import type { TransactionTable } from "../transactions/table-features";
+
 import { Button } from "./button";
 import {
   Select,
@@ -14,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./select";
-import type { TransactionTable } from "../transactions/table-features";
 
 type DataTablePaginationProps<TData extends RowData> = {
   table: TransactionTable<TData>;

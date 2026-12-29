@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import type { CategoryGroup } from "@nihalgonsalves/expenses-shared/types/category-group";
 
 import { useQueryClient } from "../../api/query-client";
-import { userApi } from "../../api/user.functions";
 import { transactionQueries } from "../../api/transaction.functions";
+import { userApi } from "../../api/user.functions";
 import { CategoryIcon } from "../category-avatar";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";

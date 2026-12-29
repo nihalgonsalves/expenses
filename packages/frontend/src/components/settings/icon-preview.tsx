@@ -1,9 +1,12 @@
-import type { Theme } from "@nihalgonsalves/expenses-shared/types/theme";
 import { useAtomValue } from "jotai";
+import { DownloadIcon } from "lucide-react";
+
+import type { Theme } from "@nihalgonsalves/expenses-shared/types/theme";
+
+import { useIsStandalone } from "#/utils/hooks/use-is-standalone";
+
 import { pwaInstallElementAtom } from "../pwa-install";
 import { Button } from "../ui/button";
-import { useIsStandalone } from "#/utils/hooks/use-is-standalone";
-import { DownloadIcon } from "lucide-react";
 
 export const IconPreview = ({ theme }: { theme: Theme }) => {
   const isStandalone = useIsStandalone();

@@ -3,10 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { Button } from "./components/ui/button";
+import { config } from "./config";
 import { queryCache } from "./state/query-cache";
 import { useServiceWorkerRegistration } from "./utils/hooks/use-service-worker-registration";
 import { durationMilliseconds } from "./utils/temporal";
-import { config } from "./config";
 
 // https://whatwebcando.today/articles/handling-service-worker-updates/
 // https://vite-pwa-org.netlify.app/guide/periodic-sw-updates.html

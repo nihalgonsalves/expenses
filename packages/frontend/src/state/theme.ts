@@ -1,5 +1,11 @@
+// loads the Temporal polyfill (see note in utils/temporal.ts)
+import "../utils/temporal";
+
 import { useMediaQuery } from "@mantine/hooks";
 import { useMutation } from "@tanstack/react-query";
+import { useRouteContext, useRouter } from "@tanstack/react-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getCookie } from "@tanstack/react-start/server";
 import { useAtomValue } from "jotai";
 import { useEffect } from "react";
 import { z } from "zod";
@@ -16,13 +22,7 @@ import { useCurrentUser, userApi } from "../api/user.functions";
 import { useDialog } from "../components/form/responsive-dialog";
 import { isOldDataAtom } from "../pages/root";
 
-// loads the Temporal polyfill (see note in utils/temporal.ts)
-import "../utils/temporal";
-
 import { useNavigatorOnLine } from "./use-navigator-on-line";
-import { createIsomorphicFn } from "@tanstack/react-start";
-import { getCookie } from "@tanstack/react-start/server";
-import { useRouteContext, useRouter } from "@tanstack/react-router";
 
 const ZThemePreference = z.enum(["system", "light", "dark"]);
 

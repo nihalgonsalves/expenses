@@ -4,15 +4,15 @@ import type {
 } from "@nihalgonsalves/expenses-shared/types/category-group";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
+import { config } from "../../config.ts";
 import type { DbWithModels, PrismaClientType } from "../../create-prisma.ts";
 import type { Sheet } from "../../prisma-types.ts";
+import type { BetterAuthInstance } from "../../utils/auth.ts";
 import { generateId } from "../../utils/nanoid.ts";
 import { textArrayParam } from "../../utils/prisma-params.ts";
+import type { IEmailWorker } from "../email/email-worker.ts";
 
 import { UserServiceError } from "./utils.ts";
-import type { BetterAuthInstance } from "../../utils/auth.ts";
-import type { IEmailWorker } from "../email/email-worker.ts";
-import { config } from "../../config.ts";
 
 type UserServiceDb = DbWithModels<
   "User" | "Account" | "Sheet" | "Category" | "CategoryGroup"

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+
 import { getCurrentUser } from "@nihalgonsalves/expenses-backend/src/service/user/user-api.server";
 
 import { withApiKey } from "../../server/api-key-auth.server";

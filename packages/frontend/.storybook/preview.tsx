@@ -1,5 +1,6 @@
-import type { Preview } from "@storybook/tanstack-react";
 import "../src/tailwind.css";
+
+import type { Preview } from "@storybook/tanstack-react";
 
 import { TooltipRoot } from "#/components/tooltip-root";
 

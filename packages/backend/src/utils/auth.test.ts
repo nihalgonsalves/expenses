@@ -1,6 +1,5 @@
-import { describe, expect, it } from "vitest";
-
 import type { TestHelpers } from "better-auth/plugins";
+import { describe, expect, it } from "vitest";
 
 import {
   accountFactory,
@@ -9,9 +8,9 @@ import {
 } from "../../test/factories.ts";
 import { FakeEmailWorker } from "../../test/fake-email-worker.ts";
 import { getPrisma } from "../../test/get-prisma.ts";
-import { generateId } from "./nanoid.ts";
 
 import { createAuth } from "./auth.ts";
+import { generateId } from "./nanoid.ts";
 
 const prisma = getPrisma();
 const emailWorker = new FakeEmailWorker();

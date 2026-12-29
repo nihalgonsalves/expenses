@@ -1,15 +1,15 @@
 import { faker } from "@faker-js/faker";
+import type { TestHelpers } from "better-auth/plugins";
 
 import { CURRENCY_CODES } from "@nihalgonsalves/expenses-shared/money";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
 import type { PrismaClientType } from "../src/create-prisma.ts";
 import { SheetParticipantRole, SheetType } from "../src/prisma-types.ts";
+import type { BetterAuthInstance } from "../src/utils/auth.ts";
 import { generateId } from "../src/utils/nanoid.ts";
 
 import { getUserKeys } from "./web-push-utils.ts";
-import type { BetterAuthInstance } from "../src/utils/auth.ts";
-import type { TestHelpers } from "better-auth/plugins";
 
 const randomItem = <T>(items: T[]): T =>
   items[Math.floor(Math.random() * items.length)]!;

@@ -1,8 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { haptics } from "bzzz";
 import { PlusIcon, CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { useForm, useFormContext, useWatch } from "react-hook-form";
+import { toast } from "sonner";
 import type { z } from "zod";
 
 import { moneyToDinero } from "@nihalgonsalves/expenses-shared/money";
@@ -14,20 +16,21 @@ import type {
 import type { TransactionDraft } from "@nihalgonsalves/expenses-shared/types/transaction-draft";
 import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
+import { usePreferredCurrencyCode } from "#/state/preferences";
+
 import {
   currencyConversionQueries,
   useCurrencyConversion,
 } from "../../api/currency-conversion.functions";
 import { useQueryClient } from "../../api/query-client";
+import { sheetQueries } from "../../api/sheet.functions";
+import { transactionDraftQueries } from "../../api/transaction-draft.functions";
 import {
   transactionMutations,
   transactionQueries,
 } from "../../api/transaction.functions";
-import { sheetQueries } from "../../api/sheet.functions";
-import { transactionDraftQueries } from "../../api/transaction-draft.functions";
 import { useNavigatorOnLine } from "../../state/use-navigator-on-line";
 import { toMoneyValues } from "../../utils/money";
-import { getDraftDefaultValues } from "../transaction-drafts/draft-default-values";
 import {
   CURRENT_TIMEZONE,
   dateTimeLocalToZonedISOString,
@@ -41,6 +44,7 @@ import {
   useDialog,
   type DialogControls,
 } from "../form/responsive-dialog";
+import { getDraftDefaultValues } from "../transaction-drafts/draft-default-values";
 import { Button } from "../ui/button";
 import {
   Form,
@@ -52,9 +56,10 @@ import {
   FormMessage,
 } from "../ui/form";
 import { Input } from "../ui/input";
+import { LoadingSpinner } from "../ui/loading-spinner";
 import { Separator } from "../ui/separator";
+
 import { ParticipantSelect } from "./participant-select";
-import { usePreferredCurrencyCode } from "#/state/preferences";
 import {
   calcSplits,
   getDefaultRatios,
@@ -64,9 +69,6 @@ import {
   formSchema,
   GroupTransactionSplitType,
 } from "./transaction-form/form-schema";
-import { LoadingSpinner } from "../ui/loading-spinner";
-import { haptics } from "bzzz";
-import { toast } from "sonner";
 
 const MetadataFormSection = ({
   groupSheet,

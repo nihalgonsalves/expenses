@@ -2,11 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 
-import type { CategoryGroup } from "@nihalgonsalves/expenses-shared/types/category-group";
 import type { Money } from "@nihalgonsalves/expenses-shared/money";
+import type { CategoryGroup } from "@nihalgonsalves/expenses-shared/types/category-group";
 
 import type { AllConvertedUserTransactions } from "../api/use-all-user-transactions";
 import { getDateRangeSearch } from "../utils/date-range-search";
+
 import { CategoryIcon } from "./category-avatar";
 import { getCategoryStats, type CategoryStat } from "./category-stats-utils";
 import { CurrencySpan } from "./currency-span";

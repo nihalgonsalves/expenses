@@ -1,5 +1,6 @@
-import type { AppErrorCode } from "@nihalgonsalves/expenses-shared/errors";
 import { ZodError } from "zod";
+
+import type { AppErrorCode } from "@nihalgonsalves/expenses-shared/errors";
 
 import { IS_PROD } from "../config.ts";
 

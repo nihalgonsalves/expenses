@@ -6,6 +6,7 @@ import { Avatar } from "../avatar";
 import { CurrencySpan } from "../currency-span";
 import { ParticipantListItem } from "../group-sheets/participant-list-item";
 import { Badge } from "../ui/badge";
+
 import type { TransactionTableFeatures } from "./table-features";
 
 type DataTableExpandedRowProps = {

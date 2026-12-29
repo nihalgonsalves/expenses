@@ -1,16 +1,16 @@
+import type { TestHelpers } from "better-auth/plugins";
 import { z } from "zod";
 
-import type { ZTheme } from "@nihalgonsalves/expenses-shared/types/theme";
 import {
   ZCategoryGroup,
   ZCreateCategoryGroupInput,
   ZUpdateCategoryGroupInput,
 } from "@nihalgonsalves/expenses-shared/types/category-group";
+import type { ZTheme } from "@nihalgonsalves/expenses-shared/types/theme";
 import { ZUser } from "@nihalgonsalves/expenses-shared/types/user";
 
 import { config } from "../../config.ts";
 import type { ContextObj } from "../../context.ts";
-import type { TestHelpers } from "better-auth/plugins";
 
 type AuthenticatedContext = ContextObj & {
   user: NonNullable<ContextObj["user"]>;

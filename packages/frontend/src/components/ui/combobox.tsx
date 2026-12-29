@@ -1,8 +1,9 @@
 "use client";
 
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react";
+import { useRef, type ComponentPropsWithRef } from "react";
 
-import { cn } from "#/components/ui/utils";
 import { Button } from "#/components/ui/button";
 import {
   InputGroup,
@@ -10,8 +11,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "#/components/ui/input-group";
-import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react";
-import { useRef, type ComponentPropsWithRef } from "react";
+import { cn } from "#/components/ui/utils";
 
 function Combobox<Value, Multiple extends boolean | undefined = false>(
   props: ComboboxPrimitive.Root.Props<Value, Multiple>,

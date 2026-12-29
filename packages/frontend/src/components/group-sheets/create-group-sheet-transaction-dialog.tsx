@@ -11,9 +11,8 @@ import { sheetQueries } from "../../api/sheet.functions";
 import { useCurrentUser } from "../../api/user.functions";
 import { ResponsiveDialog } from "../form/responsive-dialog";
 import { ToggleButtonGroup } from "../form/toggle-button-group";
-import type { RenderProp } from "../ui/utils";
-
 import { getDraftTransactionType } from "../transaction-drafts/draft-default-values";
+import type { RenderProp } from "../ui/utils";
 
 import { SettlementForm } from "./settlement-form";
 import { TransactionForm } from "./transaction-form";
