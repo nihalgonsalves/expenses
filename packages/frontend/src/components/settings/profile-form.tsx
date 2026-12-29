@@ -11,14 +11,7 @@ import { authClient } from "#/utils/auth.js";
 
 import { Button } from "../ui/button";
 import { Card, CardContent, CardFooter } from "../ui/card";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "../ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Input } from "../ui/input";
 
 const ZNameFormValues = z.object({
@@ -41,9 +34,7 @@ const NameCard = ({ name }: { name: string }) => {
       toast.success("Name updated successfully");
       await invalidateRouter();
     } else {
-      toast.error(
-        `Failed to update name: ${result.error?.message ?? "Unknown error"}`,
-      );
+      toast.error(`Failed to update name: ${result.error?.message ?? "Unknown error"}`);
     }
   };
 
@@ -67,11 +58,7 @@ const NameCard = ({ name }: { name: string }) => {
             />
           </CardContent>
           <CardFooter>
-            <Button
-              type="submit"
-              variant="secondary"
-              isLoading={form.formState.isSubmitting}
-            >
+            <Button type="submit" variant="secondary" isLoading={form.formState.isSubmitting}>
               Save
             </Button>
           </CardFooter>
@@ -83,9 +70,7 @@ const NameCard = ({ name }: { name: string }) => {
 
 const EmailCard = ({ email }: { email: string }) => {
   const schema = z.object({
-    email: z
-      .email()
-      .refine((next) => next !== email, "New email must be different"),
+    email: z.email().refine((next) => next !== email, "New email must be different"),
   });
 
   const form = useForm({
@@ -100,9 +85,7 @@ const EmailCard = ({ email }: { email: string }) => {
     if (result.data?.status) {
       toast.success("Check your email for a verification link");
     } else {
-      toast.error(
-        `Failed to update email: ${result.error?.message ?? "Unknown error"}`,
-      );
+      toast.error(`Failed to update email: ${result.error?.message ?? "Unknown error"}`);
     }
   };
 
@@ -126,11 +109,7 @@ const EmailCard = ({ email }: { email: string }) => {
             />
           </CardContent>
           <CardFooter>
-            <Button
-              type="submit"
-              variant="secondary"
-              isLoading={form.formState.isSubmitting}
-            >
+            <Button type="submit" variant="secondary" isLoading={form.formState.isSubmitting}>
               Save
             </Button>
           </CardFooter>

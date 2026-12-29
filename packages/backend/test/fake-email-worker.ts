@@ -1,7 +1,4 @@
-import type {
-  EmailPayload,
-  IEmailWorker,
-} from "../src/service/email/email-worker.ts";
+import type { EmailPayload, IEmailWorker } from "../src/service/email/email-worker.ts";
 
 export class FakeEmailWorker implements IEmailWorker {
   public messages: EmailPayload[] = [];

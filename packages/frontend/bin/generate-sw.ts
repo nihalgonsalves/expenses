@@ -22,9 +22,7 @@ export const generateSw = async () => {
   });
 
   try {
-    const publicDirectory = fileURLToPath(
-      new URL("../.output/public/", import.meta.url),
-    );
+    const publicDirectory = fileURLToPath(new URL("../.output/public/", import.meta.url));
 
     const { count, size, warnings } = await injectManifest({
       swSrc: resolve(swBuildDir, "sw-src.js"),

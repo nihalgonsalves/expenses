@@ -55,8 +55,7 @@ export default defineConfig(({ mode }) => ({
       "zod/mini",
     ],
   },
-  server:
-    trustedHosts.length > 0 ? { host: true, allowedHosts: trustedHosts } : {},
+  server: trustedHosts.length > 0 ? { host: true, allowedHosts: trustedHosts } : {},
   plugins: [
     devtools({
       consolePiping: { enabled: true },
@@ -80,8 +79,7 @@ export default defineConfig(({ mode }) => ({
     !process.env["VITE_STORYBOOK"] &&
       mode === "production" && {
         name: "generate-sw-on-build",
-        applyToEnvironment: (environment: { name: string }) =>
-          environment.name === "client",
+        applyToEnvironment: (environment: { name: string }) => environment.name === "client",
         async closeBundle() {
           await generateSw();
         },

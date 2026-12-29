@@ -7,13 +7,7 @@ import { userApi } from "../../api/user.functions";
 import { config } from "../../config";
 import { useServiceWorkerRegistration } from "../../utils/hooks/use-service-worker-registration";
 import { Button } from "../ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../ui/card";
 
 export const TroubleshootingForm = () => {
   const [state, setState] = useState<"initial" | "loading" | "done">("initial");
@@ -21,9 +15,7 @@ export const TroubleshootingForm = () => {
   const resetCache = useResetCache();
   const serviceWorker = useServiceWorkerRegistration();
 
-  const { mutateAsync: signOut } = useMutation(
-    userApi.signOut.mutationOptions(),
-  );
+  const { mutateAsync: signOut } = useMutation(userApi.signOut.mutationOptions());
 
   const handleReset = async () => {
     setState("loading");
@@ -50,21 +42,15 @@ export const TroubleshootingForm = () => {
         <CardTitle>Troubleshooting</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
-        If you are experiencing issues with the app, you can reset your session,
-        cache data, and local settings here. This is safe but you need to be
-        online to sign in and reload data.
-        <Button
-          variant="destructive"
-          onClick={handleReset}
-          isLoading={state === "loading"}
-        >
+        If you are experiencing issues with the app, you can reset your session, cache data, and
+        local settings here. This is safe but you need to be online to sign in and reload data.
+        <Button variant="destructive" onClick={handleReset} isLoading={state === "loading"}>
           {state === "done" ? "Done, reloading..." : "Reset Cache"}
         </Button>
       </CardContent>
       <CardFooter>
         <div className="grow text-center text-xs opacity-25">
-          Version {config.VITE_GIT_COMMIT_SHA.slice(0, 8)} (
-          {config.VITE_ENV_NAME})
+          Version {config.VITE_GIT_COMMIT_SHA.slice(0, 8)} ({config.VITE_ENV_NAME})
         </div>
       </CardFooter>
     </Card>

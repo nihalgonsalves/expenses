@@ -14,9 +14,7 @@ import { GroupSheetAdminSection } from "./group-sheet-admin-section";
 import { GroupSheetExportSection } from "./group-sheet-export-section";
 import { GroupSheetFormSection } from "./group-sheet-form-section";
 
-const CardTitleWithButton = twx(
-  CardTitle,
-)`flex place-items-center justify-between`;
+const CardTitleWithButton = twx(CardTitle)`flex place-items-center justify-between`;
 
 export const GroupSheet = ({
   groupSheet,
@@ -44,18 +42,11 @@ export const GroupSheet = ({
         <CardHeader>
           <CardTitleWithButton>
             People
-            {actorInfo?.isAdmin ? (
-              <AddMemberButton groupSheetId={groupSheet.id} />
-            ) : null}
+            {actorInfo?.isAdmin ? <AddMemberButton groupSheetId={groupSheet.id} /> : null}
           </CardTitleWithButton>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          {actorInfo ? (
-            <BalanceSummary
-              groupSheetId={groupSheet.id}
-              actorInfo={actorInfo}
-            />
-          ) : null}
+          {actorInfo ? <BalanceSummary groupSheetId={groupSheet.id} actorInfo={actorInfo} /> : null}
         </CardContent>
       </Card>
 

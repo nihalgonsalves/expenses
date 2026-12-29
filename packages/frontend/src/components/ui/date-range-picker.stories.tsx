@@ -8,11 +8,7 @@ const meta: Meta<typeof DateRangePicker> = {
   argTypes: {},
   args: {},
   render: (props) => (
-    <DateRangePicker
-      {...props}
-      initialDateFrom="2024-01-01"
-      initialDateTo="2024-12-31"
-    />
+    <DateRangePicker {...props} initialDateFrom="2024-01-01" initialDateTo="2024-12-31" />
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

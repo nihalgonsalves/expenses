@@ -5,10 +5,7 @@ import { Root } from "../pages/root";
 export const Route = createFileRoute("/settings")({
   component: RouteComponent,
   beforeLoad: ({ context, location }) => {
-    if (
-      context.user == null &&
-      location.pathname !== "/settings/troubleshooting"
-    ) {
+    if (context.user == null && location.pathname !== "/settings/troubleshooting") {
       throw redirect({
         to: "/settings/$section",
         params: { section: "troubleshooting" },

@@ -41,12 +41,9 @@ export class TransactionDraftService {
       source: TransactionDraftSource.APPLE_WALLET,
       // kept so that drafts can be re-parsed if the format changes
       rawInput: Object.fromEntries(
-        Object.entries(input).filter(
-          (entry): entry is [string, string] => entry[1] !== undefined,
-        ),
+        Object.entries(input).filter((entry): entry is [string, string] => entry[1] !== undefined),
       ),
-      description:
-        input.merchant === undefined ? null : toDescription(input.merchant),
+      description: input.merchant === undefined ? null : toDescription(input.merchant),
       amount: parsed?.amount ?? null,
       scale: parsed?.scale ?? null,
       currencyCode: parsed?.currencyCode ?? null,
@@ -58,10 +55,7 @@ export class TransactionDraftService {
         [user.id]: draftToNotificationPayload(draft),
       });
     } catch (error) {
-      console.error(
-        `Error sending draft notification to user=${user.id}`,
-        error,
-      );
+      console.error(`Error sending draft notification to user=${user.id}`, error);
     }
 
     return draft;

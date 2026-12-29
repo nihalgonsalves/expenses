@@ -18,83 +18,61 @@ const authenticatedMiddleware = [requiredServerContextMiddleware] as const;
 export const getMySheets = createServerFn({ method: "GET" })
   .middleware(authenticatedMiddleware)
   .validator(ZSheetsQuery)
-  .handler(async ({ context, data }) =>
-    backendSheetApi.getMySheets(context, data),
-  );
+  .handler(async ({ context, data }) => backendSheetApi.getMySheets(context, data));
 
 export const getGroupSheetById = createServerFn({ method: "GET" })
   .middleware(authenticatedMiddleware)
   .validator(z.string().min(1))
-  .handler(async ({ context, data }) =>
-    backendSheetApi.getGroupSheetById(context, data),
-  );
+  .handler(async ({ context, data }) => backendSheetApi.getGroupSheetById(context, data));
 
 export const getPersonalSheetById = createServerFn({ method: "GET" })
   .middleware(authenticatedMiddleware)
   .validator(z.string().min(1))
-  .handler(async ({ context, data }) =>
-    backendSheetApi.getPersonalSheetById(context, data),
-  );
+  .handler(async ({ context, data }) => backendSheetApi.getPersonalSheetById(context, data));
 
 export const createPersonalSheet = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(ZCreatePersonalSheetInput)
-  .handler(async ({ context, data }) =>
-    backendSheetApi.createPersonalSheet(context, data),
-  );
+  .handler(async ({ context, data }) => backendSheetApi.createPersonalSheet(context, data));
 
 export const createGroupSheet = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(ZCreateGroupSheetInput)
-  .handler(async ({ context, data }) =>
-    backendSheetApi.createGroupSheet(context, data),
-  );
+  .handler(async ({ context, data }) => backendSheetApi.createGroupSheet(context, data));
 
 export const updateSheet = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(ZUpdateSheetInput)
-  .handler(async ({ context, data }) =>
-    backendSheetApi.updateSheet(context, data),
-  );
+  .handler(async ({ context, data }) => backendSheetApi.updateSheet(context, data));
 
 const ZArchiveSheetInput = backendSheetApi.ZArchiveSheetInput;
 
 export const archiveSheet = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(ZArchiveSheetInput)
-  .handler(async ({ context, data }) =>
-    backendSheetApi.archiveSheet(context, data),
-  );
+  .handler(async ({ context, data }) => backendSheetApi.archiveSheet(context, data));
 
 export const deleteSheet = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(z.string().min(1))
-  .handler(async ({ context, data }) =>
-    backendSheetApi.deleteSheet(context, data),
-  );
+  .handler(async ({ context, data }) => backendSheetApi.deleteSheet(context, data));
 
 export const addGroupSheetMember = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(ZAddGroupSheetMemberInput)
-  .handler(async ({ context, data }) =>
-    backendSheetApi.addGroupSheetMember(context, data),
-  );
+  .handler(async ({ context, data }) => backendSheetApi.addGroupSheetMember(context, data));
 
 export const deleteGroupSheetMember = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(backendSheetApi.ZDeleteGroupSheetMemberInput)
-  .handler(async ({ context, data }) =>
-    backendSheetApi.deleteGroupSheetMember(context, data),
-  );
+  .handler(async ({ context, data }) => backendSheetApi.deleteGroupSheetMember(context, data));
 
 type MySheetsInput = z.output<typeof ZSheetsQuery>;
 
 const mySheetsQueryKeyPrefix = ["sheet", "my-sheets"] as const;
 
 const mySheetsQueryKey = (input?: MySheetsInput) =>
-  input === undefined
-    ? mySheetsQueryKeyPrefix
-    : ([...mySheetsQueryKeyPrefix, input] as const);
+  input === undefined ? mySheetsQueryKeyPrefix : ([...mySheetsQueryKeyPrefix, input] as const);
 
 const mySheetsQueryOptions = (input: MySheetsInput) =>
   queryOptions({
@@ -103,8 +81,7 @@ const mySheetsQueryOptions = (input: MySheetsInput) =>
   });
 
 const groupSheetByIdQueryKey = (id: string) => ["sheet", "group", id] as const;
-const personalSheetByIdQueryKey = (id: string) =>
-  ["sheet", "personal", id] as const;
+const personalSheetByIdQueryKey = (id: string) => ["sheet", "personal", id] as const;
 
 const groupSheetByIdQueryOptions = (id: string) =>
   queryOptions({
@@ -145,13 +122,11 @@ export const sheetMutations = {
     }),
   updateSheet: () =>
     mutationOptions({
-      mutationFn: async (data: z.output<typeof ZUpdateSheetInput>) =>
-        updateSheet({ data }),
+      mutationFn: async (data: z.output<typeof ZUpdateSheetInput>) => updateSheet({ data }),
     }),
   archiveSheet: () =>
     mutationOptions({
-      mutationFn: async (data: z.output<typeof ZArchiveSheetInput>) =>
-        archiveSheet({ data }),
+      mutationFn: async (data: z.output<typeof ZArchiveSheetInput>) => archiveSheet({ data }),
     }),
   deleteSheet: () =>
     mutationOptions({
@@ -164,9 +139,7 @@ export const sheetMutations = {
     }),
   deleteGroupSheetMember: () =>
     mutationOptions({
-      mutationFn: async (data: {
-        groupSheetId: string;
-        participantId: string;
-      }) => deleteGroupSheetMember({ data }),
+      mutationFn: async (data: { groupSheetId: string; participantId: string }) =>
+        deleteGroupSheetMember({ data }),
     }),
 };

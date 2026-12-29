@@ -1,25 +1,15 @@
 import { getInitials } from "../utils/utils";
 
 import { Avatar as UIAvatar, AvatarFallback } from "./ui/avatar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "./ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { cn } from "./ui/utils";
 
 export const Avatar = ({ name }: { name: string }) => (
   <Tooltip>
     <TooltipTrigger
       render={
-        <UIAvatar
-          className="border-primary border"
-          render={<button type="button" />}
-        >
-          <AvatarFallback className="cursor-pointer">
-            {getInitials(name)}
-          </AvatarFallback>
+        <UIAvatar className="border-primary border" render={<button type="button" />}>
+          <AvatarFallback className="cursor-pointer">{getInitials(name)}</AvatarFallback>
         </UIAvatar>
       }
     />
@@ -47,9 +37,7 @@ export const AvatarGroup = ({
         ))}
         {hidden !== 0 && (
           <UIAvatar className="border-2">
-            <AvatarFallback className="cursor-pointer">
-              +{hidden}
-            </AvatarFallback>
+            <AvatarFallback className="cursor-pointer">+{hidden}</AvatarFallback>
           </UIAvatar>
         )}
       </div>

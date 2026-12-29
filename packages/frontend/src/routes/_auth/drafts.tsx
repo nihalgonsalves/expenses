@@ -76,8 +76,7 @@ const DraftCard = ({ draft }: { draft: TransactionDraft }) => {
       <CardHeader>
         <CardTitle>{draft.description ?? "No description"}</CardTitle>
         <CardDescription>
-          <DraftAmount money={draft.money} /> ·{" "}
-          {formatDateTimeRelative(draft.spentAt)}
+          <DraftAmount money={draft.money} /> · {formatDateTimeRelative(draft.spentAt)}
         </CardDescription>
         <CardAction>
           <Button
@@ -109,8 +108,7 @@ function RouteComponent() {
 
   // closes by itself once the draft is used, as the list is then refetched
   const searchDraftOpen =
-    searchDraft !== undefined &&
-    (result.data?.some(({ id }) => id === searchDraft.id) ?? false);
+    searchDraft !== undefined && (result.data?.some(({ id }) => id === searchDraft.id) ?? false);
 
   return (
     <>
@@ -127,9 +125,7 @@ function RouteComponent() {
         title="Drafts"
         render={(drafts) => (
           <div className="flex flex-col gap-4">
-            {drafts.length === 0 && (
-              <p className="text-muted-foreground text-center">No drafts</p>
-            )}
+            {drafts.length === 0 && <p className="text-muted-foreground text-center">No drafts</p>}
             {drafts.map((draft) => (
               <DraftCard key={draft.id} draft={draft} />
             ))}

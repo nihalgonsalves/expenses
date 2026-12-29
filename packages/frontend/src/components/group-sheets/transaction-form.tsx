@@ -25,25 +25,15 @@ import {
 import { useQueryClient } from "../../api/query-client";
 import { sheetQueries } from "../../api/sheet.functions";
 import { transactionDraftQueries } from "../../api/transaction-draft.functions";
-import {
-  transactionMutations,
-  transactionQueries,
-} from "../../api/transaction.functions";
+import { transactionMutations, transactionQueries } from "../../api/transaction.functions";
 import { useNavigatorOnLine } from "../../state/use-navigator-on-line";
 import { toMoneyValues } from "../../utils/money";
-import {
-  CURRENT_TIMEZONE,
-  dateTimeLocalToZonedISOString,
-} from "../../utils/temporal";
+import { CURRENT_TIMEZONE, dateTimeLocalToZonedISOString } from "../../utils/temporal";
 import { CurrencySpan } from "../currency-span";
 import { CategorySelect, OTHER_CATEGORY } from "../form/category-select";
 import { CurrencySelect } from "../form/currency-select";
 import { MoneyField } from "../form/money-field";
-import {
-  ResponsiveDialog,
-  useDialog,
-  type DialogControls,
-} from "../form/responsive-dialog";
+import { ResponsiveDialog, useDialog, type DialogControls } from "../form/responsive-dialog";
 import { getDraftDefaultValues } from "../transaction-drafts/draft-default-values";
 import { Button } from "../ui/button";
 import {
@@ -60,21 +50,10 @@ import { LoadingSpinner } from "../ui/loading-spinner";
 import { Separator } from "../ui/separator";
 
 import { ParticipantSelect } from "./participant-select";
-import {
-  calcSplits,
-  getDefaultRatios,
-  SplitsFormSection,
-} from "./splits-form-section";
-import {
-  formSchema,
-  GroupTransactionSplitType,
-} from "./transaction-form/form-schema";
+import { calcSplits, getDefaultRatios, SplitsFormSection } from "./splits-form-section";
+import { formSchema, GroupTransactionSplitType } from "./transaction-form/form-schema";
 
-const MetadataFormSection = ({
-  groupSheet,
-}: {
-  groupSheet: GroupSheetByIdResponse;
-}) => {
+const MetadataFormSection = ({ groupSheet }: { groupSheet: GroupSheetByIdResponse }) => {
   const form = useFormContext<z.infer<typeof formSchema>>();
   const type = useWatch({ name: "type", control: form.control });
 
@@ -85,9 +64,7 @@ const MetadataFormSection = ({
         name="paidOrReceivedById"
         render={({ field: { onChange, ...field } }) => (
           <FormItem className="flex flex-col">
-            <FormLabel>
-              {type === "EXPENSE" ? "Who paid?" : "Who received money?"}
-            </FormLabel>
+            <FormLabel>{type === "EXPENSE" ? "Who paid?" : "Who received money?"}</FormLabel>
             <FormControl>
               <ParticipantSelect
                 groupSheet={groupSheet}
@@ -111,11 +88,7 @@ const MetadataFormSection = ({
           <FormItem>
             <FormLabel>Category</FormLabel>
             <FormControl>
-              <CategorySelect
-                placeholder="Select a category"
-                {...field}
-                onValueChange={onChange}
-              />
+              <CategorySelect placeholder="Select a category" {...field} onValueChange={onChange} />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -143,11 +116,7 @@ const MetadataFormSection = ({
           <FormItem>
             <FormLabel>When?</FormLabel>
             <FormControl>
-              <Input
-                type="datetime-local"
-                className="appearance-none"
-                {...field}
-              />
+              <Input type="datetime-local" className="appearance-none" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -205,10 +174,7 @@ export const TransactionForm = ({
 
   const currencyCodeOrGroupDefault = currencyCode || groupSheet.currencyCode;
 
-  const [dineroValue, moneySnapshot] = toMoneyValues(
-    amount,
-    currencyCodeOrGroupDefault,
-  );
+  const [dineroValue, moneySnapshot] = toMoneyValues(amount, currencyCodeOrGroupDefault);
 
   const {
     supportedCurrencies,
@@ -302,9 +268,7 @@ export const TransactionForm = ({
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>
-                    {type === "EXPENSE"
-                      ? "How much was spent?"
-                      : "How much was received?"}
+                    {type === "EXPENSE" ? "How much was spent?" : "How much was received?"}
                   </FormLabel>
                   <FormControl>
                     <MoneyField
@@ -392,9 +356,7 @@ export const EditTransactionForm = ({
   );
   const payerOrReceiver = payersOrReceivers.at(0);
   if (!payerOrReceiver || payersOrReceivers.length !== 1) {
-    throw new Error(
-      "Cannot edit transaction: expected exactly one payer or receiver",
-    );
+    throw new Error("Cannot edit transaction: expected exactly one payer or receiver");
   }
 
   const ratios = transaction.participants.map(({ id, balance }) => ({
@@ -408,12 +370,8 @@ export const EditTransactionForm = ({
     defaultValues: {
       type: transaction.type,
       category: transaction.category,
-      currencyCode:
-        transaction.originalMoney?.currencyCode ??
-        transaction.money.currencyCode,
-      amount: Math.abs(
-        transaction.originalMoney?.amount ?? transaction.money.amount,
-      ),
+      currencyCode: transaction.originalMoney?.currencyCode ?? transaction.money.currencyCode,
+      amount: Math.abs(transaction.originalMoney?.amount ?? transaction.money.amount),
       description: transaction.description,
       spentAt: Temporal.Instant.from(transaction.spentAt)
         .toZonedDateTimeISO(CURRENT_TIMEZONE)
@@ -434,14 +392,9 @@ export const EditTransactionForm = ({
     control: form.control,
   });
   const currencyCodeOrOriginal =
-    currencyCode ||
-    transaction.originalMoney?.currencyCode ||
-    transaction.money.currencyCode;
+    currencyCode || transaction.originalMoney?.currencyCode || transaction.money.currencyCode;
 
-  const [dineroValue, moneySnapshot] = toMoneyValues(
-    amount,
-    currencyCodeOrOriginal,
-  );
+  const [dineroValue, moneySnapshot] = toMoneyValues(amount, currencyCodeOrOriginal);
 
   const {
     supportedCurrencies,
@@ -627,9 +580,7 @@ export const EditTransactionDialog = ({
       transactionId,
     }),
   );
-  const { data: groupSheetData } = useQuery(
-    sheetQueries.groupSheetById.queryOptions(sheetId),
-  );
+  const { data: groupSheetData } = useQuery(sheetQueries.groupSheetById.queryOptions(sheetId));
 
   return (
     <ResponsiveDialog title="Edit Transaction" {...dialogProps}>
@@ -641,10 +592,7 @@ export const EditTransactionDialog = ({
         ) : !data.participants.every(({ id }) =>
             groupSheetData.participants.some((p) => p.id === id),
           ) ? (
-          <>
-            This transaction includes someone who left the group, so it cannot
-            be edited
-          </>
+          <>This transaction includes someone who left the group, so it cannot be edited</>
         ) : (
           <EditTransactionForm transaction={data} groupSheet={groupSheetData} />
         )

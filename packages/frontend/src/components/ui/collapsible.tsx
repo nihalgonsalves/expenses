@@ -9,9 +9,7 @@ const Collapsible = ({ ...props }: CollapsiblePrimitive.Root.Props) => (
   <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />
 );
 
-const CollapsibleTrigger = ({
-  ...props
-}: CollapsiblePrimitive.Trigger.Props) => (
+const CollapsibleTrigger = ({ ...props }: CollapsiblePrimitive.Trigger.Props) => (
   <CollapsiblePrimitive.Trigger data-slot="collapsible-trigger" {...props} />
 );
 

@@ -55,8 +55,6 @@ describe("getCategoryStats", () => {
         ],
       },
     ]);
-    expect(stats.ungrouped).toMatchObject([
-      { category: "Health", sum: { amount: -4_000 } },
-    ]);
+    expect(stats.ungrouped).toMatchObject([{ category: "Health", sum: { amount: -4_000 } }]);
   });
 });

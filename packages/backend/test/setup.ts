@@ -8,7 +8,5 @@ vi.stubEnv("OAUTH_PROVIDER_CONFIG", "[]");
 // toMatchObject treats all Temporal instances as equal, as they have no own keys
 expect.addEqualityTesters([
   (a, b) =>
-    a instanceof Temporal.Instant && b instanceof Temporal.Instant
-      ? a.equals(b)
-      : undefined,
+    a instanceof Temporal.Instant && b instanceof Temporal.Instant ? a.equals(b) : undefined,
 ]);

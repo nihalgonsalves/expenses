@@ -1,9 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  ClientOnly,
-  createFileRoute,
-  useNavigate,
-} from "@tanstack/react-router";
+import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { useAllUserTransactions } from "../../api/use-all-user-transactions";
 import { userApi } from "../../api/user.functions";
@@ -38,9 +34,7 @@ function RouteComponent() {
     fromTimestamp: dateRange.from?.toISOString(),
     toTimestamp: dateRange.to?.toISOString(),
   });
-  const { data: categoryGroups = [] } = useQuery(
-    userApi.categoryGroups.queryOptions(),
-  );
+  const { data: categoryGroups = [] } = useQuery(userApi.categoryGroups.queryOptions());
 
   return (
     <RootLoader

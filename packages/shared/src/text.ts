@@ -23,15 +23,10 @@ export const ZCategory = zSingleLine(100, z.string()).min(1);
 export const ZDescription = zSingleLine(DESCRIPTION_MAX_LENGTH);
 
 const toSingleLine = (value: string, maxLength: number) =>
-  value
-    .replaceAll(CONTROL_CHARACTERS, " ")
-    .trim()
-    .slice(0, maxLength)
-    .trimEnd();
+  value.replaceAll(CONTROL_CHARACTERS, " ").trim().slice(0, maxLength).trimEnd();
 
 /** Makes text from an external source, e.g. a CSV, fit `ZDescription` */
-export const toDescription = (value: string) =>
-  toSingleLine(value, DESCRIPTION_MAX_LENGTH);
+export const toDescription = (value: string) => toSingleLine(value, DESCRIPTION_MAX_LENGTH);
 
 /** Makes text from an external source fit `ZName`, unless it is blank */
 export const toName = (value: string) => toSingleLine(value, NAME_MAX_LENGTH);

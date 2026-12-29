@@ -10,21 +10,13 @@ import { sheetMutations, sheetQueries } from "../../api/sheet.functions";
 import { ConfirmDialog } from "../form/confirm-dialog";
 import { Button } from "../ui/button";
 
-export const GroupSheetAdminSection = ({
-  groupSheet,
-}: {
-  groupSheet: Sheet;
-}) => {
+export const GroupSheetAdminSection = ({ groupSheet }: { groupSheet: Sheet }) => {
   const navigate = useNavigate();
 
   const { invalidate } = useQueryClient();
 
-  const { mutateAsync: deleteGroupSheet } = useMutation(
-    sheetMutations.deleteSheet(),
-  );
-  const { mutateAsync: archiveSheet } = useMutation(
-    sheetMutations.archiveSheet(),
-  );
+  const { mutateAsync: deleteGroupSheet } = useMutation(sheetMutations.deleteSheet());
+  const { mutateAsync: archiveSheet } = useMutation(sheetMutations.archiveSheet());
 
   const handleDelete = async () => {
     await deleteGroupSheet(groupSheet.id);
@@ -53,8 +45,7 @@ export const GroupSheetAdminSection = ({
   return (
     <>
       <Button type="button" variant="outline" onClick={handleArchive}>
-        <ArchiveIcon className="mr-2" />{" "}
-        {groupSheet.isArchived ? "Unarchive" : "Archive"}
+        <ArchiveIcon className="mr-2" /> {groupSheet.isArchived ? "Unarchive" : "Archive"}
       </Button>
 
       <ConfirmDialog

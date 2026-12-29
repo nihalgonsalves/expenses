@@ -25,10 +25,7 @@ export const getMySheets = async (
   ctx: AuthenticatedContext,
   input: z.output<typeof ZSheetsQuery>,
 ) => {
-  const sheets = await ctx.sheetService.getSheets(
-    ctx.user,
-    input.includeArchived,
-  );
+  const sheets = await ctx.sheetService.getSheets(ctx.user, input.includeArchived);
   return ZSheetsResponse.parse(
     sheets.map((sheet) => ({
       ...sheet,
@@ -37,13 +34,9 @@ export const getMySheets = async (
   );
 };
 
-export const getGroupSheetById = async (
-  ctx: AuthenticatedContext,
-  id: string,
-) => {
+export const getGroupSheetById = async (ctx: AuthenticatedContext, id: string) => {
   const sheet = await ctx.sheetService.getGroupSheetById(id, ctx.user);
-  if (!sheet)
-    throw new AppError({ code: "NOT_FOUND", message: "Sheet not found" });
+  if (!sheet) throw new AppError({ code: "NOT_FOUND", message: "Sheet not found" });
   return ZGroupSheetByIdResponse.parse({
     ...sheet,
     participants: sheet.participants.map(
@@ -57,13 +50,9 @@ export const getGroupSheetById = async (
   });
 };
 
-export const getPersonalSheetById = async (
-  ctx: AuthenticatedContext,
-  id: string,
-) => {
+export const getPersonalSheetById = async (ctx: AuthenticatedContext, id: string) => {
   const sheet = await ctx.sheetService.getPersonalSheetById(id, ctx.user);
-  if (!sheet)
-    throw new AppError({ code: "NOT_FOUND", message: "Sheet not found" });
+  if (!sheet) throw new AppError({ code: "NOT_FOUND", message: "Sheet not found" });
   return ZSheet.parse(sheet);
 };
 
@@ -89,10 +78,7 @@ export const updateSheet = async (
   ctx: AuthenticatedContext,
   input: z.output<typeof ZUpdateSheetInput>,
 ) => {
-  const { role } = await ctx.sheetService.ensureSheetMembership(
-    input.id,
-    ctx.user.id,
-  );
+  const { role } = await ctx.sheetService.ensureSheetMembership(input.id, ctx.user.id);
   if (role !== SheetParticipantRole.ADMIN) {
     throw new AppError({
       code: "FORBIDDEN",
@@ -111,10 +97,7 @@ export const archiveSheet = async (
   ctx: AuthenticatedContext,
   input: z.output<typeof ZArchiveSheetInput>,
 ) => {
-  const { role } = await ctx.sheetService.ensureSheetMembership(
-    input.sheetId,
-    ctx.user.id,
-  );
+  const { role } = await ctx.sheetService.ensureSheetMembership(input.sheetId, ctx.user.id);
   if (role !== SheetParticipantRole.ADMIN) {
     throw new AppError({
       code: "FORBIDDEN",
@@ -125,10 +108,7 @@ export const archiveSheet = async (
 };
 
 export const deleteSheet = async (ctx: AuthenticatedContext, id: string) => {
-  const { role } = await ctx.sheetService.ensureSheetMembership(
-    id,
-    ctx.user.id,
-  );
+  const { role } = await ctx.sheetService.ensureSheetMembership(id, ctx.user.id);
   if (role !== SheetParticipantRole.ADMIN) {
     throw new AppError({
       code: "FORBIDDEN",
@@ -179,19 +159,13 @@ export const deleteGroupSheetMember = async (
     input.groupSheetId,
     ctx.user.id,
   );
-  if (
-    role !== SheetParticipantRole.ADMIN &&
-    input.participantId !== ctx.user.id
-  ) {
+  if (role !== SheetParticipantRole.ADMIN && input.participantId !== ctx.user.id) {
     throw new AppError({
       code: "FORBIDDEN",
       message: "Only admins can remove other participants",
     });
   }
-  if (
-    role === SheetParticipantRole.ADMIN &&
-    input.participantId === ctx.user.id
-  ) {
+  if (role === SheetParticipantRole.ADMIN && input.participantId === ctx.user.id) {
     throw new AppError({
       code: "BAD_REQUEST",
       message: "You cannot delete yourself as the last admin",

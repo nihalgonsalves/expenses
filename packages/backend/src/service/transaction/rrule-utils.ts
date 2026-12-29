@@ -19,9 +19,7 @@ const floatingDateToZonedDateTime = (floatingDate: Date, tzId: string) =>
     .toZonedDateTime(tzId);
 
 const zonedDateTimeToFloatingDate = (zonedDateTime: Temporal.ZonedDateTime) =>
-  new Date(
-    zonedDateTime.toPlainDateTime().toZonedDateTime("UTC").epochMilliseconds,
-  );
+  new Date(zonedDateTime.toPlainDateTime().toZonedDateTime("UTC").epochMilliseconds);
 
 const MAX_INSTANCES = 100;
 
@@ -40,9 +38,7 @@ export const getRRuleInstancesTzAware = (
   // later for DST support, since the rrule library doesn't have true timezone support
 
   const rrule = new RRule({
-    freq: frequencyToRRuleEnum[
-      ZRecurrenceFrequency.parse(transactionSchedule.rruleFreq)
-    ],
+    freq: frequencyToRRuleEnum[ZRecurrenceFrequency.parse(transactionSchedule.rruleFreq)],
     dtstart: zonedDateTimeToFloatingDate(
       transactionSchedule.nextOccurrenceAt.toZonedDateTimeISO(
         transactionSchedule.nextOccurrenceTzId,
@@ -54,10 +50,7 @@ export const getRRuleInstancesTzAware = (
   let nextOccurrenceAt: Temporal.ZonedDateTime | undefined;
 
   rrule.all((date) => {
-    const instance = floatingDateToZonedDateTime(
-      date,
-      transactionSchedule.nextOccurrenceTzId,
-    );
+    const instance = floatingDateToZonedDateTime(date, transactionSchedule.nextOccurrenceTzId);
 
     if (
       tzAwarePastInstances.length < MAX_INSTANCES &&
@@ -73,9 +66,7 @@ export const getRRuleInstancesTzAware = (
 
   // should not be possible, as that is the condition for the rrule.all iterator to stop
   if (nextOccurrenceAt == null) {
-    throw new Error(
-      "Error calculating rrule: unexpected nextOccurrenceAt null",
-    );
+    throw new Error("Error calculating rrule: unexpected nextOccurrenceAt null");
   }
 
   return { tzAwarePastInstances, nextOccurrenceAt };

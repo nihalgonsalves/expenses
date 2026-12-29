@@ -10,9 +10,7 @@ const AlertDialog = ({ ...props }: AlertDialogPrimitive.Root.Props) => (
   <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
 );
 
-const AlertDialogTrigger = ({
-  ...props
-}: AlertDialogPrimitive.Trigger.Props) => (
+const AlertDialogTrigger = ({ ...props }: AlertDialogPrimitive.Trigger.Props) => (
   <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />
 );
 
@@ -20,10 +18,7 @@ const AlertDialogPortal = ({ ...props }: AlertDialogPrimitive.Portal.Props) => (
   <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />
 );
 
-const AlertDialogOverlay = ({
-  className,
-  ...props
-}: AlertDialogPrimitive.Backdrop.Props) => (
+const AlertDialogOverlay = ({ className, ...props }: AlertDialogPrimitive.Backdrop.Props) => (
   <AlertDialogPrimitive.Backdrop
     data-slot="alert-dialog-overlay"
     className={cn(
@@ -116,15 +111,8 @@ const AlertDialogDescription = ({
   />
 );
 
-const AlertDialogAction = ({
-  className,
-  ...props
-}: ComponentProps<typeof Button>) => (
-  <Button
-    data-slot="alert-dialog-action"
-    className={cn(className)}
-    {...props}
-  />
+const AlertDialogAction = ({ className, ...props }: ComponentProps<typeof Button>) => (
+  <Button data-slot="alert-dialog-action" className={cn(className)} {...props} />
 );
 
 const AlertDialogCancel = ({
@@ -132,8 +120,7 @@ const AlertDialogCancel = ({
   variant = "outline",
   size = "default",
   ...props
-}: AlertDialogPrimitive.Close.Props &
-  Pick<ComponentProps<typeof Button>, "variant" | "size">) => (
+}: AlertDialogPrimitive.Close.Props & Pick<ComponentProps<typeof Button>, "variant" | "size">) => (
   <AlertDialogPrimitive.Close
     data-slot="alert-dialog-cancel"
     className={cn(className)}

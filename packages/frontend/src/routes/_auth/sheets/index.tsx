@@ -15,9 +15,7 @@ export const Route = createFileRoute("/_auth/sheets/")({
 });
 
 function RouteComponent() {
-  const result = useQuery(
-    sheetQueries.mySheets.queryOptions({ includeArchived: true }),
-  );
+  const result = useQuery(sheetQueries.mySheets.queryOptions({ includeArchived: true }));
 
   return (
     <RootLoader

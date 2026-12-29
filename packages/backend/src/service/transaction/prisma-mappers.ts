@@ -19,9 +19,7 @@ const mapOriginalMoney = (
 
   return {
     originalAmount:
-      input.type === "EXPENSE"
-        ? -input.originalMoney.amount
-        : input.originalMoney.amount,
+      input.type === "EXPENSE" ? -input.originalMoney.amount : input.originalMoney.amount,
     originalScale: input.originalMoney.scale,
     originalCurrencyCode: input.originalMoney.currencyCode,
   };

@@ -14,14 +14,8 @@ import type { Sheet } from "@nihalgonsalves/expenses-shared/types/sheet";
 import type { TransactionListItem } from "@nihalgonsalves/expenses-shared/types/transaction";
 
 import { useQueryClient } from "../../api/query-client";
-import {
-  transactionMutations,
-  transactionQueries,
-} from "../../api/transaction.functions";
-import {
-  formatDateTimeRelative,
-  shortDateTimeFormatter,
-} from "../../utils/temporal";
+import { transactionMutations, transactionQueries } from "../../api/transaction.functions";
+import { formatDateTimeRelative, shortDateTimeFormatter } from "../../utils/temporal";
 import { getTransactionDescription } from "../../utils/utils";
 import { CategoryAvatar } from "../category-avatar";
 import { CurrencySpan } from "../currency-span";
@@ -37,12 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { Separator } from "../ui/separator";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "../ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 import { cn, twx } from "../ui/utils";
 
 import { CreatePersonalTransactionDialog } from "./create-personal-transaction-dialog";
@@ -65,8 +54,7 @@ const TransactionListItemComponent = ({
       <CategoryAvatar category={transaction.category} />
       <div className="flex flex-col">
         <span>
-          <strong>{descriptionText}</strong>{" "}
-          <CurrencySpan money={transaction.money} />
+          <strong>{descriptionText}</strong> <CurrencySpan money={transaction.money} />
         </span>
         <span>{description}</span>
       </div>
@@ -131,9 +119,7 @@ const TransactionScheduleDropdownMenu = ({
   );
 };
 
-const CardTitleWithButton = twx(
-  CardTitle,
-)`flex place-items-center justify-between`;
+const CardTitleWithButton = twx(CardTitle)`flex place-items-center justify-between`;
 
 export const PersonalSheet = ({ personalSheet }: { personalSheet: Sheet }) => {
   const { data: getPersonalSheetTransactionSchedulesResponse } = useQuery(
@@ -172,8 +158,7 @@ export const PersonalSheet = ({ personalSheet }: { personalSheet: Sheet }) => {
         <Card>
           <CardHeader>
             <CardTitleWithButton>
-              Scheduled Transactions (
-              {getPersonalSheetTransactionSchedulesResponse?.length}){" "}
+              Scheduled Transactions ({getPersonalSheetTransactionSchedulesResponse?.length}){" "}
               {addButton}
             </CardTitleWithButton>
           </CardHeader>
@@ -185,8 +170,7 @@ export const PersonalSheet = ({ personalSheet }: { personalSheet: Sheet }) => {
                 ).toInstant();
 
                 const isPast =
-                  nextOccurrenceAt.epochMilliseconds <
-                  Temporal.Now.instant().epochMilliseconds;
+                  nextOccurrenceAt.epochMilliseconds < Temporal.Now.instant().epochMilliseconds;
 
                 return (
                   <TransactionListItemComponent
@@ -207,9 +191,7 @@ export const PersonalSheet = ({ personalSheet }: { personalSheet: Sheet }) => {
                             </TooltipTrigger>
                             <TooltipContent>
                               <p>
-                                {shortDateTimeFormatter.format(
-                                  nextOccurrenceAt.epochMilliseconds,
-                                )}
+                                {shortDateTimeFormatter.format(nextOccurrenceAt.epochMilliseconds)}
                               </p>
                             </TooltipContent>
                           </Tooltip>
@@ -258,10 +240,7 @@ export const PersonalSheet = ({ personalSheet }: { personalSheet: Sheet }) => {
               role="link"
               nativeButton={false}
               render={
-                <Link
-                  to="/sheets/$sheetId/import"
-                  params={{ sheetId: personalSheet.id }}
-                >
+                <Link to="/sheets/$sheetId/import" params={{ sheetId: personalSheet.id }}>
                   <UploadIcon className="mr-2" />
                   Import .csv
                 </Link>

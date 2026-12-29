@@ -38,14 +38,10 @@ describe("getGroupSheetExport", () => {
   ])("keeps participants with %s apart", (_case, names, shares) => {
     const participants = names.map((name, i) => ({ id: `${i}`, name }));
     const { columns, rows } = getGroupSheetExport(participants, [
-      transaction(
-        participants.map((p, i) => ({ ...p, share: -(i + 1) * 100 })),
-      ),
+      transaction(participants.map((p, i) => ({ ...p, share: -(i + 1) * 100 }))),
     ]);
 
-    expect(columns.filter((c) => c.endsWith("_share"))).toStrictEqual(
-      Object.keys(shares),
-    );
+    expect(columns.filter((c) => c.endsWith("_share"))).toStrictEqual(Object.keys(shares));
     expect(rows[0]).toMatchObject(shares);
   });
 

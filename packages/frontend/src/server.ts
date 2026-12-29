@@ -8,11 +8,7 @@ import {
   closeBackendWebApp,
   getBackendWebApp,
 } from "@nihalgonsalves/expenses-backend/src/web-context";
-import {
-  THEME_DEFAULT,
-  themeColors,
-  ZTheme,
-} from "@nihalgonsalves/expenses-shared/types/theme";
+import { THEME_DEFAULT, themeColors, ZTheme } from "@nihalgonsalves/expenses-shared/types/theme";
 
 import { config as frontendConfig } from "./config";
 import { createSecurityHeaders, generateNonce } from "./csp";
@@ -108,9 +104,7 @@ const withHeaders = (response: Response, headers: Record<string, string>) => {
   return response;
 };
 
-const handleNonDocumentRequest = async (
-  request: Request,
-): Promise<Response | undefined> => {
+const handleNonDocumentRequest = async (request: Request): Promise<Response | undefined> => {
   const pathname = new URL(request.url).pathname;
 
   if (pathname === "/healthz") {

@@ -160,9 +160,7 @@
       {
         "description": "ensure index \"notification_subscriptions_user_id_idx_6c952402\" does not exist",
         "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
-        "params": [
-          "\"public\".\"notification_subscriptions_user_id_idx_6c952402\""
-        ],
+        "params": ["\"public\".\"notification_subscriptions_user_id_idx_6c952402\""],
         "expectation": {
           "expects": "absent",
           "object": "index \"notification_subscriptions_user_id_idx_6c952402\""
@@ -256,9 +254,7 @@
       {
         "description": "ensure index \"transaction_entries_transaction_id_idx_d55c89e2\" does not exist",
         "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
-        "params": [
-          "\"public\".\"transaction_entries_transaction_id_idx_d55c89e2\""
-        ],
+        "params": ["\"public\".\"transaction_entries_transaction_id_idx_d55c89e2\""],
         "expectation": {
           "expects": "absent",
           "object": "index \"transaction_entries_transaction_id_idx_d55c89e2\""

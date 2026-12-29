@@ -11,5 +11,4 @@ export const APP_ERROR_CODES = [
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];
 
 export const isAppErrorCode = (value: unknown): value is AppErrorCode =>
-  typeof value === "string" &&
-  (APP_ERROR_CODES as readonly string[]).includes(value);
+  typeof value === "string" && (APP_ERROR_CODES as readonly string[]).includes(value);

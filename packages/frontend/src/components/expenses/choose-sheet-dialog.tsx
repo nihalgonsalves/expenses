@@ -4,10 +4,7 @@ import { haptics } from "bzzz";
 import type { TransactionDraft } from "@nihalgonsalves/expenses-shared/types/transaction-draft";
 
 import { sheetQueries } from "../../api/sheet.functions";
-import {
-  type DialogControlsOrRender,
-  ResponsiveDialog,
-} from "../form/responsive-dialog";
+import { type DialogControlsOrRender, ResponsiveDialog } from "../form/responsive-dialog";
 import { CreateGroupSheetTransactionDialog } from "../group-sheets/create-group-sheet-transaction-dialog";
 import { CreatePersonalTransactionDialog } from "../personal-sheets/create-personal-transaction-dialog";
 import { DraftSummary } from "../transaction-drafts/draft-summary";
@@ -19,9 +16,7 @@ export const ChooseSheetDialog = ({
 }: {
   draft?: TransactionDraft | undefined;
 } & DialogControlsOrRender) => {
-  const { data: sheets } = useQuery(
-    sheetQueries.mySheets.queryOptions({ includeArchived: false }),
-  );
+  const { data: sheets } = useQuery(sheetQueries.mySheets.queryOptions({ includeArchived: false }));
 
   return (
     <ResponsiveDialog

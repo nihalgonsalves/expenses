@@ -1377,9 +1377,7 @@
       {
         "description": "ensure index \"transactions_transaction_schedule_id_spent_at_key\" does not exist",
         "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
-        "params": [
-          "\"public\".\"transactions_transaction_schedule_id_spent_at_key\""
-        ],
+        "params": ["\"public\".\"transactions_transaction_schedule_id_spent_at_key\""],
         "expectation": {
           "expects": "absent",
           "object": "index \"transactions_transaction_schedule_id_spent_at_key\""
@@ -1520,11 +1518,7 @@
       {
         "description": "ensure FK \"accounts_user_id_fkey\" does not exist",
         "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "accounts_user_id_fkey",
-          "public",
-          "\"public\".\"accounts\""
-        ],
+        "params": ["accounts_user_id_fkey", "public", "\"public\".\"accounts\""],
         "expectation": {
           "expects": "absent",
           "object": "FK \"accounts_user_id_fkey\" on \"accounts\""
@@ -1572,11 +1566,7 @@
       {
         "description": "ensure FK \"categories_user_id_fkey\" does not exist",
         "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "categories_user_id_fkey",
-          "public",
-          "\"public\".\"categories\""
-        ],
+        "params": ["categories_user_id_fkey", "public", "\"public\".\"categories\""],
         "expectation": {
           "expects": "absent",
           "object": "FK \"categories_user_id_fkey\" on \"categories\""
@@ -1624,11 +1614,7 @@
       {
         "description": "ensure FK \"category_groups_user_id_fkey\" does not exist",
         "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "category_groups_user_id_fkey",
-          "public",
-          "\"public\".\"category_groups\""
-        ],
+        "params": ["category_groups_user_id_fkey", "public", "\"public\".\"category_groups\""],
         "expectation": {
           "expects": "absent",
           "object": "FK \"category_groups_user_id_fkey\" on \"category_groups\""
@@ -1776,11 +1762,7 @@
       {
         "description": "ensure FK \"sessions_user_id_fkey\" does not exist",
         "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "sessions_user_id_fkey",
-          "public",
-          "\"public\".\"sessions\""
-        ],
+        "params": ["sessions_user_id_fkey", "public", "\"public\".\"sessions\""],
         "expectation": {
           "expects": "absent",
           "object": "FK \"sessions_user_id_fkey\" on \"sessions\""
@@ -1828,11 +1810,7 @@
       {
         "description": "ensure FK \"sheet_memberships_sheet_id_fkey\" does not exist",
         "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "sheet_memberships_sheet_id_fkey",
-          "public",
-          "\"public\".\"sheet_memberships\""
-        ],
+        "params": ["sheet_memberships_sheet_id_fkey", "public", "\"public\".\"sheet_memberships\""],
         "expectation": {
           "expects": "absent",
           "object": "FK \"sheet_memberships_sheet_id_fkey\" on \"sheet_memberships\""
@@ -2192,11 +2170,7 @@
       {
         "description": "ensure FK \"transactions_sheet_id_fkey\" does not exist",
         "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "transactions_sheet_id_fkey",
-          "public",
-          "\"public\".\"transactions\""
-        ],
+        "params": ["transactions_sheet_id_fkey", "public", "\"public\".\"transactions\""],
         "expectation": {
           "expects": "absent",
           "object": "FK \"transactions_sheet_id_fkey\" on \"transactions\""

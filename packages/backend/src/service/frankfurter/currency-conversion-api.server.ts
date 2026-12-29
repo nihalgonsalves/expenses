@@ -1,16 +1,10 @@
 import { z } from "zod";
 
-import {
-  CURRENCY_CODES,
-  ZCurrencyCode,
-} from "@nihalgonsalves/expenses-shared/money";
+import { CURRENCY_CODES, ZCurrencyCode } from "@nihalgonsalves/expenses-shared/money";
 
 import type { ContextObj } from "../../context.ts";
 
-type AuthenticatedContext = Pick<
-  ContextObj,
-  "frankfurterService" | "sheetService"
-> & {
+type AuthenticatedContext = Pick<ContextObj, "frankfurterService" | "sheetService"> & {
   user: NonNullable<ContextObj["user"]>;
 };
 
@@ -48,10 +42,7 @@ export const getSupportedCurrencies = async (ctx: AuthenticatedContext) => {
     .map(({ iso_code: isoCode }) => isoCode)
     .filter((isoCode) => CURRENCY_CODES.includes(isoCode))
     .toSorted();
-  const frequent = await ctx.sheetService.getFrequentlyUsedCurrencyCodes(
-    ctx.user,
-    supported,
-  );
+  const frequent = await ctx.sheetService.getFrequentlyUsedCurrencyCodes(ctx.user, supported);
 
   return ZSupportedCurrenciesResponse.parse({ frequent, supported });
 };

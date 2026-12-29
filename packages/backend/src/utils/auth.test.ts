@@ -1,11 +1,7 @@
 import type { TestHelpers } from "better-auth/plugins";
 import { describe, expect, it } from "vitest";
 
-import {
-  accountFactory,
-  passkeyFactory,
-  userFactory,
-} from "../../test/factories.ts";
+import { accountFactory, passkeyFactory, userFactory } from "../../test/factories.ts";
 import { FakeEmailWorker } from "../../test/fake-email-worker.ts";
 import { getPrisma } from "../../test/get-prisma.ts";
 
@@ -33,8 +29,7 @@ const createSessions = async () => {
     headers,
     getActive: async () => ({
       current: (await betterAuth.api.getSession({ headers })) !== null,
-      other:
-        (await betterAuth.api.getSession({ headers: otherHeaders })) !== null,
+      other: (await betterAuth.api.getSession({ headers: otherHeaders })) !== null,
     }),
   };
 };
@@ -102,9 +97,9 @@ describe("sessions", () => {
     const { user: otherUser } = await userFactory(prisma, betterAuth);
     const { id } = await passkeyFactory(prisma, otherUser.id);
 
-    await expect(
-      betterAuth.api.deletePasskey({ body: { id }, headers }),
-    ).rejects.toMatchObject({ status: "UNAUTHORIZED" });
+    await expect(betterAuth.api.deletePasskey({ body: { id }, headers })).rejects.toMatchObject({
+      status: "UNAUTHORIZED",
+    });
 
     expect(await getActive()).toEqual({ current: true, other: true });
   });
@@ -132,28 +127,25 @@ describe("sessions", () => {
   it.each([
     ["with", { current: true, other: false }],
     ["without", { current: false, other: false }],
-  ])(
-    "revokes sessions when an email change is confirmed %s a session",
-    async (type, expected) => {
-      const { user, headers, getActive } = await createSessions();
-      const newEmail = `${generateId().toLowerCase()}@example.com`;
+  ])("revokes sessions when an email change is confirmed %s a session", async (type, expected) => {
+    const { user, headers, getActive } = await createSessions();
+    const newEmail = `${generateId().toLowerCase()}@example.com`;
 
-      await betterAuth.api.changeEmail({ body: { newEmail }, headers });
-      expect(await getActive()).toEqual({ current: true, other: true });
+    await betterAuth.api.changeEmail({ body: { newEmail }, headers });
+    expect(await getActive()).toEqual({ current: true, other: true });
 
-      const text = emailWorker.messages.at(-1)?.text;
-      if (typeof text !== "string") throw new Error("No email was sent");
-      const token = /verify-email\?token=([^&\s]+)/.exec(text)?.[1] ?? "";
-      await betterAuth.api.verifyEmail({
-        query: { token },
-        headers: type === "with" ? headers : new Headers(),
-      });
+    const text = emailWorker.messages.at(-1)?.text;
+    if (typeof text !== "string") throw new Error("No email was sent");
+    const token = /verify-email\?token=([^&\s]+)/.exec(text)?.[1] ?? "";
+    await betterAuth.api.verifyEmail({
+      query: { token },
+      headers: type === "with" ? headers : new Headers(),
+    });
 
-      const updated = await prisma.orm.public.User.where({
-        id: user.id,
-      }).firstOrThrow();
-      expect(updated.email).toBe(newEmail);
-      expect(await getActive()).toEqual(expected);
-    },
-  );
+    const updated = await prisma.orm.public.User.where({
+      id: user.id,
+    }).firstOrThrow();
+    expect(updated.email).toBe(newEmail);
+    expect(await getActive()).toEqual(expected);
+  });
 });

@@ -59,9 +59,7 @@ export const closeWorker = async ({ worker, queue }: IWorker<any, any>) => {
 };
 
 export const closeWorkers = async (workers: Workers) => {
-  await Promise.all(
-    Object.values(workers).map(async (worker) => closeWorker(worker)),
-  );
+  await Promise.all(Object.values(workers).map(async (worker) => closeWorker(worker)));
 };
 
 export const startWorkers = async (prisma: PrismaClientType, pool: Pool) => {
@@ -81,9 +79,7 @@ export const startWorkers = async (prisma: PrismaClientType, pool: Pool) => {
     // oxlint-disable typescript/no-explicit-any
   } as const satisfies Record<string, IWorker<any, any>>;
 
-  await Promise.all(
-    Object.values(workers).map(async (worker) => startWorker(worker)),
-  );
+  await Promise.all(Object.values(workers).map(async (worker) => startWorker(worker)));
 
   return workers;
 };

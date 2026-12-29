@@ -33,14 +33,14 @@ const CategoryGroupDialog = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(categoryGroup?.name ?? "");
-  const [categories, setCategories] = useState<string[]>(
-    categoryGroup?.categories ?? [],
-  );
+  const [categories, setCategories] = useState<string[]>(categoryGroup?.categories ?? []);
   const { invalidate } = useQueryClient();
-  const { mutateAsync: createCategoryGroup, isPending: isCreating } =
-    useMutation(userApi.categoryGroups.createMutationOptions());
-  const { mutateAsync: updateCategoryGroup, isPending: isUpdating } =
-    useMutation(userApi.categoryGroups.updateMutationOptions());
+  const { mutateAsync: createCategoryGroup, isPending: isCreating } = useMutation(
+    userApi.categoryGroups.createMutationOptions(),
+  );
+  const { mutateAsync: updateCategoryGroup, isPending: isUpdating } = useMutation(
+    userApi.categoryGroups.updateMutationOptions(),
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -67,9 +67,7 @@ const CategoryGroupDialog = ({
       await invalidate(userApi.categoryGroups.queryKey());
       setOpen(false);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Unable to save group",
-      );
+      toast.error(error instanceof Error ? error.message : "Unable to save group");
     }
   };
 
@@ -88,12 +86,8 @@ const CategoryGroupDialog = ({
       />
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>
-            {categoryGroup ? "Edit" : "Add"} category group
-          </DialogTitle>
-          <DialogDescription>
-            Categories can belong to one group at a time.
-          </DialogDescription>
+          <DialogTitle>{categoryGroup ? "Edit" : "Add"} category group</DialogTitle>
+          <DialogDescription>Categories can belong to one group at a time.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4">
           <Input
@@ -107,9 +101,7 @@ const CategoryGroupDialog = ({
           <div className="flex max-h-64 flex-wrap gap-2 overflow-y-auto">
             {categoryIds.map((category) => {
               const selected = categories.includes(category);
-              const unavailable =
-                assignedCategoryIds.has(category) &&
-                !ownCategories.has(category);
+              const unavailable = assignedCategoryIds.has(category) && !ownCategories.has(category);
               return (
                 <Button
                   key={category}
@@ -143,14 +135,11 @@ const CategoryGroupDialog = ({
 
 export const CategoryGroupsForm = () => {
   const { invalidate } = useQueryClient();
-  const { data: categoryGroups = [] } = useQuery(
-    userApi.categoryGroups.queryOptions(),
+  const { data: categoryGroups = [] } = useQuery(userApi.categoryGroups.queryOptions());
+  const { data: categories = [] } = useQuery(transactionQueries.categories.queryOptions());
+  const { mutateAsync: deleteCategoryGroup, isPending: isDeleting } = useMutation(
+    userApi.categoryGroups.deleteMutationOptions(),
   );
-  const { data: categories = [] } = useQuery(
-    transactionQueries.categories.queryOptions(),
-  );
-  const { mutateAsync: deleteCategoryGroup, isPending: isDeleting } =
-    useMutation(userApi.categoryGroups.deleteMutationOptions());
 
   const categoryIds = categories.map(({ id }) => id);
   const assignedCategoryIds = new Set(
@@ -166,10 +155,7 @@ export const CategoryGroupsForm = () => {
     <Card>
       <CardHeader className="grid-cols-[1fr_auto]">
         <CardTitle>Category groups</CardTitle>
-        <CategoryGroupDialog
-          categoryIds={categoryIds}
-          assignedCategoryIds={assignedCategoryIds}
-        />
+        <CategoryGroupDialog categoryIds={categoryIds} assignedCategoryIds={assignedCategoryIds} />
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {categoryGroups.length === 0 ? (

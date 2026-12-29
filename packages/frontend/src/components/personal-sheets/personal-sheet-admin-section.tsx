@@ -10,20 +10,12 @@ import { sheetMutations, sheetQueries } from "../../api/sheet.functions";
 import { ConfirmDialog } from "../form/confirm-dialog";
 import { Button } from "../ui/button";
 
-export const PersonalSheetAdminSection = ({
-  personalSheet,
-}: {
-  personalSheet: Sheet;
-}) => {
+export const PersonalSheetAdminSection = ({ personalSheet }: { personalSheet: Sheet }) => {
   const navigate = useNavigate();
 
   const { invalidate } = useQueryClient();
-  const { mutateAsync: deleteSheet } = useMutation(
-    sheetMutations.deleteSheet(),
-  );
-  const { mutateAsync: archiveSheet } = useMutation(
-    sheetMutations.archiveSheet(),
-  );
+  const { mutateAsync: deleteSheet } = useMutation(sheetMutations.deleteSheet());
+  const { mutateAsync: archiveSheet } = useMutation(sheetMutations.archiveSheet());
 
   const handleDelete = async () => {
     await deleteSheet(personalSheet.id);

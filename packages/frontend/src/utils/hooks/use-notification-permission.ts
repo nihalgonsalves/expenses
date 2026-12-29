@@ -3,16 +3,12 @@ import { useState, useEffect } from "react";
 import { useServiceWorkerRegistration } from "./use-service-worker-registration";
 
 // undefined on iOS when not installed, for example
-const notificationGlobal =
-  "Notification" in globalThis ? globalThis.Notification : undefined;
+const notificationGlobal = "Notification" in globalThis ? globalThis.Notification : undefined;
 
 const navigatorPermissions =
-  "permissions" in globalThis.navigator
-    ? globalThis.navigator.permissions
-    : undefined;
+  "permissions" in globalThis.navigator ? globalThis.navigator.permissions : undefined;
 
-const PUSH_SUPPORTED =
-  "serviceWorker" in globalThis.navigator && "PushManager" in globalThis;
+const PUSH_SUPPORTED = "serviceWorker" in globalThis.navigator && "PushManager" in globalThis;
 
 export const useNotificationPermission = (): {
   permission: NotificationPermission | "not_supported";
@@ -20,9 +16,9 @@ export const useNotificationPermission = (): {
 } => {
   const serviceWorkerRegistration = useServiceWorkerRegistration();
 
-  const [permission, setPermission] = useState<
-    NotificationPermission | "not_supported"
-  >(notificationGlobal?.permission ?? "not_supported");
+  const [permission, setPermission] = useState<NotificationPermission | "not_supported">(
+    notificationGlobal?.permission ?? "not_supported",
+  );
 
   useEffect(() => {
     const handler = () => {

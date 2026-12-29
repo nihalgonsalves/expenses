@@ -25,11 +25,7 @@ const meta: Meta<typeof CircularProgress> = {
       control: {
         type: "radio",
       },
-      options: [
-        "primary",
-        "secondary",
-        "destructive",
-      ] satisfies CssVariableName[],
+      options: ["primary", "secondary", "destructive"] satisfies CssVariableName[],
     },
   },
   args: {

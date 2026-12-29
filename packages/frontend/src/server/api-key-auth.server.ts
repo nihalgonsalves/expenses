@@ -20,9 +20,7 @@ const ZRateLimitedError = z.object({
   details: z.object({ tryAgainIn: z.number() }).optional(),
 });
 
-const getApiKeyContext = async (
-  request: Request,
-): Promise<ApiKeyContextResult> => {
+const getApiKeyContext = async (request: Request): Promise<ApiKeyContextResult> => {
   const apiKey = getBearerApiKey(request.headers);
   if (apiKey === null) return { type: "unauthorized" };
 

@@ -9,9 +9,7 @@ export const getV1MeResponse = (
   headers: Headers,
 ) => Response.json(getCurrentUser({ user }), { headers });
 
-export const getV1Me = withApiKey(({ context, headers }) =>
-  getV1MeResponse(context.user, headers),
-);
+export const getV1Me = withApiKey(({ context, headers }) => getV1MeResponse(context.user, headers));
 
 export const Route = createFileRoute("/v1/me")({
   server: {

@@ -49,8 +49,7 @@ export class SheetService {
           participants.create([
             {
               role: SheetParticipantRole.ADMIN,
-              participant: (participant) =>
-                participant.connect({ id: owner.id }),
+              participant: (participant) => participant.connect({ id: owner.id }),
             },
           ]),
       });
@@ -69,9 +68,7 @@ export class SheetService {
 
   async createGroupSheet(input: CreateGroupSheetInput, owner: User) {
     try {
-      return await this.prismaClient.orm.public.Sheet.include(
-        "participants",
-      ).create({
+      return await this.prismaClient.orm.public.Sheet.include("participants").create({
         id: generateId(),
         type: SheetType.GROUP,
         name: input.name,
@@ -80,8 +77,7 @@ export class SheetService {
           participants.create([
             {
               role: SheetParticipantRole.ADMIN,
-              participant: (participant) =>
-                participant.connect({ id: owner.id }),
+              participant: (participant) => participant.connect({ id: owner.id }),
             },
           ]),
       });
@@ -109,17 +105,12 @@ export class SheetService {
     return this.prismaClient.orm.public.Sheet.where((s) =>
       s.participants.some({ participantId: user.id }),
     )
-      .with((q) =>
-        includeArchived ? undefined : q.where({ isArchived: false }),
-      )
+      .with((q) => (includeArchived ? undefined : q.where({ isArchived: false })))
       .include("participants", (p) => p.include("participant"))
       .all();
   }
 
-  async getFrequentlyUsedCurrencyCodes(
-    user: User,
-    supportedCurrencyCodes: string[],
-  ) {
+  async getFrequentlyUsedCurrencyCodes(user: User, supportedCurrencyCodes: string[]) {
     if (supportedCurrencyCodes.length === 0) return [];
 
     const plan = this.prismaClient.raw.sql`
@@ -217,13 +208,12 @@ export class SheetService {
       }));
 
     try {
-      const member =
-        await this.prismaClient.orm.public.SheetMemberships.include(
-          "participant",
-        ).create({
-          sheet: (sheet) => sheet.connect({ id: input.groupSheet.id }),
-          participant: (participant) => participant.connect({ id: user.id }),
-        });
+      const member = await this.prismaClient.orm.public.SheetMemberships.include(
+        "participant",
+      ).create({
+        sheet: (sheet) => sheet.connect({ id: input.groupSheet.id }),
+        participant: (participant) => participant.connect({ id: user.id }),
+      });
 
       return member;
     } catch (error) {
@@ -240,10 +230,7 @@ export class SheetService {
   }
 
   async leaveGroupSheet(groupSheet: Sheet, participantId: string) {
-    const balance = await this.transactionService.getParticipantBalance(
-      groupSheet,
-      participantId,
-    );
+    const balance = await this.transactionService.getParticipantBalance(groupSheet, participantId);
 
     if (balance.amount !== 0) {
       throw new SheetServiceError({
@@ -263,11 +250,7 @@ export class SheetService {
   }
 
   async ensurePersonalSheetMembership(personalSheetId: string, userId: string) {
-    return this.ensureSheetMembership(
-      personalSheetId,
-      userId,
-      SheetType.PERSONAL,
-    );
+    return this.ensureSheetMembership(personalSheetId, userId, SheetType.PERSONAL);
   }
 
   async ensureGroupSheetMembership(groupSheetId: string, userId: string) {
@@ -295,9 +278,7 @@ export class SheetService {
       });
     }
 
-    const participant = sheet.participants.find(
-      ({ participantId: id }) => id === userId,
-    );
+    const participant = sheet.participants.find(({ participantId: id }) => id === userId);
 
     const sheetWithParticipants = {
       ...sheet,

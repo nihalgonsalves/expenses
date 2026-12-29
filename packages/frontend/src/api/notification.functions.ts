@@ -14,28 +14,20 @@ export const getPublicKey = createServerFn({ method: "GET" })
 export const upsertSubscription = createServerFn({ method: "POST" })
   .middleware([requiredServerContextMiddleware])
   .validator(ZNotificationSubscriptionUpsertInput)
-  .handler(async ({ context, data }) =>
-    backendNotificationApi.upsertSubscription(context, data),
-  );
+  .handler(async ({ context, data }) => backendNotificationApi.upsertSubscription(context, data));
 
 export const deleteSubscription = createServerFn({ method: "POST" })
   .middleware([requiredServerContextMiddleware])
   .validator(z.string())
-  .handler(async ({ context, data }) =>
-    backendNotificationApi.deleteSubscription(context, data),
-  );
+  .handler(async ({ context, data }) => backendNotificationApi.deleteSubscription(context, data));
 
 export const getSubscriptions = createServerFn({ method: "GET" })
   .middleware([requiredServerContextMiddleware])
-  .handler(async ({ context }) =>
-    backendNotificationApi.getSubscriptions(context),
-  );
+  .handler(async ({ context }) => backendNotificationApi.getSubscriptions(context));
 
 const notificationQueryKeyPrefix = ["notification"] as const;
-const publicKeyQueryKey = () =>
-  [...notificationQueryKeyPrefix, "public-key"] as const;
-const subscriptionsQueryKey = () =>
-  [...notificationQueryKeyPrefix, "subscriptions"] as const;
+const publicKeyQueryKey = () => [...notificationQueryKeyPrefix, "public-key"] as const;
+const subscriptionsQueryKey = () => [...notificationQueryKeyPrefix, "subscriptions"] as const;
 
 const publicKeyQueryOptions = () =>
   queryOptions({
@@ -63,9 +55,8 @@ export const notificationQueries = {
 export const notificationMutations = {
   upsertSubscription: () =>
     mutationOptions({
-      mutationFn: async (
-        data: z.output<typeof ZNotificationSubscriptionUpsertInput>,
-      ) => upsertSubscription({ data }),
+      mutationFn: async (data: z.output<typeof ZNotificationSubscriptionUpsertInput>) =>
+        upsertSubscription({ data }),
     }),
   deleteSubscription: () =>
     mutationOptions({

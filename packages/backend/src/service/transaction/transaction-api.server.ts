@@ -32,39 +32,19 @@ import { calculateBalances } from "./transaction-service.ts";
 
 type StoredTransactionMoney = Pick<
   PrismaTransaction,
-  | "amount"
-  | "scale"
-  | "originalAmount"
-  | "originalScale"
-  | "originalCurrencyCode"
+  "amount" | "scale" | "originalAmount" | "originalScale" | "originalCurrencyCode"
 >;
 
 const mapTransaction = <T extends StoredTransactionMoney>(
-  {
-    amount,
-    scale,
-    originalAmount,
-    originalScale,
-    originalCurrencyCode,
-    ...transaction
-  }: T,
+  { amount, scale, originalAmount, originalScale, originalCurrencyCode, ...transaction }: T,
   sheet: { currencyCode: string },
-): Omit<
-  T,
-  | "amount"
-  | "scale"
-  | "originalAmount"
-  | "originalScale"
-  | "originalCurrencyCode"
-> & {
+): Omit<T, "amount" | "scale" | "originalAmount" | "originalScale" | "originalCurrencyCode"> & {
   money: Money;
   originalMoney?: Money;
 } => ({
   ...transaction,
   money: { amount, scale, currencyCode: sheet.currencyCode },
-  ...(originalAmount != null &&
-  originalScale != null &&
-  originalCurrencyCode != null
+  ...(originalAmount != null && originalScale != null && originalCurrencyCode != null
     ? {
         originalMoney: {
           amount: originalAmount,
@@ -117,11 +97,7 @@ export const createPersonalSheetTransaction = async (
   );
 
   return ZCreateSheetTransactionResponse.parse(
-    await ctx.transactionService.createPersonalSheetTransaction(
-      ctx.user,
-      input,
-      sheet,
-    ),
+    await ctx.transactionService.createPersonalSheetTransaction(ctx.user, input, sheet),
   );
 };
 
@@ -135,11 +111,7 @@ export const updatePersonalSheetTransaction = async (
   );
 
   return ZCreateSheetTransactionResponse.parse(
-    await ctx.transactionService.updatePersonalSheetTransaction(
-      ctx.user,
-      input,
-      sheet,
-    ),
+    await ctx.transactionService.updatePersonalSheetTransaction(ctx.user, input, sheet),
   );
 };
 
@@ -153,10 +125,7 @@ export const createPersonalSheetTransactionSchedule = async (
   );
 
   return ZCreateSheetTransactionResponse.parse(
-    await ctx.transactionService.createPersonalSheetTransactionSchedule(
-      input,
-      sheet,
-    ),
+    await ctx.transactionService.createPersonalSheetTransactionSchedule(input, sheet),
   );
 };
 
@@ -200,11 +169,7 @@ export const createGroupSheetTransaction = async (
   }
 
   return ZCreateSheetTransactionResponse.parse(
-    await ctx.transactionService.createGroupSheetTransaction(
-      ctx.user,
-      input,
-      sheet,
-    ),
+    await ctx.transactionService.createGroupSheetTransaction(ctx.user, input, sheet),
   );
 };
 
@@ -231,11 +196,7 @@ export const replaceGroupSheetTransaction = async (
   }
 
   return ZCreateSheetTransactionResponse.parse(
-    await ctx.transactionService.replaceGroupSheetTransaction(
-      ctx.user,
-      input,
-      sheet,
-    ),
+    await ctx.transactionService.replaceGroupSheetTransaction(ctx.user, input, sheet),
   );
 };
 
@@ -249,8 +210,7 @@ export const createGroupSheetSettlement = async (
   );
 
   // Unlike for transactions, former members can still settle their balance
-  const participants =
-    await ctx.transactionService.getParticipantSummaries(sheet);
+  const participants = await ctx.transactionService.getParticipantSummaries(sheet);
   const participantIds = new Set(participants.map(({ id }) => id));
 
   if (!participantIds.has(input.fromId) || !participantIds.has(input.toId)) {
@@ -270,10 +230,7 @@ export const deleteTransaction = async (
   input: z.input<typeof ZDeleteTransactionInput>,
 ) => {
   const { sheetId, transactionId } = input;
-  const { sheet } = await ctx.sheetService.ensureSheetMembership(
-    sheetId,
-    ctx.user.id,
-  );
+  const { sheet } = await ctx.sheetService.ensureSheetMembership(sheetId, ctx.user.id);
 
   await ctx.transactionService.deleteTransaction(transactionId, sheet);
   z.void().parse(undefined);
@@ -284,15 +241,9 @@ export const deleteTransactionSchedule = async (
   input: z.input<typeof ZDeleteTransactionScheduleInput>,
 ) => {
   const { sheetId, transactionScheduleId } = input;
-  const { sheet } = await ctx.sheetService.ensureSheetMembership(
-    sheetId,
-    ctx.user.id,
-  );
+  const { sheet } = await ctx.sheetService.ensureSheetMembership(sheetId, ctx.user.id);
 
-  await ctx.transactionService.deleteTransactionSchedule(
-    transactionScheduleId,
-    sheet,
-  );
+  await ctx.transactionService.deleteTransactionSchedule(transactionScheduleId, sheet);
   z.void().parse(undefined);
 };
 
@@ -301,15 +252,9 @@ export const getTransaction = async (
   input: z.input<typeof ZGetTransactionInput>,
 ) => {
   const { sheetId, transactionId } = input;
-  const { sheet } = await ctx.sheetService.ensureSheetMembership(
-    sheetId,
-    ctx.user.id,
-  );
+  const { sheet } = await ctx.sheetService.ensureSheetMembership(sheetId, ctx.user.id);
 
-  const transaction = await ctx.transactionService.getTransaction(
-    transactionId,
-    sheet,
-  );
+  const transaction = await ctx.transactionService.getTransaction(transactionId, sheet);
 
   if (!transaction) {
     throw new AppError({ code: "NOT_FOUND", message: "Transaction not found" });
@@ -337,8 +282,7 @@ export const getTransaction = async (
         sheet,
         sheetType,
         participants: participantBalances,
-        yourBalance: participantBalances.find(({ id }) => id === ctx.user.id)
-          ?.balance,
+        yourBalance: participantBalances.find(({ id }) => id === ctx.user.id)?.balance,
       });
     }
 
@@ -361,59 +305,46 @@ export const getAllUserTransactions = async (
 
   return z.encode(
     ZGetAllUserTransactionsResponse,
-    data.map(
-      ({
-        sheet,
-        originalAmount,
-        originalScale,
-        originalCurrencyCode,
-        ...transaction
-      }) => {
-        const sheetType = sheet.type;
-        const originalMoney =
-          originalAmount != null &&
-          originalScale != null &&
-          originalCurrencyCode != null
-            ? {
-                amount: originalAmount,
-                scale: originalScale,
-                currencyCode: originalCurrencyCode,
-              }
-            : undefined;
+    data.map(({ sheet, originalAmount, originalScale, originalCurrencyCode, ...transaction }) => {
+      const sheetType = sheet.type;
+      const originalMoney =
+        originalAmount != null && originalScale != null && originalCurrencyCode != null
+          ? {
+              amount: originalAmount,
+              scale: originalScale,
+              currencyCode: originalCurrencyCode,
+            }
+          : undefined;
 
-        if (sheetType === "PERSONAL") {
-          return {
-            ...transaction,
-            ...(originalMoney ? { originalMoney } : {}),
-            sheet,
-            sheetType,
-          };
-        }
-
-        const participantBalances = calculateBalances(
-          sheet,
-          transaction.type,
-          transaction.transactionEntries,
-        );
-
+      if (sheetType === "PERSONAL") {
         return {
           ...transaction,
           ...(originalMoney ? { originalMoney } : {}),
           sheet,
           sheetType,
-          participants: participantBalances,
-          yourBalance: participantBalances.find(({ id }) => id === ctx.user.id)
-            ?.balance,
         };
-      },
-    ),
+      }
+
+      const participantBalances = calculateBalances(
+        sheet,
+        transaction.type,
+        transaction.transactionEntries,
+      );
+
+      return {
+        ...transaction,
+        ...(originalMoney ? { originalMoney } : {}),
+        sheet,
+        sheetType,
+        participants: participantBalances,
+        yourBalance: participantBalances.find(({ id }) => id === ctx.user.id)?.balance,
+      };
+    }),
   );
 };
 
 export const getFutureTransactions = async (ctx: AuthenticatedContext) => {
-  const { count, last } = await ctx.transactionService.getFutureTransactions(
-    ctx.user,
-  );
+  const { count, last } = await ctx.transactionService.getFutureTransactions(ctx.user);
 
   return z.encode(ZGetFutureTransactionsResponse, {
     count,
@@ -431,16 +362,13 @@ export const getPersonalSheetTransactions = async (
     ctx.user.id,
   );
 
-  const { transactions, total } =
-    await ctx.transactionService.getPersonalSheetTransactions({
-      personalSheet: sheet,
-      limit,
-    });
+  const { transactions, total } = await ctx.transactionService.getPersonalSheetTransactions({
+    personalSheet: sheet,
+    limit,
+  });
 
   return z.encode(ZGetPersonalSheetTransactionsResponse, {
-    transactions: transactions.map((transaction) =>
-      mapTransaction(transaction, sheet),
-    ),
+    transactions: transactions.map((transaction) => mapTransaction(transaction, sheet)),
     total,
   });
 };
@@ -455,18 +383,15 @@ export const getPersonalSheetTransactionSchedules = async (
     ctx.user.id,
   );
 
-  const transactionSchedules =
-    await ctx.transactionService.getTransactionSchedules({
-      sheetId: sheet.id,
-    });
+  const transactionSchedules = await ctx.transactionService.getTransactionSchedules({
+    sheetId: sheet.id,
+  });
 
   return z.encode(
     z.array(ZTransactionScheduleListItem),
     transactionSchedules.map(({ rruleFreq, amount, scale, ...item }) => ({
       ...item,
-      nextOccurrenceAt: item.nextOccurrenceAt.toZonedDateTimeISO(
-        item.nextOccurrenceTzId,
-      ),
+      nextOccurrenceAt: item.nextOccurrenceAt.toZonedDateTimeISO(item.nextOccurrenceTzId),
       money: {
         amount,
         scale,
@@ -484,16 +409,12 @@ export const getGroupSheetTransactions = async (
   input: z.input<typeof ZGetGroupSheetTransactionsInput>,
 ) => {
   const { groupSheetId, limit } = input;
-  const { sheet } = await ctx.sheetService.ensureGroupSheetMembership(
-    groupSheetId,
-    ctx.user.id,
-  );
+  const { sheet } = await ctx.sheetService.ensureGroupSheetMembership(groupSheetId, ctx.user.id);
 
-  const { transactions, total } =
-    await ctx.transactionService.getGroupSheetTransaction({
-      groupSheet: sheet,
-      limit,
-    });
+  const { transactions, total } = await ctx.transactionService.getGroupSheetTransaction({
+    groupSheet: sheet,
+    limit,
+  });
 
   return z.encode(ZGetGroupSheetTransactionsResponse, {
     transactions: transactions.map((transaction) => {
@@ -506,44 +427,27 @@ export const getGroupSheetTransactions = async (
       return {
         ...mapTransaction(transaction, sheet),
         participants: participantBalances,
-        yourBalance: participantBalances.find(({ id }) => id === ctx.user.id)
-          ?.balance,
+        yourBalance: participantBalances.find(({ id }) => id === ctx.user.id)?.balance,
       };
     }),
     total,
   });
 };
 
-export const getParticipantSummaries = async (
-  ctx: AuthenticatedContext,
-  input: string,
-) => {
-  const { sheet } = await ctx.sheetService.ensureGroupSheetMembership(
-    input,
-    ctx.user.id,
-  );
+export const getParticipantSummaries = async (ctx: AuthenticatedContext, input: string) => {
+  const { sheet } = await ctx.sheetService.ensureGroupSheetMembership(input, ctx.user.id);
 
   const summaries = await ctx.transactionService.getParticipantSummaries(sheet);
 
   return ZTransactionSummaryResponse.parse(
-    summaries.toSorted(
-      (a, b) => Number(b.id === ctx.user.id) - Number(a.id === ctx.user.id),
-    ),
+    summaries.toSorted((a, b) => Number(b.id === ctx.user.id) - Number(a.id === ctx.user.id)),
   );
 };
 
-export const getSimplifiedBalances = async (
-  ctx: AuthenticatedContext,
-  input: string,
-) => {
-  const { sheet } = await ctx.sheetService.ensureGroupSheetMembership(
-    input,
-    ctx.user.id,
-  );
+export const getSimplifiedBalances = async (ctx: AuthenticatedContext, input: string) => {
+  const { sheet } = await ctx.sheetService.ensureGroupSheetMembership(input, ctx.user.id);
 
-  return ZBalanceSimplificationResponse.parse(
-    await ctx.transactionService.simplifyBalances(sheet),
-  );
+  return ZBalanceSimplificationResponse.parse(await ctx.transactionService.simplifyBalances(sheet));
 };
 
 export const getCategories = async (ctx: AuthenticatedContext) => {
@@ -552,9 +456,7 @@ export const getCategories = async (ctx: AuthenticatedContext) => {
     ctx.userService.getCategories(ctx.user),
   ]);
 
-  const emojisById = Object.fromEntries(
-    userCategories.map((c) => [c.id, c.emoji]),
-  );
+  const emojisById = Object.fromEntries(userCategories.map((c) => [c.id, c.emoji]));
 
   return z.array(ZCategoryEmoji).parse(
     allCategoryIds.map((id) => ({
@@ -568,11 +470,7 @@ export const setCategoryEmoji = async (
   ctx: AuthenticatedContext,
   input: z.input<typeof ZCategoryEmoji>,
 ) => {
-  const result = await ctx.userService.setCategoryEmoji(
-    ctx.user,
-    input.id,
-    input.emoji,
-  );
+  const result = await ctx.userService.setCategoryEmoji(ctx.user, input.id, input.emoji);
 
   return ZCategoryEmoji.parse(result);
 };

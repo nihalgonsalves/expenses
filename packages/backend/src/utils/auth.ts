@@ -2,16 +2,8 @@ import { apiKey } from "@better-auth/api-key";
 import { passkey } from "@better-auth/passkey";
 import { prismaAdapter } from "@prisma/orm-better-auth";
 /// <reference types="@simplewebauthn/server" />
-import {
-  betterAuth,
-  type BetterAuthPlugin,
-  type GenericEndpointContext,
-} from "better-auth";
-import {
-  createAuthMiddleware,
-  getSessionFromCtx,
-  isAPIError,
-} from "better-auth/api";
+import { betterAuth, type BetterAuthPlugin, type GenericEndpointContext } from "better-auth";
+import { createAuthMiddleware, getSessionFromCtx, isAPIError } from "better-auth/api";
 import { admin, genericOAuth, emailOTP, testUtils } from "better-auth/plugins";
 
 import { toName } from "@nihalgonsalves/expenses-shared/text";
@@ -31,29 +23,18 @@ export const getBearerApiKey = (headers: Headers) => {
 };
 
 /** Keeps the session that made the request, if it has one */
-const revokeOtherSessions = async (
-  ctx: GenericEndpointContext,
-  userId: string,
-) => {
+const revokeOtherSessions = async (ctx: GenericEndpointContext, userId: string) => {
   const current = await getSessionFromCtx(ctx);
   const sessions = await ctx.context.internalAdapter.listSessions(userId);
 
   await ctx.context.internalAdapter.deleteSessions(
-    sessions
-      .map(({ token }) => token)
-      .filter((token) => token !== current?.session.token),
+    sessions.map(({ token }) => token).filter((token) => token !== current?.session.token),
   );
 };
 
-const CREDENTIAL_REMOVAL_PATHS = new Set([
-  "/passkey/delete-passkey",
-  "/unlink-account",
-]);
+const CREDENTIAL_REMOVAL_PATHS = new Set(["/passkey/delete-passkey", "/unlink-account"]);
 
-export const createAuth = (
-  prismaClient: PrismaClientType,
-  emailWorker: IEmailWorker,
-) =>
+export const createAuth = (prismaClient: PrismaClientType, emailWorker: IEmailWorker) =>
   betterAuth({
     database: prismaAdapter(prismaClient, {
       transaction: true,
@@ -78,9 +59,7 @@ export const createAuth = (
         create: {
           before: async (user: { name?: string; email: string }) => ({
             data: {
-              name:
-                toName(user.name ?? "") ||
-                toName(user.email.replace(/@.*$/, "")),
+              name: toName(user.name ?? "") || toName(user.email.replace(/@.*$/, "")),
             },
           }),
         },
@@ -100,10 +79,7 @@ export const createAuth = (
     },
     hooks: {
       after: createAuthMiddleware(async (ctx) => {
-        if (
-          !CREDENTIAL_REMOVAL_PATHS.has(ctx.path) ||
-          isAPIError(ctx.context.returned)
-        ) {
+        if (!CREDENTIAL_REMOVAL_PATHS.has(ctx.path) || isAPIError(ctx.context.returned)) {
           return;
         }
 

@@ -9,25 +9,14 @@ import {
   ZMoney,
   ZMoneyInput,
 } from "../money.ts";
-import {
-  toDescription,
-  ZCategory,
-  ZCategoryInput,
-  ZDescription,
-  ZName,
-} from "../text.ts";
+import { toDescription, ZCategory, ZCategoryInput, ZDescription, ZName } from "../text.ts";
 
-import {
-  ZCreateGroupSheetTransactionInput,
-  ZFirstOccurrenceAt,
-} from "./transaction.ts";
+import { ZCreateGroupSheetTransactionInput, ZFirstOccurrenceAt } from "./transaction.ts";
 
 const money = { amount: 1_00, scale: 2, currencyCode: "EUR" };
 
-const isValid = (
-  schema: { safeParse: (value: unknown) => { success: boolean } },
-  value: unknown,
-) => schema.safeParse(value).success;
+const isValid = (schema: { safeParse: (value: unknown) => { success: boolean } }, value: unknown) =>
+  schema.safeParse(value).success;
 
 describe("money", () => {
   it.each([
@@ -41,9 +30,7 @@ describe("money", () => {
   });
 
   it("allows the scale of every currency", () => {
-    expect(
-      CURRENCY_CODES.filter((code) => getCurrency(code).exponent > MAX_SCALE),
-    ).toEqual([]);
+    expect(CURRENCY_CODES.filter((code) => getCurrency(code).exponent > MAX_SCALE)).toEqual([]);
   });
 
   it("bounds amounts only for inputs", () => {

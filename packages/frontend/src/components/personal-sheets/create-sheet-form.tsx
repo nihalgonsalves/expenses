@@ -18,21 +18,10 @@ import { useNavigatorOnLine } from "../../state/use-navigator-on-line";
 import { CurrencySelect } from "../form/currency-select";
 import { useDialog } from "../form/responsive-dialog";
 import { Button } from "../ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "../ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Input } from "../ui/input";
 
-export const CreateSheetForm = ({
-  defaultCurrencyCode,
-}: {
-  defaultCurrencyCode: string;
-}) => {
+export const CreateSheetForm = ({ defaultCurrencyCode }: { defaultCurrencyCode: string }) => {
   const dialog = useDialog();
 
   const onLine = useNavigatorOnLine();
@@ -40,9 +29,7 @@ export const CreateSheetForm = ({
   const { data: currencyOptions } = useCurrencyOptions();
 
   const { invalidate } = useQueryClient();
-  const { mutateAsync: createSheet, isPending } = useMutation(
-    sheetMutations.createPersonalSheet(),
-  );
+  const { mutateAsync: createSheet, isPending } = useMutation(sheetMutations.createPersonalSheet());
 
   const form = useForm({
     resolver: zodResolver(ZCreatePersonalSheetInput),
@@ -53,9 +40,7 @@ export const CreateSheetForm = ({
     },
   });
 
-  const onSubmit = async (
-    values: z.infer<typeof ZCreatePersonalSheetInput>,
-  ) => {
+  const onSubmit = async (values: z.infer<typeof ZCreatePersonalSheetInput>) => {
     try {
       const { id } = await createSheet(values);
 
@@ -126,12 +111,7 @@ export const CreateSheetForm = ({
           )}
         />
 
-        <Button
-          className="mt-4 w-full"
-          type="submit"
-          disabled={disabled}
-          isLoading={isPending}
-        >
+        <Button className="mt-4 w-full" type="submit" disabled={disabled} isLoading={isPending}>
           <PlusCircleIcon className="mr-2" /> Create Sheet
         </Button>
       </form>

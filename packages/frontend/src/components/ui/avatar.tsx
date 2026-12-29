@@ -26,18 +26,12 @@ const Avatar = ({
 const AvatarImage = ({ className, ...props }: AvatarPrimitive.Image.Props) => (
   <AvatarPrimitive.Image
     data-slot="avatar-image"
-    className={cn(
-      "aspect-square size-full rounded-full object-cover",
-      className,
-    )}
+    className={cn("aspect-square size-full rounded-full object-cover", className)}
     {...props}
   />
 );
 
-const AvatarFallback = ({
-  className,
-  ...props
-}: AvatarPrimitive.Fallback.Props) => (
+const AvatarFallback = ({ className, ...props }: AvatarPrimitive.Fallback.Props) => (
   <AvatarPrimitive.Fallback
     data-slot="avatar-fallback"
     className={cn(
@@ -84,11 +78,4 @@ const AvatarGroupCount = ({ className, ...props }: ComponentProps<"div">) => (
   />
 );
 
-export {
-  Avatar,
-  AvatarImage,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarGroupCount,
-  AvatarBadge,
-};
+export { Avatar, AvatarImage, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarBadge };

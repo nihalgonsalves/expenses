@@ -9,10 +9,7 @@ import { config } from "../../config.ts";
 
 const { prisma, betterAuth, useProtectedCaller } = getApiCaller();
 const mockServer = setupMockServer();
-const currenciesUrl = new URL(
-  "/v2/currencies",
-  config.FRANKFURTER_BASE_URL,
-).toString();
+const currenciesUrl = new URL("/v2/currencies", config.FRANKFURTER_BASE_URL).toString();
 
 describe("getSupportedCurrencies", () => {
   it("ranks original transaction currencies in PostgreSQL", async () => {
@@ -51,9 +48,7 @@ describe("getSupportedCurrencies", () => {
       ),
     ]);
 
-    await expect(
-      caller.currencyConversion.getSupportedCurrencies(),
-    ).resolves.toEqual({
+    await expect(caller.currencyConversion.getSupportedCurrencies()).resolves.toEqual({
       frequent: ["INR", "EUR", "USD"],
       supported: ["EUR", "INR", "USD"],
     });

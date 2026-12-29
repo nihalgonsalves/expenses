@@ -35,11 +35,7 @@ export const ZUpdateUserInput = z
     newPassword: z.string().optional(),
   })
   .refine((data) => {
-    if (
-      data.password &&
-      data.newPassword &&
-      data.password !== data.newPassword
-    ) {
+    if (data.password && data.newPassword && data.password !== data.newPassword) {
       return true;
     }
 

@@ -19,10 +19,7 @@ const ZNotificationTransaction = z.object({
 
 const ZExpenseNotificationPayload = z.object({
   type: z.literal("EXPENSE"),
-  action: z._default(
-    z.optional(z.enum(["created", "updated", "deleted"])),
-    "created",
-  ),
+  action: z._default(z.optional(z.enum(["created", "updated", "deleted"])), "created"),
   groupSheet: z.object({
     id: z.string().check(z.minLength(1)),
     name: z.string().check(z.minLength(1)),
@@ -34,10 +31,7 @@ const ZExpenseNotificationPayload = z.object({
 
 const ZIncomeNotificationPayload = z.object({
   type: z.literal("INCOME"),
-  action: z._default(
-    z.optional(z.enum(["created", "updated", "deleted"])),
-    "created",
-  ),
+  action: z._default(z.optional(z.enum(["created", "updated", "deleted"])), "created"),
   groupSheet: z.object({
     id: z.string().check(z.minLength(1)),
     name: z.string().check(z.minLength(1)),
@@ -107,9 +101,7 @@ export const ZNotificationSubscription = z.object({
   endpoint: z.string(),
 });
 
-export const ZNotificationSubscriptionsResponse = z.array(
-  ZNotificationSubscription,
-);
+export const ZNotificationSubscriptionsResponse = z.array(ZNotificationSubscription);
 
 export type NotificationSubscriptionUpsertInput = z.infer<
   typeof ZNotificationSubscriptionUpsertInput

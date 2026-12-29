@@ -44,19 +44,11 @@ export const Select = <T extends string | undefined>({
     }}
   >
     <SelectTrigger className="w-full">
-      {value != null ? (
-        <SelectValue />
-      ) : (
-        <SelectValue>{placeholder}</SelectValue>
-      )}
+      {value != null ? <SelectValue /> : <SelectValue>{placeholder}</SelectValue>}
     </SelectTrigger>
     <SelectContent>
       {options.map((opt) => (
-        <SelectItem
-          key={opt.value}
-          value={opt.value}
-          disabled={opt.disabled ?? false}
-        >
+        <SelectItem key={opt.value} value={opt.value} disabled={opt.disabled ?? false}>
           {opt.label}
         </SelectItem>
       ))}

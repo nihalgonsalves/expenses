@@ -12,11 +12,7 @@ import { expect, test } from "../utils/test";
     await expect(page.getByText("Test Sheet")).toBeVisible();
   });
 
-  test(`updates a ${type} sheet  successfully`, async ({
-    page,
-    signIn,
-    backendSheets,
-  }) => {
+  test(`updates a ${type} sheet  successfully`, async ({ page, signIn, backendSheets }) => {
     const user = await signIn();
     await (type === "personal"
       ? backendSheets.createPersonal(user)

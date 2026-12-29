@@ -3,19 +3,11 @@
 import { useMutation } from "@tanstack/react-query";
 import type { Row } from "@tanstack/react-table";
 import { haptics } from "bzzz";
-import {
-  MoreVerticalIcon,
-  PencilIcon,
-  Trash2Icon,
-  TrashIcon,
-} from "lucide-react";
+import { MoreVerticalIcon, PencilIcon, Trash2Icon, TrashIcon } from "lucide-react";
 
 import { currencyConversionQueries } from "../../api/currency-conversion.functions";
 import { useQueryClient } from "../../api/query-client";
-import {
-  transactionMutations,
-  transactionQueries,
-} from "../../api/transaction.functions";
+import { transactionMutations, transactionQueries } from "../../api/transaction.functions";
 import type { ConvertedTransactionWithSheet } from "../../api/use-all-user-transactions";
 import { ConfirmDialog } from "../form/confirm-dialog";
 import { useDialogControls } from "../form/responsive-dialog";
@@ -35,16 +27,12 @@ type DataTableRowActionsProps = {
   row: Row<TransactionTableFeatures, ConvertedTransactionWithSheet>;
 };
 
-const PersonalTransactionDropdownContent = ({
-  row,
-}: DataTableRowActionsProps) => {
+const PersonalTransactionDropdownContent = ({ row }: DataTableRowActionsProps) => {
   const editDialogControls = useDialogControls();
   const deleteDialogControls = useDialogControls();
 
   const { invalidate } = useQueryClient();
-  const { mutateAsync: deleteTransaction } = useMutation(
-    transactionMutations.deleteTransaction(),
-  );
+  const { mutateAsync: deleteTransaction } = useMutation(transactionMutations.deleteTransaction());
 
   const sheetId = row.original.sheet.id;
   const transactionId = row.original.id;
@@ -110,9 +98,7 @@ const GroupTransactionDropdownContent = ({ row }: DataTableRowActionsProps) => {
   const editDialogControls = useDialogControls();
 
   const { invalidate } = useQueryClient();
-  const { mutateAsync: deleteTransaction } = useMutation(
-    transactionMutations.deleteTransaction(),
-  );
+  const { mutateAsync: deleteTransaction } = useMutation(transactionMutations.deleteTransaction());
 
   const sheetId = row.original.sheet.id;
   const transactionId = row.original.id;
@@ -194,12 +180,8 @@ export const DataTableRowActions = ({ row }: DataTableRowActionsProps) => (
           </Button>
         }
       />
-      {row.original.sheetType === "PERSONAL" && (
-        <PersonalTransactionDropdownContent row={row} />
-      )}
-      {row.original.sheetType === "GROUP" && (
-        <GroupTransactionDropdownContent row={row} />
-      )}
+      {row.original.sheetType === "PERSONAL" && <PersonalTransactionDropdownContent row={row} />}
+      {row.original.sheetType === "GROUP" && <GroupTransactionDropdownContent row={row} />}
     </DropdownMenu>
   </div>
 );

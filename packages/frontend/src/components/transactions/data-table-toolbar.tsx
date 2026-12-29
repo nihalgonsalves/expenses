@@ -15,11 +15,7 @@ import { transactionQueries } from "../../api/transaction.functions";
 import { useBreakpoint } from "../../utils/hooks/use-breakpoint";
 import { CategoryIcon } from "../category-avatar";
 import { Button } from "../ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "../ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
 import { DataTableViewOptions } from "../ui/data-table-view-options";
 import { DateRangePicker } from "../ui/date-range-picker";
 import { Input } from "../ui/input";
@@ -43,16 +39,12 @@ export const DataTableToolbar = <TData extends RowData>({
   // TODO: make these part of the filters, encapsulate reset / default date logic
   const [hasCustomDateRange, setHasCustomDateRange] = useState(false);
 
-  const { data: sheets } = useQuery(
-    sheetQueries.mySheets.queryOptions({ includeArchived: false }),
-  );
+  const { data: sheets } = useQuery(sheetQueries.mySheets.queryOptions({ includeArchived: false }));
   const { data: futureTransactions } = useQuery(
     transactionQueries.futureTransactions.queryOptions(),
   );
 
-  const { data: categories } = useQuery(
-    transactionQueries.categories.queryOptions(),
-  );
+  const { data: categories } = useQuery(transactionQueries.categories.queryOptions());
 
   const typeColumn = table.getColumn("type");
   const sheetColumn = table.getColumn("sheetId");
@@ -103,9 +95,7 @@ export const DataTableToolbar = <TData extends RowData>({
                   placeholder="Filter description…"
                   value={z.string().optional().parse(descriptionFilter) ?? ""}
                   onChange={(event) =>
-                    table
-                      .getColumn("description")
-                      ?.setFilterValue(event.target.value)
+                    table.getColumn("description")?.setFilterValue(event.target.value)
                   }
                   className="h-8 lg:w-[150px] xl:w-[250px]"
                 />
@@ -179,33 +169,25 @@ export const DataTableToolbar = <TData extends RowData>({
               </CollapsibleContent>
             </Collapsible>
 
-            {futureTransactions?.count != null &&
-              futureTransactions.count > 0 && (
-                <Button
-                  onClick={() => {
-                    setHasCustomDateRange(true);
-                    setDateRange({
-                      from: new Date(),
-                      to: futureTransactions.last
-                        ? new Date(
-                            Temporal.Instant.from(futureTransactions.last)
-                              .epochMilliseconds,
-                          )
-                        : undefined,
-                    });
-                  }}
-                  variant="outline"
-                  className="border-primary h-8 justify-start lg:justify-center"
-                >
-                  <CalendarClockIcon className="mr-0.5 size-[1em]" />
-                  {futureTransactions.count} upcoming{" "}
-                  {pluralise(
-                    futureTransactions.count,
-                    "transaction",
-                    "transactions",
-                  )}
-                </Button>
-              )}
+            {futureTransactions?.count != null && futureTransactions.count > 0 && (
+              <Button
+                onClick={() => {
+                  setHasCustomDateRange(true);
+                  setDateRange({
+                    from: new Date(),
+                    to: futureTransactions.last
+                      ? new Date(Temporal.Instant.from(futureTransactions.last).epochMilliseconds)
+                      : undefined,
+                  });
+                }}
+                variant="outline"
+                className="border-primary h-8 justify-start lg:justify-center"
+              >
+                <CalendarClockIcon className="mr-0.5 size-[1em]" />
+                {futureTransactions.count} upcoming{" "}
+                {pluralise(futureTransactions.count, "transaction", "transactions")}
+              </Button>
+            )}
           </div>
         );
       }}

@@ -11,10 +11,7 @@ import { MotionConfig } from "motion/react";
 import { useEffect } from "react";
 import installTrustedTypes from "virtual:install-trusted-types";
 
-import {
-  THEME_DEFAULT,
-  ZTheme,
-} from "@nihalgonsalves/expenses-shared/types/theme";
+import { THEME_DEFAULT, ZTheme } from "@nihalgonsalves/expenses-shared/types/theme";
 
 import { PWAInstall } from "#/components/pwa-install";
 
@@ -29,11 +26,7 @@ import { Toaster } from "../components/ui/toaster";
 import { config } from "../config";
 import mainCss from "../main.css?url";
 import { useSwUpdateCheck } from "../register-sw";
-import {
-  getThemeModeAttribute,
-  getThemePreference,
-  useThemeSync,
-} from "../state/theme";
+import { getThemeModeAttribute, getThemePreference, useThemeSync } from "../state/theme";
 
 const GlobalHookContainer = () => {
   useSwUpdateCheck();
@@ -56,9 +49,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   beforeLoad: async ({ context: { queryClient } }) => {
     const user = queryClient.query(userApi.me.queryOptions()).catch(() => null);
 
-    const configResult = queryClient
-      .query(appConfigQueryOptions())
-      .catch(() => null);
+    const configResult = queryClient.query(appConfigQueryOptions()).catch(() => null);
 
     const resolvedUser = await user;
 
@@ -91,8 +82,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       },
       {
         name: "color-scheme",
-        content:
-          getThemeModeAttribute(match.context.themePreference) ?? "light dark",
+        content: getThemeModeAttribute(match.context.themePreference) ?? "light dark",
       },
       { name: "theme-color", content: "hsl(201, 100%, 46%)" },
     ],
@@ -142,11 +132,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   const parsedTheme = ZTheme.catch(THEME_DEFAULT).parse(user?.theme);
 
   return (
-    <html
-      lang="en"
-      data-theme={parsedTheme}
-      data-mode={getThemeModeAttribute(themePreference)}
-    >
+    <html lang="en" data-theme={parsedTheme} data-mode={getThemeModeAttribute(themePreference)}>
       <head>
         {/* First: inline scripts run before the (async) module entry, so the
             Trusted Types default policy exists before any app code runs */}

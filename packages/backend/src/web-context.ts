@@ -16,13 +16,9 @@ export const backendWebApp = await (async () => {
 
 export const getBackendWebApp = async () => backendWebApp;
 
-export const closeBackendWebApp = async () =>
-  closeBackendRuntime(backendWebApp.runtime);
+export const closeBackendWebApp = async () => closeBackendRuntime(backendWebApp.runtime);
 
-export const getBackendWebContext = async (
-  request: Request,
-  responseHeaders = new Headers(),
-) => {
+export const getBackendWebContext = async (request: Request, responseHeaders = new Headers()) => {
   const app = await getBackendWebApp();
   const context = await app.createContext({
     req: request,

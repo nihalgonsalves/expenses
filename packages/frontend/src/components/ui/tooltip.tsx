@@ -6,15 +6,8 @@ import { useAtomValue } from "jotai";
 import { cn } from "#/components/ui/utils";
 import { tooltipPortalRootElementAtom } from "#/state/portals";
 
-const TooltipProvider = ({
-  delay = 0,
-  ...props
-}: TooltipPrimitive.Provider.Props) => (
-  <TooltipPrimitive.Provider
-    data-slot="tooltip-provider"
-    delay={delay}
-    {...props}
-  />
+const TooltipProvider = ({ delay = 0, ...props }: TooltipPrimitive.Provider.Props) => (
+  <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />
 );
 
 const Tooltip = ({ ...props }: TooltipPrimitive.Root.Props) => (
@@ -36,10 +29,7 @@ const TooltipContent = ({
   children,
   ...props
 }: TooltipPrimitive.Popup.Props &
-  Pick<
-    TooltipPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
-  >) => {
+  Pick<TooltipPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) => {
   const container = useAtomValue(tooltipPortalRootElementAtom);
 
   return (

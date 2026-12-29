@@ -6,13 +6,7 @@ import { toast } from "sonner";
 import { authClient } from "#/utils/auth.js";
 
 import { Button } from "../ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../ui/card";
 
 const LIST_PASSKEYS_KEY = ["list-passkeys"] as const;
 const LIST_ACCOUNTS_KEY = ["list-accounts"] as const;
@@ -37,14 +31,12 @@ const PasskeysCard = () => {
   } = useMutation({
     mutationFn: async (id: string) => {
       const result = await authClient.passkey.deletePasskey({ id });
-      if (result.error)
-        throw new Error(result.error.message ?? "Failed to delete passkey");
+      if (result.error) throw new Error(result.error.message ?? "Failed to delete passkey");
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: LIST_PASSKEYS_KEY });
     },
-    onError: (e: Error) =>
-      toast.error(`Failed to delete passkey: ${e.message}`),
+    onError: (e: Error) => toast.error(`Failed to delete passkey: ${e.message}`),
   });
 
   const handleAddPasskey = async () => {
@@ -74,9 +66,7 @@ const PasskeysCard = () => {
           {passkeys.map((passkey) => (
             <div key={passkey.id} className="flex items-center gap-2">
               <FingerprintIcon className="size-4 shrink-0" />
-              <span className="text-sm">
-                {new Date(passkey.createdAt).toLocaleString()}
-              </span>
+              <span className="text-sm">{new Date(passkey.createdAt).toLocaleString()}</span>
               <div className="grow" />
               <Button
                 size="sm"
@@ -92,10 +82,7 @@ const PasskeysCard = () => {
         </CardContent>
       )}
       <CardFooter>
-        <Button
-          onClick={() => void handleAddPasskey()}
-          isLoading={addingPasskey}
-        >
+        <Button onClick={() => void handleAddPasskey()} isLoading={addingPasskey}>
           Add Passkey
         </Button>
       </CardFooter>
@@ -123,15 +110,9 @@ const ProvidersCard = ({ providers }: { providers: OAuthProvider[] }) => {
     variables: unlinkingVars,
     isPending: isUnlinking,
   } = useMutation({
-    mutationFn: async ({
-      accountId,
-    }: {
-      accountId: string;
-      providerId: string;
-    }) => {
+    mutationFn: async ({ accountId }: { accountId: string; providerId: string }) => {
       const result = await authClient.unlinkAccount({ accountId });
-      if (result.error)
-        throw new Error(result.error.message ?? "Failed to unlink account");
+      if (result.error) throw new Error(result.error.message ?? "Failed to unlink account");
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: LIST_ACCOUNTS_KEY });
@@ -168,9 +149,7 @@ const ProvidersCard = ({ providers }: { providers: OAuthProvider[] }) => {
                 <Button
                   size="sm"
                   variant="outline"
-                  isLoading={
-                    isUnlinking && unlinkingVars.providerId === provider
-                  }
+                  isLoading={isUnlinking && unlinkingVars.providerId === provider}
                   onClick={() =>
                     void unlinkAccount({
                       accountId: account.id,

@@ -1,24 +1,13 @@
-import {
-  type Dinero,
-  add as dineroAdd,
-  dinero,
-  toSnapshot,
-  equal,
-  compare,
-} from "dinero.js";
+import { type Dinero, add as dineroAdd, dinero, toSnapshot, equal, compare } from "dinero.js";
 import * as Currencies from "dinero.js/currencies";
 import { z } from "zod";
 
 // hack: avoid ESM/CJS compat things such as `default` and `module.exports`
-export const CURRENCY_CODES = Object.keys(Currencies).filter(
-  (code) => code.length === 3,
-);
+export const CURRENCY_CODES = Object.keys(Currencies).filter((code) => code.length === 3);
 
-export const ZCurrencyCode = z
-  .string()
-  .refine((code) => CURRENCY_CODES.includes(code), {
-    error: "Currency must be a supported ISO 4217 code",
-  });
+export const ZCurrencyCode = z.string().refine((code) => CURRENCY_CODES.includes(code), {
+  error: "Currency must be a supported ISO 4217 code",
+});
 
 // The highest exponent of any currency in dinero.js
 export const MAX_SCALE = 4;
@@ -90,8 +79,7 @@ export const sumMoneyOrUndefined = ([firstValue, ...otherValues]: Money[]) => {
 export const sumMoney = (values: Money[], currencyCode: string): Money =>
   sumMoneyOrUndefined(values) ?? zeroMoney(currencyCode);
 
-export const equalMoney = (a: Money, b: Money) =>
-  equal(moneyToDinero(a), moneyToDinero(b));
+export const equalMoney = (a: Money, b: Money) => equal(moneyToDinero(a), moneyToDinero(b));
 
 export const negateMoney = ({ amount, scale, currencyCode }: Money): Money => ({
   amount: amount === 0 ? amount : -amount,
@@ -99,5 +87,4 @@ export const negateMoney = ({ amount, scale, currencyCode }: Money): Money => ({
   currencyCode,
 });
 
-export const compareMoney = (a: Money, b: Money) =>
-  compare(moneyToDinero(a), moneyToDinero(b));
+export const compareMoney = (a: Money, b: Money) => compare(moneyToDinero(a), moneyToDinero(b));

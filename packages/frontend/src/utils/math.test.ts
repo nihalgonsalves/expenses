@@ -4,15 +4,11 @@ import { allocateByCount, largestRemainderRound, sumToPrecision } from "./math";
 
 describe("largestRemainderRounder", () => {
   it("rounds numbers to the nearest value with 2 decimals", () => {
-    expect(largestRemainderRound([33.33, 33.33, 33.33], 100)).toStrictEqual([
-      33.34, 33.33, 33.33,
-    ]);
+    expect(largestRemainderRound([33.33, 33.33, 33.33], 100)).toStrictEqual([33.34, 33.33, 33.33]);
   });
 
   it("rounds numbers to the nearest integer", () => {
-    expect(largestRemainderRound([33.33, 33.33, 33.33], 100, 0)).toStrictEqual([
-      34, 33, 33,
-    ]);
+    expect(largestRemainderRound([33.33, 33.33, 33.33], 100, 0)).toStrictEqual([34, 33, 33]);
   });
 });
 

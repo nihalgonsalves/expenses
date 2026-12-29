@@ -9,23 +9,13 @@ import type { User } from "@nihalgonsalves/expenses-shared/types/user";
 
 import { currencyConversionQueries } from "../../api/currency-conversion.functions";
 import { useQueryClient } from "../../api/query-client";
-import {
-  transactionMutations,
-  transactionQueries,
-} from "../../api/transaction.functions";
+import { transactionMutations, transactionQueries } from "../../api/transaction.functions";
 import { useNavigatorOnLine } from "../../state/use-navigator-on-line";
 import { toMoneyValues } from "../../utils/money";
 import { MoneyField } from "../form/money-field";
 import { useDialog } from "../form/responsive-dialog";
 import { Button } from "../ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "../ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 
 import { ParticipantSelect } from "./participant-select";
 
@@ -63,10 +53,7 @@ export const SettlementForm = ({
   );
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    const [, moneySnapshot] = toMoneyValues(
-      values.amount,
-      groupSheet.currencyCode,
-    );
+    const [, moneySnapshot] = toMoneyValues(values.amount, groupSheet.currencyCode);
 
     await createGroupSheetSettlement({
       ...values,
@@ -118,11 +105,7 @@ export const SettlementForm = ({
             <FormItem className="flex flex-col">
               <FormLabel>From</FormLabel>
               <FormControl>
-                <ParticipantSelect
-                  groupSheet={groupSheet}
-                  {...field}
-                  onValueChange={onChange}
-                />
+                <ParticipantSelect groupSheet={groupSheet} {...field} onValueChange={onChange} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -136,23 +119,14 @@ export const SettlementForm = ({
             <FormItem className="flex flex-col">
               <FormLabel>To</FormLabel>
               <FormControl>
-                <ParticipantSelect
-                  groupSheet={groupSheet}
-                  {...field}
-                  onValueChange={onChange}
-                />
+                <ParticipantSelect groupSheet={groupSheet} {...field} onValueChange={onChange} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
 
-        <Button
-          className="w-full"
-          type="submit"
-          disabled={disabled}
-          isLoading={isPending}
-        >
+        <Button className="w-full" type="submit" disabled={disabled} isLoading={isPending}>
           Log Settlement
         </Button>
       </form>

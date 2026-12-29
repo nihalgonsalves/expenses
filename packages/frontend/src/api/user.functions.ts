@@ -34,9 +34,7 @@ export const anonymizeCurrentUser = createServerFn({ method: "POST" })
 export const updateCurrentUserTheme = createServerFn({ method: "POST" })
   .middleware([requiredServerContextMiddleware])
   .validator(ZTheme)
-  .handler(async ({ context, data }) =>
-    backendUserApi.updateTheme(context, data),
-  );
+  .handler(async ({ context, data }) => backendUserApi.updateTheme(context, data));
 
 export const getCategoryGroups = createServerFn({ method: "GET" })
   .middleware([requiredServerContextMiddleware])
@@ -45,23 +43,17 @@ export const getCategoryGroups = createServerFn({ method: "GET" })
 export const createCategoryGroup = createServerFn({ method: "POST" })
   .middleware([requiredServerContextMiddleware])
   .validator(ZCreateCategoryGroupInput)
-  .handler(async ({ context, data }) =>
-    backendUserApi.createCategoryGroup(context, data),
-  );
+  .handler(async ({ context, data }) => backendUserApi.createCategoryGroup(context, data));
 
 export const updateCategoryGroup = createServerFn({ method: "POST" })
   .middleware([requiredServerContextMiddleware])
   .validator(ZUpdateCategoryGroupInput)
-  .handler(async ({ context, data }) =>
-    backendUserApi.updateCategoryGroup(context, data),
-  );
+  .handler(async ({ context, data }) => backendUserApi.updateCategoryGroup(context, data));
 
 export const deleteCategoryGroup = createServerFn({ method: "POST" })
   .middleware([requiredServerContextMiddleware])
   .validator(z.string().min(1))
-  .handler(async ({ context, data }) =>
-    backendUserApi.deleteCategoryGroup(context, data),
-  );
+  .handler(async ({ context, data }) => backendUserApi.deleteCategoryGroup(context, data));
 
 const currentUserQueryKey = () => ["user", "me"] as const;
 const categoryGroupsQueryKey = () => ["category-groups"] as const;

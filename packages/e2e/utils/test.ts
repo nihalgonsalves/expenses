@@ -81,9 +81,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
 
     await context.addInitScript(() => {
       window.addEventListener("beforeunload", () => {
-        globalThis.collectIstanbulCoverage(
-          JSON.stringify(globalThis.__coverage__),
-        );
+        globalThis.collectIstanbulCoverage(JSON.stringify(globalThis.__coverage__));
       });
     });
 
@@ -91,28 +89,20 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       recursive: true,
     });
 
-    await context.exposeFunction(
-      "collectIstanbulCoverage",
-      async (coverageJSON: string) => {
-        if (coverageJSON)
-          await fs.writeFile(
-            new URL(
-              `../coverage/playwright_coverage_${randomUUID()}.json`,
-              import.meta.url,
-            ),
-            coverageJSON,
-          );
-      },
-    );
+    await context.exposeFunction("collectIstanbulCoverage", async (coverageJSON: string) => {
+      if (coverageJSON)
+        await fs.writeFile(
+          new URL(`../coverage/playwright_coverage_${randomUUID()}.json`, import.meta.url),
+          coverageJSON,
+        );
+    });
 
     await use(context);
 
     await Promise.all(
       context.pages().map(async (page) =>
         page.evaluate(async () => {
-          globalThis.collectIstanbulCoverage(
-            JSON.stringify(globalThis.__coverage__),
-          );
+          globalThis.collectIstanbulCoverage(JSON.stringify(globalThis.__coverage__));
         }),
       ),
     );

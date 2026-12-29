@@ -1,8 +1,7 @@
 export const DEFAULT_LOCALE = "en-US";
 
 export const getUserLanguage = () => {
-  const locale =
-    globalThis.navigator.languages[0] || navigator.language || DEFAULT_LOCALE;
+  const locale = globalThis.navigator.languages[0] || navigator.language || DEFAULT_LOCALE;
 
   try {
     // https://github.com/microsoft/playwright/issues/34046

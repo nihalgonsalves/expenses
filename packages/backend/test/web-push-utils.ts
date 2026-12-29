@@ -26,9 +26,7 @@ export type FakeNotificationItem = {
 export class FakeNotificationDispatchService implements INotificationDispatchWorker {
   public messages: FakeNotificationItem[] = [];
 
-  async sendNotifications(
-    messagesByUserId: Record<string, NotificationPayload>,
-  ) {
+  async sendNotifications(messagesByUserId: Record<string, NotificationPayload>) {
     this.messages.push(
       ...Object.entries(messagesByUserId).map(([userId, payload]) => ({
         userId,

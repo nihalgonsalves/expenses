@@ -2,12 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { Button } from "./button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "./tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 
 const meta: Meta<typeof Tooltip> = {
   component: Tooltip,
@@ -26,9 +21,7 @@ const meta: Meta<typeof Tooltip> = {
     await userEvent.hover(canvas.getByRole("button"));
 
     await waitFor(async () => {
-      await expect(
-        within(canvas.getByRole("tooltip")).getByText("Add to library"),
-      ).toBeVisible();
+      await expect(within(canvas.getByRole("tooltip")).getByText("Add to library")).toBeVisible();
     });
   },
 };

@@ -13,9 +13,7 @@ import { useCurrentUser } from "./user.functions";
 
 export const getTransactionDrafts = createServerFn({ method: "GET" })
   .middleware([requiredServerContextMiddleware])
-  .handler(async ({ context }) =>
-    backendTransactionDraftApi.getTransactionDrafts(context),
-  );
+  .handler(async ({ context }) => backendTransactionDraftApi.getTransactionDrafts(context));
 
 export const deleteTransactionDraft = createServerFn({ method: "POST" })
   .middleware([requiredServerContextMiddleware])
@@ -25,8 +23,7 @@ export const deleteTransactionDraft = createServerFn({ method: "POST" })
   );
 
 const transactionDraftQueryKeyPrefix = ["transaction-draft"] as const;
-const draftsQueryKey = () =>
-  [...transactionDraftQueryKeyPrefix, "drafts"] as const;
+const draftsQueryKey = () => [...transactionDraftQueryKeyPrefix, "drafts"] as const;
 
 const draftsQueryOptions = () =>
   queryOptions({
@@ -44,8 +41,7 @@ export const transactionDraftQueries = {
 export const transactionDraftMutations = {
   deleteTransactionDraft: () =>
     mutationOptions({
-      mutationFn: async (data: DeleteTransactionDraftInput) =>
-        deleteTransactionDraft({ data }),
+      mutationFn: async (data: DeleteTransactionDraftInput) => deleteTransactionDraft({ data }),
     }),
 };
 

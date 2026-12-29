@@ -28,8 +28,8 @@ const Template = ({
       <AlertDialogHeader>
         <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
         <AlertDialogDescription>
-          This action cannot be undone. This will permanently delete your
-          account and remove your data from our servers.
+          This action cannot be undone. This will permanently delete your account and remove your
+          data from our servers.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
@@ -51,9 +51,7 @@ const meta: Meta<typeof Template> = {
 
     await waitFor(async () => {
       await expect(
-        within(screen.getByRole("alertdialog")).getByText(
-          "Are you absolutely sure?",
-        ),
+        within(screen.getByRole("alertdialog")).getByText("Are you absolutely sure?"),
       ).toBeVisible();
     });
   },

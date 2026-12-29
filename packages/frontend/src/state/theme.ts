@@ -10,11 +10,7 @@ import { useAtomValue } from "jotai";
 import { useEffect } from "react";
 import { z } from "zod";
 
-import {
-  type Theme,
-  THEME_DEFAULT,
-  ZTheme,
-} from "@nihalgonsalves/expenses-shared/types/theme";
+import { type Theme, THEME_DEFAULT, ZTheme } from "@nihalgonsalves/expenses-shared/types/theme";
 
 import { useInvalidateRouter } from "#/api/use-invalidate-router";
 
@@ -58,9 +54,8 @@ export const useThemePreference = () => {
       await cookieStore.set({
         name: THEME_PREFERENCE_COOKIE,
         value,
-        expires: Temporal.Now.zonedDateTimeISO().add(
-          THEME_PREFERENCE_COOKIE_MAX_AGE,
-        ).epochMilliseconds,
+        expires: Temporal.Now.zonedDateTimeISO().add(THEME_PREFERENCE_COOKIE_MAX_AGE)
+          .epochMilliseconds,
         // for cross-site navigations
         sameSite: "lax",
       });
@@ -75,9 +70,7 @@ export const useTheme = () => {
   const invalidateRouter = useInvalidateRouter();
 
   const me = useCurrentUser();
-  const { mutateAsync: updateTheme } = useMutation(
-    userApi.theme.mutationOptions(),
-  );
+  const { mutateAsync: updateTheme } = useMutation(userApi.theme.mutationOptions());
 
   const parsedTheme = ZTheme.safeParse(me?.theme);
 
@@ -94,9 +87,7 @@ export const useTheme = () => {
 };
 
 const setMetaThemeColor = (color: string) => {
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", color);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
 };
 
 const syncMetaThemeColor = (shouldDarken: boolean) => {
@@ -106,9 +97,7 @@ const syncMetaThemeColor = (shouldDarken: boolean) => {
 
   // fallback on load
   setMetaThemeColor(
-    window
-      .getComputedStyle(document.documentElement)
-      .getPropertyValue("--primary"),
+    window.getComputedStyle(document.documentElement).getPropertyValue("--primary"),
   );
 
   const header = document.getElementsByTagName("header").item(0);
@@ -147,11 +136,7 @@ const useThemePreferenceCrossTabSync = () => {
     cookieStore.addEventListener(
       "change",
       ({ changed, deleted }) => {
-        if (
-          [...changed, ...deleted].some(
-            (c) => c.name === THEME_PREFERENCE_COOKIE,
-          )
-        ) {
+        if ([...changed, ...deleted].some((c) => c.name === THEME_PREFERENCE_COOKIE)) {
           void router.invalidate();
         }
       },
@@ -177,12 +162,5 @@ export const useThemeSync = () => {
 
   useEffect(() => {
     syncMetaThemeColor(dialog.isOpen);
-  }, [
-    themePreference,
-    theme,
-    systemDarkMode,
-    dialog.isOpen,
-    navigatorOnLine,
-    isOldData,
-  ]);
+  }, [themePreference, theme, systemDarkMode, dialog.isOpen, navigatorOnLine, isOldData]);
 };

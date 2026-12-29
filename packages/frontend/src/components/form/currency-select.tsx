@@ -55,9 +55,7 @@ const CurrencyOption = ({ code }: { code: string }) => {
       <span className="min-w-0">
         <span className="flex items-baseline gap-1.5 font-medium">
           <span>{code}</span>
-          {symbol !== code && (
-            <span className="text-muted-foreground font-normal">{symbol}</span>
-          )}
+          {symbol !== code && <span className="text-muted-foreground font-normal">{symbol}</span>}
         </span>
         <span className="text-muted-foreground block text-xs leading-tight whitespace-normal">
           {name}
@@ -79,9 +77,7 @@ export const CurrencySelect = ({
   const frequentSet = new Set(frequent);
   const remaining = options.filter((code) => !frequentSet.has(code));
   const groups: CurrencyGroup[] = [
-    ...(frequent.length > 0
-      ? [{ label: "Frequently used", items: frequent }]
-      : []),
+    ...(frequent.length > 0 ? [{ label: "Frequently used", items: frequent }] : []),
     { label: "All currencies", items: remaining },
   ];
 
@@ -102,12 +98,7 @@ export const CurrencySelect = ({
         return symbol === code ? code : `${code} · ${symbol}`;
       }}
     >
-      <ComboboxInput
-        placeholder="e.g. EUR"
-        ref={ref}
-        selectOnFocus
-        {...controllerProps}
-      />
+      <ComboboxInput placeholder="e.g. EUR" ref={ref} selectOnFocus {...controllerProps} />
 
       <ComboboxContent>
         <ComboboxEmpty>No currency codes found.</ComboboxEmpty>

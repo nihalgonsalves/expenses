@@ -2,9 +2,7 @@
 import * as Sentry from "@sentry/tanstackstart-react";
 
 Sentry.init({
-  ...(process.env["VITE_SENTRY_DSN"]
-    ? { dsn: process.env["VITE_SENTRY_DSN"] }
-    : {}),
+  ...(process.env["VITE_SENTRY_DSN"] ? { dsn: process.env["VITE_SENTRY_DSN"] } : {}),
   release: process.env["VITE_GIT_COMMIT_SHA"],
   // Same default as VITE_ENV_NAME in src/config.ts
   environment: process.env["VITE_ENV_NAME"] ?? "development",

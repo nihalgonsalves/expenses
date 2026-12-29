@@ -4,33 +4,17 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
 
-import {
-  ZUpdateSheetInput,
-  type Sheet,
-} from "@nihalgonsalves/expenses-shared/types/sheet";
+import { ZUpdateSheetInput, type Sheet } from "@nihalgonsalves/expenses-shared/types/sheet";
 
 import { useQueryClient } from "../../api/query-client";
 import { sheetMutations, sheetQueries } from "../../api/sheet.functions";
 import { Button } from "../ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "../ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Input } from "../ui/input";
 
-export const PersonalSheetFormSection = ({
-  personalSheet,
-}: {
-  personalSheet: Sheet;
-}) => {
+export const PersonalSheetFormSection = ({ personalSheet }: { personalSheet: Sheet }) => {
   const { invalidate } = useQueryClient();
-  const { mutateAsync: updateSheet } = useMutation(
-    sheetMutations.updateSheet(),
-  );
+  const { mutateAsync: updateSheet } = useMutation(sheetMutations.updateSheet());
 
   const form = useForm({
     resolver: zodResolver(ZUpdateSheetInput),

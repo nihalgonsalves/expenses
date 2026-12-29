@@ -14,9 +14,7 @@ import type { IEmailWorker } from "../email/email-worker.ts";
 
 import { UserServiceError } from "./utils.ts";
 
-type UserServiceDb = DbWithModels<
-  "User" | "Account" | "Sheet" | "Category" | "CategoryGroup"
-> &
+type UserServiceDb = DbWithModels<"User" | "Account" | "Sheet" | "Category" | "CategoryGroup"> &
   Pick<PrismaClientType, "transaction">;
 
 export class UserService {
@@ -157,9 +155,7 @@ export class UserService {
 
   private categoryGroupsOverlapping(categories: string[]) {
     return this.prismaClient.orm.public.CategoryGroup.where((c, { fns }) =>
-      fns.raw`${c.categories} && ${textArrayParam(categories)}::text[]`.returns(
-        "pg/bool@1",
-      ),
+      fns.raw`${c.categories} && ${textArrayParam(categories)}::text[]`.returns("pg/bool@1"),
     );
   }
 
@@ -173,9 +169,7 @@ export class UserService {
     const assignedGroup = await this.categoryGroupsOverlapping(categories)
       .where({ userId })
       .with((q) =>
-        categoryGroupId !== undefined
-          ? q.where((c) => c.id.neq(categoryGroupId))
-          : undefined,
+        categoryGroupId !== undefined ? q.where((c) => c.id.neq(categoryGroupId)) : undefined,
       )
       .select("name")
       .first();
@@ -199,19 +193,14 @@ export class UserService {
   }
 
   async updateCategoryGroup(user: User, input: UpdateCategoryGroupInput) {
-    await this.ensureCategoriesAreUnassigned(
-      user.id,
-      input.categories,
-      input.id,
-    );
+    await this.ensureCategoriesAreUnassigned(user.id, input.categories, input.id);
 
-    const categoryGroup =
-      await this.prismaClient.orm.public.CategoryGroup.where({
-        id: input.id,
-        userId: user.id,
-      })
-        .select("id")
-        .first();
+    const categoryGroup = await this.prismaClient.orm.public.CategoryGroup.where({
+      id: input.id,
+      userId: user.id,
+    })
+      .select("id")
+      .first();
 
     if (!categoryGroup) {
       throw new UserServiceError({
@@ -241,8 +230,7 @@ export class UserService {
     if (!user) return null;
 
     const isBanned =
-      user.banned === true &&
-      (user.banExpires === null || user.banExpires.valueOf() > Date.now());
+      user.banned === true && (user.banExpires === null || user.banExpires.valueOf() > Date.now());
 
     return isBanned ? null : user;
   }

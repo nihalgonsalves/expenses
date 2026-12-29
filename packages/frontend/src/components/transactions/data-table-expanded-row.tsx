@@ -34,10 +34,7 @@ const GroupTransactionContent = ({
                   <>
                     {transaction.type === "EXPENSE" ? " paid " : " received "}
                     <Badge>
-                      <CurrencySpan
-                        money={balance.actual}
-                        signDisplay="never"
-                      />
+                      <CurrencySpan money={balance.actual} signDisplay="never" />
                     </Badge>
                   </>
                 )}

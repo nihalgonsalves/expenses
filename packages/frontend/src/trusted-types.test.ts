@@ -23,21 +23,15 @@ describe("allowHTML", () => {
 
 describe("allowScriptURL", () => {
   it.each([
-    [
-      "/assets/worker-bundler-abc.js",
-      "https://expenses.example/assets/worker-bundler-abc.js",
-    ],
+    ["/assets/worker-bundler-abc.js", "https://expenses.example/assets/worker-bundler-abc.js"],
     [
       "https://expenses.example/assets/index-abc.js",
       "https://expenses.example/assets/index-abc.js",
     ],
     ["/sw.js", "https://expenses.example/sw.js"],
-  ])(
-    "allows same-origin assets and the service worker: %j",
-    (url, expected) => {
-      expect(allowScriptURL(url, BASE, false)).toBe(expected);
-    },
-  );
+  ])("allows same-origin assets and the service worker: %j", (url, expected) => {
+    expect(allowScriptURL(url, BASE, false)).toBe(expected);
+  });
 
   it.each([
     "/api/user",

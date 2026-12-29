@@ -32,10 +32,7 @@ export const ParticipantSelect = ({
 }: ParticipantSelectProps) => {
   const options = groupSheet.participants.map((participant) => participant.id);
   const labelById = new Map(
-    groupSheet.participants.map((participant) => [
-      participant.id,
-      participant.name,
-    ]),
+    groupSheet.participants.map((participant) => [participant.id, participant.name]),
   );
 
   return (
@@ -45,18 +42,10 @@ export const ParticipantSelect = ({
       onValueChange={onValueChange}
       itemToStringLabel={(item) => labelById.get(item) ?? item}
       filter={(item, query) =>
-        labelById
-          .get(item)
-          ?.toLocaleLowerCase()
-          .includes(query.toLocaleLowerCase()) ?? false
+        labelById.get(item)?.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ?? false
       }
     >
-      <ComboboxInput
-        id={id}
-        placeholder="Please select…"
-        ref={ref}
-        {...controllerProps}
-      />
+      <ComboboxInput id={id} placeholder="Please select…" ref={ref} {...controllerProps} />
 
       <ComboboxContent>
         <ComboboxEmpty>No participants found.</ComboboxEmpty>

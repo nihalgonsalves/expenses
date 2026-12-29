@@ -1,16 +1,9 @@
-import {
-  ClientOnly,
-  createFileRoute,
-  useNavigate,
-} from "@tanstack/react-router";
+import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { useAllUserTransactions } from "../../api/use-all-user-transactions";
 import { QuickCreateTransactionFAB } from "../../components/expenses/quick-create-transaction-fab";
 import { columns } from "../../components/transactions/columns";
-import {
-  DataTable,
-  ZTransactionFilters,
-} from "../../components/transactions/data-table";
+import { DataTable, ZTransactionFilters } from "../../components/transactions/data-table";
 import { RootLoader } from "../../pages/root";
 import {
   getDateRangeFromSearch,

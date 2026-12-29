@@ -29,9 +29,7 @@ describe("FrankfurterService", () => {
   it("fetches a v2 historical conversion rate", async () => {
     mockServer.use(
       http.get("https://example.com/v2/rate/USD/GBP", ({ request }) => {
-        expect(new URL(request.url).searchParams.get("date")).toBe(
-          "1990-01-02",
-        );
+        expect(new URL(request.url).searchParams.get("date")).toBe("1990-01-02");
         return HttpResponse.json({
           date: "1990-01-02",
           base: "USD",
@@ -44,11 +42,7 @@ describe("FrankfurterService", () => {
     const service = new FrankfurterService("https://example.com/");
 
     await expect(
-      service.getConversionRate(
-        "USD",
-        "GBP",
-        Temporal.PlainDate.from("1990-01-02"),
-      ),
+      service.getConversionRate("USD", "GBP", Temporal.PlainDate.from("1990-01-02")),
     ).resolves.toBe(0.6115);
   });
 
@@ -62,11 +56,7 @@ describe("FrankfurterService", () => {
     const service = new FrankfurterService("https://example.com/");
 
     await expect(
-      service.getConversionRate(
-        "USD",
-        "GBP",
-        Temporal.PlainDate.from("1990-01-02"),
-      ),
+      service.getConversionRate("USD", "GBP", Temporal.PlainDate.from("1990-01-02")),
     ).rejects.toMatchObject({ message: "Error parsing rates" });
   });
 });

@@ -6,10 +6,7 @@ import { ZCurrencyCode } from "@nihalgonsalves/expenses-shared/money";
 
 import { prefsDb } from "./prefs-db";
 
-const createUsePreference = <T extends StorageValue>(
-  key: string,
-  parse: (value: unknown) => T,
-) => {
+const createUsePreference = <T extends StorageValue>(key: string, parse: (value: unknown) => T) => {
   const getPreference = async () => {
     const value = await prefsDb.getItem(key);
     return value == null ? null : parse(value);
@@ -57,7 +54,6 @@ export const usePreferredCurrencyCode = createPreferenceWithDefault(
   "EUR",
 );
 
-export const useSubscriptionEndpoint = createUsePreference(
-  "subscription_endpoint",
-  (v) => z.string().parse(v),
+export const useSubscriptionEndpoint = createUsePreference("subscription_endpoint", (v) =>
+  z.string().parse(v),
 );

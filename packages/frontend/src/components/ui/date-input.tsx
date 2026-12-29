@@ -64,28 +64,23 @@ export const DateInput: FC<DateInputProps> = ({ value, onChange }) => {
     );
   };
 
-  const handleInputChange =
-    (field: keyof DateParts) => (e: ChangeEvent<HTMLInputElement>) => {
-      const newValue = e.target.value ? Number(e.target.value) : "";
-      const isValid =
-        typeof newValue === "number" && validateDate(field, newValue);
+  const handleInputChange = (field: keyof DateParts) => (e: ChangeEvent<HTMLInputElement>) => {
+    const newValue = e.target.value ? Number(e.target.value) : "";
+    const isValid = typeof newValue === "number" && validateDate(field, newValue);
 
-      // If the new value is valid, update the date
-      const newDate = { ...date, [field]: newValue };
-      setDate(newDate);
+    // If the new value is valid, update the date
+    const newDate = { ...date, [field]: newValue };
+    setDate(newDate);
 
-      // only call onChange when the entry is valid
-      if (isValid) {
-        onChange(new Date(newDate.year, newDate.month - 1, newDate.day));
-      }
-    };
+    // only call onChange when the entry is valid
+    if (isValid) {
+      onChange(new Date(newDate.year, newDate.month - 1, newDate.day));
+    }
+  };
 
   const initialDate = useRef<DateParts>(date);
 
-  const handleBlur = (
-    field: keyof DateParts,
-    e: FocusEvent<HTMLInputElement>,
-  ): void => {
+  const handleBlur = (field: keyof DateParts, e: FocusEvent<HTMLInputElement>): void => {
     if (!e.target.value) {
       setDate(initialDate.current);
       return;
@@ -102,10 +97,7 @@ export const DateInput: FC<DateInputProps> = ({ value, onChange }) => {
     }
   };
 
-  const handleKeyDown = (
-    field: keyof DateParts,
-    e: KeyboardEvent<HTMLInputElement>,
-  ) => {
+  const handleKeyDown = (field: keyof DateParts, e: KeyboardEvent<HTMLInputElement>) => {
     // Allow command (or control) combinations
     if (e.metaKey || e.ctrlKey) {
       return;

@@ -1,7 +1,4 @@
-import {
-  isAppErrorCode,
-  type AppErrorCode,
-} from "@nihalgonsalves/expenses-shared/errors";
+import { isAppErrorCode, type AppErrorCode } from "@nihalgonsalves/expenses-shared/errors";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;

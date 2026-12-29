@@ -56,34 +56,21 @@ const CreateGroupSheetTransactionForm = ({
   me: User;
   draft: TransactionDraft | undefined;
 }) => {
-  const [type, setType] = useState<TransactionType>(() =>
-    getDraftTransactionType(draft),
-  );
+  const [type, setType] = useState<TransactionType>(() => getDraftTransactionType(draft));
 
   return (
     <div className="flex flex-col gap-4">
       <ToggleButtonGroup
-        className={
-          draft ? "grid w-full grid-cols-2" : "grid w-full grid-cols-3"
-        }
+        className={draft ? "grid w-full grid-cols-2" : "grid w-full grid-cols-3"}
         value={type}
         setValue={setType}
         // settlements don't have a description or date to fill from a draft
-        options={
-          draft
-            ? TYPE_OPTIONS.filter(({ value }) => value !== "TRANSFER")
-            : TYPE_OPTIONS
-        }
+        options={draft ? TYPE_OPTIONS.filter(({ value }) => value !== "TRANSFER") : TYPE_OPTIONS}
       />
       {type === "TRANSFER" ? (
         <SettlementForm groupSheet={groupSheet} me={me} />
       ) : (
-        <TransactionForm
-          type={type}
-          groupSheet={groupSheet}
-          me={me}
-          draft={draft}
-        />
+        <TransactionForm type={type} groupSheet={groupSheet} me={me} draft={draft} />
       )}
     </div>
   );
@@ -98,24 +85,14 @@ export const CreateGroupSheetTransactionDialog = ({
   render: RenderProp;
   draft?: TransactionDraft | undefined;
 }) => {
-  const { data: groupSheet } = useQuery(
-    sheetQueries.groupSheetById.queryOptions(sheetId),
-  );
+  const { data: groupSheet } = useQuery(sheetQueries.groupSheetById.queryOptions(sheetId));
 
   const me = useCurrentUser();
 
   return (
-    <ResponsiveDialog
-      triggerType="trigger"
-      render={render}
-      title="Add Transaction"
-    >
+    <ResponsiveDialog triggerType="trigger" render={render} title="Add Transaction">
       {groupSheet && me ? (
-        <CreateGroupSheetTransactionForm
-          groupSheet={groupSheet}
-          me={me}
-          draft={draft}
-        />
+        <CreateGroupSheetTransactionForm groupSheet={groupSheet} me={me} draft={draft} />
       ) : null}
     </ResponsiveDialog>
   );

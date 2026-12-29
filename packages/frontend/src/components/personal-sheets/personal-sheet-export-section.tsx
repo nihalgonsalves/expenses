@@ -8,11 +8,7 @@ import { transactionQueries } from "../../api/transaction.functions";
 import { moneyToString } from "../../utils/money";
 import { Button } from "../ui/button";
 
-export const PersonalSheetExportSection = ({
-  personalSheet,
-}: {
-  personalSheet: Sheet;
-}) => {
+export const PersonalSheetExportSection = ({ personalSheet }: { personalSheet: Sheet }) => {
   const { refetch } = useQuery(
     transactionQueries.personalSheetTransactions.queryOptions(
       {
@@ -23,42 +19,35 @@ export const PersonalSheetExportSection = ({
   );
 
   const exportSheet = (filetype: "json" | "csv") => {
-    void requestExport(
-      personalSheet.id,
-      personalSheet.name,
-      filetype,
-      async () => {
-        const { data } = await refetch({ throwOnError: true });
+    void requestExport(personalSheet.id, personalSheet.name, filetype, async () => {
+      const { data } = await refetch({ throwOnError: true });
 
-        // should not be possible with throwOnError: true
-        if (!data) throw new Error("Unknown Error");
+      // should not be possible with throwOnError: true
+      if (!data) throw new Error("Unknown Error");
 
-        return {
-          columns: [
-            "id",
-            "category",
-            "description",
-            "spent_at",
-            "currency_code",
-            "amount_decimal",
-            "money_amount",
-            "money_scale",
-          ],
-          rows: data.transactions.map(
-            ({ id, category, description, spentAt, money }) => ({
-              id,
-              category,
-              description,
-              spent_at: spentAt,
-              currency_code: money.currencyCode,
-              amount_decimal: moneyToString(money),
-              money_amount: money.amount,
-              money_scale: money.scale,
-            }),
-          ),
-        };
-      },
-    );
+      return {
+        columns: [
+          "id",
+          "category",
+          "description",
+          "spent_at",
+          "currency_code",
+          "amount_decimal",
+          "money_amount",
+          "money_scale",
+        ],
+        rows: data.transactions.map(({ id, category, description, spentAt, money }) => ({
+          id,
+          category,
+          description,
+          spent_at: spentAt,
+          currency_code: money.currencyCode,
+          amount_decimal: moneyToString(money),
+          money_amount: money.amount,
+          money_scale: money.scale,
+        })),
+      };
+    });
   };
 
   return (

@@ -38,9 +38,7 @@ export const getQueryClient = () =>
       },
       mutations: {
         onError: (error) => {
-          toast.error(
-            isAppError(error) ? error.message : "An unknown error occurred",
-          );
+          toast.error(isAppError(error) ? error.message : "An unknown error occurred");
         },
       },
     },

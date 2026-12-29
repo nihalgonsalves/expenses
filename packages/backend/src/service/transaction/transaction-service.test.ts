@@ -175,9 +175,7 @@ describe("TransactionService", () => {
         groupSheet,
       );
 
-      expect(notificationDispatchService.messages).toStrictEqual<
-        FakeNotificationItem[]
-      >([
+      expect(notificationDispatchService.messages).toStrictEqual<FakeNotificationItem[]>([
         {
           userId: toUser.id,
           payload: {

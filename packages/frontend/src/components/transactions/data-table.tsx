@@ -16,21 +16,11 @@ import { z } from "zod";
 import type { ConvertedTransactionWithSheet } from "../../api/use-all-user-transactions";
 import { useBreakpoint } from "../../utils/hooks/use-breakpoint";
 import { DataTablePagination } from "../ui/data-table-pagination";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 
 import { DataTableExpandedRow } from "./data-table-expanded-row";
 import { DataTableToolbar } from "./data-table-toolbar";
-import {
-  transactionTableFeatures,
-  type TransactionTableFeatures,
-} from "./table-features";
+import { transactionTableFeatures, type TransactionTableFeatures } from "./table-features";
 
 type DataTableProps = {
   columns: ColumnDef<TransactionTableFeatures, ConvertedTransactionWithSheet>[];
@@ -44,9 +34,7 @@ export const ZTransactionFilters = z.object({
   category: z.array(z.string()).optional(),
 });
 
-const loadFilters = (
-  search: z.infer<typeof ZTransactionFilters>,
-): ColumnFiltersState =>
+const loadFilters = (search: z.infer<typeof ZTransactionFilters>): ColumnFiltersState =>
   Object.entries(search)
     .filter(([id]) => id === "sheetId" || id === "category")
     .map(([id, value]) => ({
@@ -54,38 +42,24 @@ const loadFilters = (
       value,
     }));
 
-export const DataTable = ({
-  columns,
-  data,
-  dateRange,
-  setDateRange,
-}: DataTableProps) => {
+export const DataTable = ({ columns, data, dateRange, setDateRange }: DataTableProps) => {
   const searchParams = useSearch({
     from: "/_auth/",
   });
   const navigate = useNavigate({ from: "/" });
 
   const [rowSelection, setRowSelection] = useState({});
-  const [columnVisibility, setColumnVisibility] =
-    useState<ColumnVisibilityState>({
-      type: false,
-    });
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(
-    loadFilters(searchParams),
-  );
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: "spentAt", desc: true },
-  ]);
+  const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
+    type: false,
+  });
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(loadFilters(searchParams));
+  const [sorting, setSorting] = useState<SortingState>([{ id: "spentAt", desc: true }]);
 
   const onColumnFiltersChange = (
-    updaterOrValue:
-      | ColumnFiltersState
-      | ((prev: ColumnFiltersState) => ColumnFiltersState),
+    updaterOrValue: ColumnFiltersState | ((prev: ColumnFiltersState) => ColumnFiltersState),
   ) => {
     const next =
-      typeof updaterOrValue === "function"
-        ? updaterOrValue(columnFilters)
-        : updaterOrValue;
+      typeof updaterOrValue === "function" ? updaterOrValue(columnFilters) : updaterOrValue;
 
     setColumnFilters(next);
 
@@ -132,11 +106,7 @@ export const DataTable = ({
 
   return (
     <div className="space-y-4">
-      <DataTableToolbar
-        table={table}
-        dateRange={dateRange}
-        setDateRange={setDateRange}
-      />
+      <DataTableToolbar table={table} dateRange={dateRange} setDateRange={setDateRange} />
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -146,10 +116,7 @@ export const DataTable = ({
                   <TableHead key={header.id} colSpan={header.colSpan}>
                     {header.isPlaceholder
                       ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
+                      : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
               </TableRow>
@@ -173,10 +140,7 @@ export const DataTable = ({
                     >
                       {cells.map((cell) => (
                         <TableCell key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}
                     </TableRow>
@@ -192,10 +156,7 @@ export const DataTable = ({
               })
             ) : (
               <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
+                <TableCell colSpan={columns.length} className="h-24 text-center">
                   No results.
                 </TableCell>
               </TableRow>

@@ -16,11 +16,7 @@ const meta: Meta<typeof Select> = {
   render: (props) => (
     <Select {...props}>
       <SelectTrigger className="w-[180px]">
-        {props.value != null ? (
-          <SelectValue />
-        ) : (
-          <SelectValue>Select a fruit…</SelectValue>
-        )}
+        {props.value != null ? <SelectValue /> : <SelectValue>Select a fruit…</SelectValue>}
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>

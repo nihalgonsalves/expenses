@@ -68,28 +68,22 @@ export class TransactionScheduleQueue {
     });
   }
 
-  protected async process(
-    now: Temporal.Instant,
-  ): Promise<TransactionScheduleWorkerResult> {
-    const schedulesToProcess =
-      await this.prisma.orm.public.TransactionSchedule.where((s) =>
-        s.nextOccurrenceAt.lte(now),
-      )
-        .include("sheet", (sheet) => sheet.include("participants"))
-        .all();
+  protected async process(now: Temporal.Instant): Promise<TransactionScheduleWorkerResult> {
+    const schedulesToProcess = await this.prisma.orm.public.TransactionSchedule.where((s) =>
+      s.nextOccurrenceAt.lte(now),
+    )
+      .include("sheet", (sheet) => sheet.include("participants"))
+      .all();
 
-    const successfulSchedules: TransactionScheduleWorkerResult["successfulSchedules"] =
-      {};
-    const failedSchedules: TransactionScheduleWorkerResult["failedSchedules"] =
-      {};
+    const successfulSchedules: TransactionScheduleWorkerResult["successfulSchedules"] = {};
+    const failedSchedules: TransactionScheduleWorkerResult["failedSchedules"] = {};
 
     await Promise.all(
       schedulesToProcess.map(async (schedule) => {
-        const { tzAwarePastInstances, nextOccurrenceAt } =
-          getRRuleInstancesTzAware(
-            schedule,
-            now.toZonedDateTimeISO(schedule.nextOccurrenceTzId),
-          );
+        const { tzAwarePastInstances, nextOccurrenceAt } = getRRuleInstancesTzAware(
+          schedule,
+          now.toZonedDateTimeISO(schedule.nextOccurrenceTzId),
+        );
 
         if (tzAwarePastInstances.length > 0) {
           try {
@@ -101,8 +95,8 @@ export class TransactionScheduleQueue {
               throw new Error("Unexpected schedule with no sheet admin");
             }
 
-            const transactionInputWithIds: TransactionCreateInput[] =
-              tzAwarePastInstances.map((instance) => ({
+            const transactionInputWithIds: TransactionCreateInput[] = tzAwarePastInstances.map(
+              (instance) => ({
                 id: generateId(),
                 transactionScheduleId: schedule.id,
                 type: schedule.type,
@@ -112,47 +106,39 @@ export class TransactionScheduleQueue {
                 amount: schedule.amount,
                 scale: schedule.scale,
                 spentAt: instance.toInstant(),
-              }));
-
-            const createdCount = await this.prisma.transaction(
-              async (txClient) => {
-                const count =
-                  await txClient.orm.public.Transaction.createAndCount(
-                    transactionInputWithIds,
-                  );
-
-                await txClient.orm.public.TransactionEntry.createAll(
-                  transactionInputWithIds.map(
-                    ({ id: transactionId, amount, scale }) => ({
-                      id: generateId(),
-                      transactionId,
-                      userId,
-                      amount,
-                      scale,
-                    }),
-                  ),
-                );
-
-                await txClient.orm.public.TransactionSchedule.where({
-                  id: schedule.id,
-                }).updateFirst({
-                  nextOccurrenceAt: nextOccurrenceAt.toInstant(),
-                });
-
-                return count;
-              },
+              }),
             );
+
+            const createdCount = await this.prisma.transaction(async (txClient) => {
+              const count =
+                await txClient.orm.public.Transaction.createAndCount(transactionInputWithIds);
+
+              await txClient.orm.public.TransactionEntry.createAll(
+                transactionInputWithIds.map(({ id: transactionId, amount, scale }) => ({
+                  id: generateId(),
+                  transactionId,
+                  userId,
+                  amount,
+                  scale,
+                })),
+              );
+
+              await txClient.orm.public.TransactionSchedule.where({
+                id: schedule.id,
+              }).updateFirst({
+                nextOccurrenceAt: nextOccurrenceAt.toInstant(),
+              });
+
+              return count;
+            });
 
             successfulSchedules[schedule.id] = {
               created: createdCount,
               nextOccurrenceAt: nextOccurrenceAt.toString(),
-              instances: tzAwarePastInstances.map((instance) =>
-                instance.toString(),
-              ),
+              instances: tzAwarePastInstances.map((instance) => instance.toString()),
             };
           } catch (e) {
-            failedSchedules[schedule.id] =
-              e instanceof Error ? e.message : "Unknown error";
+            failedSchedules[schedule.id] = e instanceof Error ? e.message : "Unknown error";
           }
         }
       }),
@@ -169,8 +155,7 @@ export class TransactionScheduleQueue {
 
 export class TransactionScheduleWorker
   extends TransactionScheduleQueue
-  implements
-    IWorker<{ now: string | undefined }, TransactionScheduleWorkerResult>
+  implements IWorker<{ now: string | undefined }, TransactionScheduleWorkerResult>
 {
   worker: Worker<
     { now: string | undefined },
@@ -186,11 +171,7 @@ export class TransactionScheduleWorker
     this.worker = new Worker(
       TRANSACTION_SCHEDULE_BULLMQ_QUEUE,
       async (job) =>
-        this.process(
-          job.data.now
-            ? Temporal.Instant.from(job.data.now)
-            : Temporal.Now.instant(),
-        ),
+        this.process(job.data.now ? Temporal.Instant.from(job.data.now) : Temporal.Now.instant()),
       { connection: toBullMQConnection(pool) },
       createPostgresBackend,
     );

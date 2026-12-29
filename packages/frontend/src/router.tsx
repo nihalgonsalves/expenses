@@ -2,16 +2,9 @@ import * as Sentry from "@sentry/tanstackstart-react";
 import { persistQueryClientRestore } from "@tanstack/react-query-persist-client";
 import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
-import {
-  createIsomorphicFn,
-  getGlobalStartContext,
-} from "@tanstack/react-start";
+import { createIsomorphicFn, getGlobalStartContext } from "@tanstack/react-start";
 
-import {
-  getQueryClient,
-  asyncStoragePersister,
-  QueryProvider,
-} from "./api/query-client-provider";
+import { getQueryClient, asyncStoragePersister, QueryProvider } from "./api/query-client-provider";
 import { ErrorBoundary } from "./components/error-boundary";
 import { NotFoundPage } from "./components/not-found-page";
 import { config } from "./config";
@@ -47,9 +40,7 @@ export const getRouter = async () => {
   });
 
   if (!router.isServer) {
-    Sentry.addIntegration(
-      Sentry.tanstackRouterBrowserTracingIntegration(router),
-    );
+    Sentry.addIntegration(Sentry.tanstackRouterBrowserTracingIntegration(router));
   }
 
   setupRouterSsrQueryIntegration({

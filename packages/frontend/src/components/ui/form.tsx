@@ -72,10 +72,7 @@ const FormField = <
       <Controller
         {...controllerProps}
         render={(renderProps) => (
-          <BaseField.Root
-            name={props.name}
-            invalid={renderProps.fieldState.invalid}
-          >
+          <BaseField.Root name={props.name} invalid={renderProps.fieldState.invalid}>
             {render(renderProps)}
           </BaseField.Root>
         )}
@@ -118,12 +115,7 @@ const useFormField = () => {
   };
 };
 
-const FormItem = ({
-  ref,
-  className,
-  children,
-  ...props
-}: HTMLProps<HTMLDivElement>) => {
+const FormItem = ({ ref, className, children, ...props }: HTMLProps<HTMLDivElement>) => {
   const id = useId();
   const contextValue = useMemo(() => ({ id }), [id]);
 
@@ -136,11 +128,7 @@ const FormItem = ({
   );
 };
 
-const FormLabel = ({
-  ref,
-  className,
-  ...props
-}: ComponentProps<typeof Label>) => {
+const FormLabel = ({ ref, className, ...props }: ComponentProps<typeof Label>) => {
   const { error, formItemId } = useFormField();
 
   return (
@@ -153,16 +141,12 @@ const FormLabel = ({
   );
 };
 
-type FormControlProps = Omit<
-  ComponentProps<typeof BaseField.Control>,
-  "children" | "render"
-> & {
+type FormControlProps = Omit<ComponentProps<typeof BaseField.Control>, "children" | "render"> & {
   children: ReactElement | false | null;
 };
 
 const FormControl = ({ ref, children, ...props }: FormControlProps) => {
-  const { error, formItemId, formDescriptionId, formMessageId } =
-    useFormField();
+  const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
 
   if (!children) {
     return null;
@@ -173,20 +157,14 @@ const FormControl = ({ ref, children, ...props }: FormControlProps) => {
       ref={ref}
       render={children}
       id={formItemId}
-      aria-describedby={
-        !error ? formDescriptionId : `${formDescriptionId} ${formMessageId}`
-      }
+      aria-describedby={!error ? formDescriptionId : `${formDescriptionId} ${formMessageId}`}
       aria-invalid={!!error}
       {...props}
     />
   );
 };
 
-const FormDescription = ({
-  ref,
-  className,
-  ...props
-}: HTMLMotionProps<"div">) => {
+const FormDescription = ({ ref, className, ...props }: HTMLMotionProps<"div">) => {
   const { formDescriptionId } = useFormField();
 
   return (
@@ -201,12 +179,7 @@ const FormDescription = ({
   );
 };
 
-const FormMessage = ({
-  ref,
-  className,
-  children,
-  ...props
-}: HTMLProps<HTMLParagraphElement>) => {
+const FormMessage = ({ ref, className, children, ...props }: HTMLProps<HTMLParagraphElement>) => {
   const { error, formMessageId } = useFormField();
   const body = error ? String(error.message) : children;
 

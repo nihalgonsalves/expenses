@@ -7,17 +7,12 @@ import { closeBackendWebApp, getBackendWebApp } from "../src/web-context.ts";
 const DEMO_A_EMAIL = "user@example.com";
 const DEMO_B_EMAIL = "other-user@example.com";
 // The subject Dex derives from the `userID` of the user in infra/dex.yml
-const DEMO_A_DEX_SUBJECT =
-  "CiQ2ZjBjMWE1Mi00ZjBlLTRjNTMtOWQwYi0wZDZhNGY2ZjhhMTESBWxvY2Fs";
+const DEMO_A_DEX_SUBJECT = "CiQ2ZjBjMWE1Mi00ZjBlLTRjNTMtOWQwYi0wZDZhNGY2ZjhhMTESBWxvY2Fs";
 const BASE_URL = "http://localhost:5173";
 
 const backend = await getBackendWebApp();
 
-const getContextForUser = async (user: {
-  id: string;
-  name: string;
-  email: string;
-}) => {
+const getContextForUser = async (user: { id: string; name: string; email: string }) => {
   const context = await backend.createContext({
     req: new Request(BASE_URL),
     resHeaders: new Headers(),
@@ -38,14 +33,8 @@ const eur = (amountCents: number) => ({
 });
 
 const [{ user: userA }, { user: userB }] = await Promise.all([
-  createDemoUser(
-    `${faker.person.firstName()} ${faker.person.lastName()}`,
-    DEMO_A_EMAIL,
-  ),
-  createDemoUser(
-    `${faker.person.firstName()} ${faker.person.lastName()}`,
-    DEMO_B_EMAIL,
-  ),
+  createDemoUser(`${faker.person.firstName()} ${faker.person.lastName()}`, DEMO_A_EMAIL),
+  createDemoUser(`${faker.person.firstName()} ${faker.person.lastName()}`, DEMO_B_EMAIL),
 ]);
 
 const contextA = await getContextForUser(userA);

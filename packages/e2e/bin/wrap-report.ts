@@ -44,11 +44,7 @@ const prepareReport = (images: Record<string, string>) => {
   };
 
   HTMLImageElement.prototype.setAttribute = function (name, value) {
-    Element.prototype.setAttribute.call(
-      this,
-      name,
-      name === "src" ? resolveImage(value) : value,
-    );
+    Element.prototype.setAttribute.call(this, name, name === "src" ? resolveImage(value) : value);
   };
 
   Object.defineProperty(HTMLImageElement.prototype, "src", {
@@ -96,8 +92,7 @@ const readImages = async (reportDir: string) => {
   return images;
 };
 
-const escapeAttribute = (value: string) =>
-  value.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+const escapeAttribute = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 
 const wrapReport = async (reportDir: string) => {
   const html = await fs.readFile(path.join(reportDir, "index.html"), "utf8");
@@ -118,12 +113,8 @@ const wrapReport = async (reportDir: string) => {
 
   // GitHub corrupts \u escapes for control characters, so write them as \x.
   // After an escaped backslash, they're plain text: escape the backslash instead.
-  return wrapped.replaceAll(
-    /(\\+)u00([01][\da-f])/gi,
-    (_match, slashes: string, code: string) =>
-      slashes.length % 2 === 1
-        ? `${slashes}x${code}`
-        : String.raw`${slashes.slice(2)}\x5cu00${code}`,
+  return wrapped.replaceAll(/(\\+)u00([01][\da-f])/gi, (_match, slashes: string, code: string) =>
+    slashes.length % 2 === 1 ? `${slashes}x${code}` : String.raw`${slashes.slice(2)}\x5cu00${code}`,
   );
 };
 
@@ -135,6 +126,4 @@ if (!reportDir || !outputFile) {
 const report = await wrapReport(reportDir);
 await fs.mkdir(path.dirname(outputFile), { recursive: true });
 await fs.writeFile(outputFile, report);
-console.log(
-  `Wrote ${outputFile} (${(Buffer.byteLength(report) / 1024 / 1024).toFixed(1)} MB)`,
-);
+console.log(`Wrote ${outputFile} (${(Buffer.byteLength(report) / 1024 / 1024).toFixed(1)} MB)`);

@@ -6,5 +6,4 @@ const textArrayCodec = {
   many: { elementNullable: false },
 } as const;
 
-export const textArrayParam = (values: string[]) =>
-  param(values, textArrayCodec);
+export const textArrayParam = (values: string[]) => param(values, textArrayCodec);

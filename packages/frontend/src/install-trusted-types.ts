@@ -10,6 +10,5 @@ import { allowHTML, allowScriptURL } from "./trusted-types";
 // No createScript: eval-like sinks are always blocked
 window.trustedTypes?.createPolicy("default", {
   createHTML: allowHTML,
-  createScriptURL: (url) =>
-    allowScriptURL(url, window.location.href, import.meta.env.DEV),
+  createScriptURL: (url) => allowScriptURL(url, window.location.href, import.meta.env.DEV),
 });

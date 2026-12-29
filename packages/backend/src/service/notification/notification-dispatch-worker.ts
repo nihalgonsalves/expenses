@@ -42,9 +42,7 @@ type NotificationDispatchResult = { id: string; userId: string } & (
 );
 
 export type INotificationDispatchWorker = {
-  sendNotifications: (
-    messagesByUserId: Record<string, NotificationPayload>,
-  ) => Promise<void>;
+  sendNotifications: (messagesByUserId: Record<string, NotificationPayload>) => Promise<void>;
 };
 
 export class NotificationDispatchQueue implements INotificationDispatchWorker {
@@ -71,13 +69,10 @@ export class NotificationDispatchQueue implements INotificationDispatchWorker {
     );
   }
 
-  async sendNotifications(
-    messagesByUserId: Record<string, NotificationPayload>,
-  ) {
-    const subscriptions =
-      await this.prismaClient.orm.public.NotificationSubscription.where((s) =>
-        s.userId.in(Object.keys(messagesByUserId)),
-      ).all();
+  async sendNotifications(messagesByUserId: Record<string, NotificationPayload>) {
+    const subscriptions = await this.prismaClient.orm.public.NotificationSubscription.where((s) =>
+      s.userId.in(Object.keys(messagesByUserId)),
+    ).all();
 
     await this.queue.addBulk(
       subscriptions.map(({ id, userId, endpoint, keyAuth, keyP256dh }) => ({
@@ -124,9 +119,7 @@ export class NotificationDispatchWorker
     super(prismaClient, pool);
     this.vapidDetails = vapidDetails;
     this.agentOptions =
-      egressProxyUrl === "unsafe-no-proxy"
-        ? {}
-        : { proxyEnv: { HTTPS_PROXY: egressProxyUrl } };
+      egressProxyUrl === "unsafe-no-proxy" ? {} : { proxyEnv: { HTTPS_PROXY: egressProxyUrl } };
     this.worker = new Worker(
       NOTIFICATION_BULLMQ_QUEUE,
       async (job) => this.process(job.data),
@@ -148,8 +141,7 @@ export class NotificationDispatchWorker
 
     // The timeout covers connecting to the proxy, and the signal everything after,
     // including slow responses. The agent's type is missing the signal option
-    const agentOptions: https.AgentOptions &
-      Pick<SocketConstructorOpts, "signal"> = {
+    const agentOptions: https.AgentOptions & Pick<SocketConstructorOpts, "signal"> = {
       ...this.agentOptions,
       timeout: PUSH_TIMEOUT_MS,
       signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),

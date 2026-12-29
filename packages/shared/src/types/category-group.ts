@@ -15,11 +15,7 @@ export const ZCategoryGroup = z.object({
 export type CategoryGroup = z.infer<typeof ZCategoryGroup>;
 
 export const ZCreateCategoryGroupInput = ZCategoryGroup.omit({ id: true });
-export type CreateCategoryGroupInput = z.infer<
-  typeof ZCreateCategoryGroupInput
->;
+export type CreateCategoryGroupInput = z.infer<typeof ZCreateCategoryGroupInput>;
 
 export const ZUpdateCategoryGroupInput = ZCategoryGroup;
-export type UpdateCategoryGroupInput = z.infer<
-  typeof ZUpdateCategoryGroupInput
->;
+export type UpdateCategoryGroupInput = z.infer<typeof ZUpdateCategoryGroupInput>;

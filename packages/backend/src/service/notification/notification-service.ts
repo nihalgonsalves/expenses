@@ -31,10 +31,9 @@ export class NotificationService {
 
     // The keys are never sent to clients, so only the browser that owns the
     // subscription can move it to another user
-    const existing =
-      await this.prismaClient.orm.public.NotificationSubscription.where({
-        endpoint,
-      }).first();
+    const existing = await this.prismaClient.orm.public.NotificationSubscription.where({
+      endpoint,
+    }).first();
     if (
       existing &&
       existing.userId !== user.id &&
@@ -55,21 +54,19 @@ export class NotificationService {
       keyP256dh: keys.p256dh,
     };
 
-    const subscription =
-      await this.prismaClient.orm.public.NotificationSubscription.upsert({
-        create: { ...createOrUpdate, id: generateId() },
-        update: createOrUpdate,
-        conflictOn: ["endpoint"],
-      });
+    const subscription = await this.prismaClient.orm.public.NotificationSubscription.upsert({
+      create: { ...createOrUpdate, id: generateId() },
+      update: createOrUpdate,
+      conflictOn: ["endpoint"],
+    });
 
-    const excess =
-      await this.prismaClient.orm.public.NotificationSubscription.where({
-        userId: user.id,
-      })
-        .where((s) => s.id.neq(subscription.id))
-        .orderBy((s) => s.updatedAt.desc())
-        .offset(MAX_SUBSCRIPTIONS_PER_USER - 1)
-        .all();
+    const excess = await this.prismaClient.orm.public.NotificationSubscription.where({
+      userId: user.id,
+    })
+      .where((s) => s.id.neq(subscription.id))
+      .orderBy((s) => s.updatedAt.desc())
+      .offset(MAX_SUBSCRIPTIONS_PER_USER - 1)
+      .all();
 
     if (excess.length > 0) {
       await this.prismaClient.orm.public.NotificationSubscription.where((s) =>

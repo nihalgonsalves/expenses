@@ -10,10 +10,7 @@ import { useState, type ReactNode } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-import {
-  dineroToMoney,
-  zeroMoney,
-} from "@nihalgonsalves/expenses-shared/money";
+import { dineroToMoney, zeroMoney } from "@nihalgonsalves/expenses-shared/money";
 import type { GroupSheetByIdResponse } from "@nihalgonsalves/expenses-shared/types/sheet";
 
 import { allocateByCount } from "../../utils/math";
@@ -28,13 +25,7 @@ import { MoneyField } from "../form/money-field";
 import { ToggleButtonGroup } from "../form/toggle-button-group";
 import { Alert, AlertTitle } from "../ui/alert";
 import { Button } from "../ui/button";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "../ui/form";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Input } from "../ui/input";
 import { Switch } from "../ui/switch";
 import { cn } from "../ui/utils";
@@ -75,10 +66,8 @@ export const calcSplits = (
   });
 };
 
-export const getDefaultRatios = (
-  participants: { id: string }[],
-  ratio = 1,
-): Ratio[] => participants.map(({ id }) => ({ participantId: id, ratio }));
+export const getDefaultRatios = (participants: { id: string }[], ratio = 1): Ratio[] =>
+  participants.map(({ id }) => ({ participantId: id, ratio }));
 
 type SplitConfig = (
   | {
@@ -160,13 +149,9 @@ const SPLIT_CONFIG: Record<GroupTransactionSplitType, SplitConfig> = {
   [GroupTransactionSplitType.Percentage]: {
     expectedSum: () => 100,
     formatErrorTooHigh: (diff: number) =>
-      `The percentages must add up to 100%. You need to add ${diff.toFixed(
-        2,
-      )} percent.`,
+      `The percentages must add up to 100%. You need to add ${diff.toFixed(2)} percent.`,
     formatErrorTooLow: (diff: number) =>
-      `The percentages must add up to 100%. You need to remove ${diff.toFixed(
-        2,
-      )} percent.`,
+      `The percentages must add up to 100%. You need to remove ${diff.toFixed(2)} percent.`,
     hasInput: true,
     inputMode: "decimal",
     unit: ["%", "%"],
@@ -236,12 +221,7 @@ export const SplitsFormSection = ({
     groupSheet.participants.map(({ id, name }) => [id, name]),
   );
 
-  const splits = calcSplits(
-    groupSheet.participants,
-    currencyCodeOrGroupDefault,
-    money,
-    ratios,
-  );
+  const splits = calcSplits(groupSheet.participants, currencyCodeOrGroupDefault, money, ratios);
 
   const shareByParticipantId = Object.fromEntries(
     splits.map(({ participantId, share }) => [participantId, share]),
@@ -263,17 +243,11 @@ export const SplitsFormSection = ({
     const diff = splitConfig.expectedSum(amount) - totalSum;
 
     if (diff < 0) {
-      return splitConfig.formatErrorTooLow(
-        Math.abs(diff),
-        currencyCodeOrGroupDefault,
-      );
+      return splitConfig.formatErrorTooLow(Math.abs(diff), currencyCodeOrGroupDefault);
     }
 
     if (diff > 0) {
-      return splitConfig.formatErrorTooHigh(
-        Math.abs(diff),
-        currencyCodeOrGroupDefault,
-      );
+      return splitConfig.formatErrorTooHigh(Math.abs(diff), currencyCodeOrGroupDefault);
     }
 
     return undefined;
@@ -322,24 +296,17 @@ export const SplitsFormSection = ({
         );
 
         newSplits.forEach(({ participantId, share }) => {
-          const index = fields.findIndex(
-            (field) => field.participantId === participantId,
-          );
+          const index = fields.findIndex((field) => field.participantId === participantId);
 
           form.setValue(`ratios.${index}.ratio`, share.amount);
         });
       } else if (splitType === GroupTransactionSplitType.Percentage) {
-        const newSplits = allocateByCount(
-          otherParticipants.length,
-          remainingRatio,
-        );
+        const newSplits = allocateByCount(otherParticipants.length, remainingRatio);
 
         newSplits.forEach((percentage, i) => {
           const participantId = otherParticipants[i]?.id;
 
-          const index = fields.findIndex(
-            (field) => field.participantId === participantId,
-          );
+          const index = fields.findIndex((field) => field.participantId === participantId);
 
           form.setValue(`ratios.${index}.ratio`, percentage);
         });
@@ -382,10 +349,9 @@ export const SplitsFormSection = ({
         if (
           splitValid &&
           isCurrentlyDirty &&
-          [
-            GroupTransactionSplitType.Percentage,
-            GroupTransactionSplitType.Shares,
-          ].includes(splitType)
+          [GroupTransactionSplitType.Percentage, GroupTransactionSplitType.Shares].includes(
+            splitType,
+          )
         ) {
           splits.map(({ share }, i) => {
             form.setValue(`ratios.${i}.ratio`, share.amount, {
@@ -443,20 +409,14 @@ export const SplitsFormSection = ({
                 >
                   <FormItem className="flex grow items-center gap-2 *:m-0">
                     <div className="flex grow flex-col gap-1">
-                      <FormLabel>
-                        {participantNameById[participantId]}
-                      </FormLabel>
+                      <FormLabel>{participantNameById[participantId]}</FormLabel>
                       <span className="text-gray-500 tabular-nums">
                         {splitValid ? (
                           <>
                             {formatCurrency(share)}
                             {groupSheet.currencyCode !== currencyCode && rate
                               ? ` (${formatCurrency(
-                                  convertCurrency(
-                                    share,
-                                    groupSheet.currencyCode,
-                                    rate,
-                                  ),
+                                  convertCurrency(share, groupSheet.currencyCode, rate),
                                 )})`
                               : null}
                           </>
@@ -471,9 +431,7 @@ export const SplitsFormSection = ({
                         variant="ghost"
                         size="icon"
                         aria-label="Reset ratio"
-                        disabled={
-                          !form.formState.dirtyFields.ratios?.[i]?.ratio
-                        }
+                        disabled={!form.formState.dirtyFields.ratios?.[i]?.ratio}
                         onClick={() => {
                           form.resetField(`ratios.${i}.ratio`, {
                             defaultValue: splitConfig.resetNumber ?? 0,
@@ -491,9 +449,7 @@ export const SplitsFormSection = ({
                           <Input
                             className={cn(
                               "w-24 md:w-48",
-                              form.formState.dirtyFields.ratios?.[i]?.ratio
-                                ? "border-primary"
-                                : "",
+                              form.formState.dirtyFields.ratios?.[i]?.ratio ? "border-primary" : "",
                             )}
                             inputMode={splitConfig.inputMode}
                             maxLength={4}
@@ -510,11 +466,7 @@ export const SplitsFormSection = ({
                           />
                         </FormControl>
 
-                        <div>
-                          {ratio === 1
-                            ? splitConfig.unit[0]
-                            : splitConfig.unit[1]}
-                        </div>
+                        <div>{ratio === 1 ? splitConfig.unit[0] : splitConfig.unit[1]}</div>
                       </div>
                     ) : null}
                     {splitType === GroupTransactionSplitType.Amounts && (
@@ -523,9 +475,7 @@ export const SplitsFormSection = ({
                           <MoneyField
                             className={cn(
                               "w-24 md:w-48",
-                              form.formState.dirtyFields.ratios?.[i]?.ratio
-                                ? "border-primary"
-                                : "",
+                              form.formState.dirtyFields.ratios?.[i]?.ratio ? "border-primary" : "",
                             )}
                             currencyCode={currencyCodeOrGroupDefault}
                             {...field}

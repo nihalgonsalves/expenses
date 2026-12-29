@@ -8,9 +8,7 @@ describe("getV1Me", () => {
 
     expect(response.status).toBe(401);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(response.headers.get("Content-Type")).toBe(
-      "application/problem+json",
-    );
+    expect(response.headers.get("Content-Type")).toBe("application/problem+json");
     expect(response.headers.get("WWW-Authenticate")).toBe("Bearer");
     await expect(response.json()).resolves.toStrictEqual({
       title: "Unauthorized",

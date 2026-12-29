@@ -21,14 +21,11 @@ export const getSupportedCurrencies = createServerFn({ method: "GET" })
 export const getConversionRate = createServerFn({ method: "GET" })
   .middleware([requiredServerContextMiddleware])
   .validator(ZGetConversionRateInput)
-  .handler(async ({ context, data }) =>
-    getBackendConversionRate(context, data),
-  );
+  .handler(async ({ context, data }) => getBackendConversionRate(context, data));
 
 type GetConversionRateInput = z.output<typeof ZGetConversionRateInput>;
 
-const supportedCurrenciesQueryKey = () =>
-  ["currencyConversion", "getSupportedCurrencies"] as const;
+const supportedCurrenciesQueryKey = () => ["currencyConversion", "getSupportedCurrencies"] as const;
 
 const conversionRateQueryKey = (input: GetConversionRateInput) =>
   ["currencyConversion", "getConversionRate", input] as const;
@@ -72,8 +69,7 @@ export const useConvertToPreferredCurrency = (sourceCodes: string[]) => {
       ...new Set(
         sourceCodes.filter(
           (sourceCode) =>
-            sourceCode !== preferredCurrencyCode &&
-            supportedCurrencies.includes(sourceCode),
+            sourceCode !== preferredCurrencyCode && supportedCurrencies.includes(sourceCode),
         ),
       ),
     ].map((sourceCode) =>
@@ -88,9 +84,7 @@ export const useConvertToPreferredCurrency = (sourceCodes: string[]) => {
   // Record<SourceCurrency, Rate SourceCurrency->TargetCurrency>>
   const sourceRateMap = Object.fromEntries(
     rates
-      .filter(
-        (r): r is typeof r & { status: "success" } => r.status === "success",
-      )
+      .filter((r): r is typeof r & { status: "success" } => r.status === "success")
       .map((r) => [r.data.from, r.data]),
   );
 

@@ -76,10 +76,7 @@ export const usePullToRefresh = (toastId: string, onRefetch: () => void) => {
     };
 
     const onTouchEnd = () => {
-      if (
-        touchStartedAtTopRef.current &&
-        touchDiffYRef.current > reloadThreshold()
-      ) {
+      if (touchStartedAtTopRef.current && touchDiffYRef.current > reloadThreshold()) {
         onRefetch();
       } else {
         toast.dismiss(toastId);

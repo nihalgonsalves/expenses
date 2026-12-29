@@ -3,10 +3,7 @@ import fs from "fs/promises";
 import { format } from "oxfmt";
 import { renderToString } from "react-dom/server";
 
-import {
-  type ThemeColors,
-  themeColors,
-} from "@nihalgonsalves/expenses-shared/types/theme";
+import { type ThemeColors, themeColors } from "@nihalgonsalves/expenses-shared/types/theme";
 
 const types = ["normal", "maskable"] as const;
 

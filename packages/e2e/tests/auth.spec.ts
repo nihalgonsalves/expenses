@@ -33,10 +33,7 @@ test("signs in and out successfully", async ({ page, request, createUser }) => {
   await signOut(page, email);
 });
 
-test("signs up and back in with an OAuth provider", async ({
-  page,
-  backendSheets,
-}) => {
+test("signs up and back in with an OAuth provider", async ({ page, backendSheets }) => {
   // See infra/dex.yml
   const email = "e2e-dex@example.com";
   await backendSheets.deleteUser(email);
@@ -59,11 +56,7 @@ test("signs up and back in with an OAuth provider", async ({
   await signInWithDex();
 });
 
-test("clears saved data when the session has ended", async ({
-  page,
-  context,
-  signIn,
-}) => {
+test("clears saved data when the session has ended", async ({ page, context, signIn }) => {
   const { email } = await signIn();
   await page.goto("/");
 
@@ -83,17 +76,13 @@ test("clears saved data when the session has ended", async ({
 
       const db = await settle(indexedDB.open("expenses"));
       const values = await settle(
-        db
-          .transaction("react-query-cache")
-          .objectStore("react-query-cache")
-          .getAll(),
+        db.transaction("react-query-cache").objectStore("react-query-cache").getAll(),
       );
       db.close();
 
       return JSON.stringify(values);
     });
-  const hasSavedPages = async () =>
-    page.evaluate(async () => caches.has("pages-cache"));
+  const hasSavedPages = async () => page.evaluate(async () => caches.has("pages-cache"));
 
   // The service worker does not save pages in this environment
   await page.evaluate(async () => {
@@ -128,9 +117,7 @@ test("signs up via invite flow successfully", async ({
 
   await page.getByRole("button", { name: /add participant/i }).click();
   await page.getByRole("textbox", { name: /name/i }).fill("Invited User");
-  await page
-    .getByRole("textbox", { name: /email address/i })
-    .fill(invitedUserEmail);
+  await page.getByRole("textbox", { name: /email address/i }).fill(invitedUserEmail);
   await page.getByRole("button", { name: /add/i }).click();
 
   // Closing the page before the invite is sent could abort the request
@@ -143,9 +130,7 @@ test("signs up via invite flow successfully", async ({
 
   await signInForm(otherPage, invitedUserEmail);
 
-  await otherPage
-    .getByLabel(/verification/i)
-    .fill(await waitForOtp(request, invitedUserEmail));
+  await otherPage.getByLabel(/verification/i).fill(await waitForOtp(request, invitedUserEmail));
   await otherPage.getByRole("button", { name: /verify/i }).click();
 
   await otherPage.getByRole("link", { name: /sheets/i }).click();

@@ -3,9 +3,7 @@ import { test, expect } from "../utils/test";
 test("web manifest loads", async ({ page }) => {
   await page.goto("/");
 
-  const manifestHref = await page
-    .locator("link[rel=manifest]")
-    .getAttribute("href");
+  const manifestHref = await page.locator("link[rel=manifest]").getAttribute("href");
 
   expect(manifestHref).toBe("/manifest.webmanifest");
 

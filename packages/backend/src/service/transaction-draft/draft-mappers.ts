@@ -10,9 +10,7 @@ export const toDraftMoney = ({
 }: Pick<TransactionDraft, "amount" | "scale" | "currencyCode">) =>
   amount === null || scale === null ? null : { amount, scale, currencyCode };
 
-export const draftToNotificationPayload = (
-  draft: TransactionDraft,
-): NotificationPayload => ({
+export const draftToNotificationPayload = (draft: TransactionDraft): NotificationPayload => ({
   type: "DRAFT",
   draft: {
     id: draft.id,

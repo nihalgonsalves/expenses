@@ -13,9 +13,7 @@ const copyTemplateDatabase = async () => {
   const client = new Client({ connectionString: uri.toString() });
   await client.connect();
   try {
-    await client.query(
-      `CREATE DATABASE "${databaseName}" TEMPLATE "${templateName}"`,
-    );
+    await client.query(`CREATE DATABASE "${databaseName}" TEMPLATE "${templateName}"`);
   } finally {
     await client.end();
   }

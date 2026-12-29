@@ -1,8 +1,4 @@
-import {
-  addMoney,
-  compareMoney,
-  type Money,
-} from "@nihalgonsalves/expenses-shared/money";
+import { addMoney, compareMoney, type Money } from "@nihalgonsalves/expenses-shared/money";
 import type { CategoryGroup } from "@nihalgonsalves/expenses-shared/types/category-group";
 
 import type { ConvertedTransactionWithSheet } from "../api/use-all-user-transactions";
@@ -14,8 +10,7 @@ export type CategoryGroupStat = {
   sum: Money;
 };
 
-const compareCategoryStats = (a: CategoryStat, b: CategoryStat) =>
-  compareMoney(a.sum, b.sum);
+const compareCategoryStats = (a: CategoryStat, b: CategoryStat) => compareMoney(a.sum, b.sum);
 
 export const getCategoryStats = (
   transactions: ConvertedTransactionWithSheet[],
@@ -24,27 +19,22 @@ export const getCategoryStats = (
   const sumsByCategory = new Map<string, Money>();
 
   for (const transaction of transactions) {
-    if (transaction.type === "TRANSFER" || !transaction.convertedMoney)
-      continue;
+    if (transaction.type === "TRANSFER" || !transaction.convertedMoney) continue;
 
     const previous = sumsByCategory.get(transaction.category);
     sumsByCategory.set(
       transaction.category,
-      previous
-        ? addMoney(previous, transaction.convertedMoney)
-        : transaction.convertedMoney,
+      previous ? addMoney(previous, transaction.convertedMoney) : transaction.convertedMoney,
     );
   }
 
   const assignedCategories = new Set(
     categoryGroups.flatMap((categoryGroup) => categoryGroup.categories),
   );
-  const categoryStats = [...sumsByCategory.entries()].map(
-    ([category, sum]) => ({
-      category,
-      sum,
-    }),
-  );
+  const categoryStats = [...sumsByCategory.entries()].map(([category, sum]) => ({
+    category,
+    sum,
+  }));
   const statsByCategory = new Map(
     categoryStats.map((categoryStat) => [categoryStat.category, categoryStat]),
   );
@@ -54,9 +44,7 @@ export const getCategoryStats = (
         .map((category) => statsByCategory.get(category))
         .filter((category) => category !== undefined)
         .toSorted(compareCategoryStats);
-      const [sum, ...remaining] = categories.map(
-        ({ sum: categorySum }) => categorySum,
-      );
+      const [sum, ...remaining] = categories.map(({ sum: categorySum }) => categorySum);
 
       return sum
         ? {
@@ -66,10 +54,7 @@ export const getCategoryStats = (
           }
         : undefined;
     })
-    .filter(
-      (categoryGroup): categoryGroup is CategoryGroupStat =>
-        categoryGroup !== undefined,
-    )
+    .filter((categoryGroup): categoryGroup is CategoryGroupStat => categoryGroup !== undefined)
     .toSorted((a, b) => compareMoney(a.sum, b.sum));
 
   const ungrouped = categoryStats

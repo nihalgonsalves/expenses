@@ -21,10 +21,7 @@ const PopoverContent = ({
   sideOffset = 4,
   ...props
 }: PopoverPrimitive.Popup.Props &
-  Pick<
-    PopoverPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
-  >) => (
+  Pick<PopoverPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) => (
   <PopoverPrimitive.Portal>
     <PopoverPrimitive.Positioner
       align={align}
@@ -53,10 +50,7 @@ const PopoverHeader = ({ className, ...props }: ComponentProps<"div">) => (
   />
 );
 
-const PopoverTitle = ({
-  className,
-  ...props
-}: PopoverPrimitive.Title.Props) => (
+const PopoverTitle = ({ className, ...props }: PopoverPrimitive.Title.Props) => (
   <PopoverPrimitive.Title
     data-slot="popover-title"
     className={cn("font-medium", className)}
@@ -64,10 +58,7 @@ const PopoverTitle = ({
   />
 );
 
-const PopoverDescription = ({
-  className,
-  ...props
-}: PopoverPrimitive.Description.Props) => (
+const PopoverDescription = ({ className, ...props }: PopoverPrimitive.Description.Props) => (
   <PopoverPrimitive.Description
     data-slot="popover-description"
     className={cn("text-muted-foreground", className)}
@@ -75,11 +66,4 @@ const PopoverDescription = ({
   />
 );
 
-export {
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-};
+export { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger };

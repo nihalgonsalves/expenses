@@ -13,8 +13,7 @@ import { generateId } from "../../utils/nanoid.ts";
 
 import { UserService } from "./user-service.ts";
 
-const { usePublicCaller, useProtectedCaller, prisma, betterAuth, emailWorker } =
-  getApiCaller();
+const { usePublicCaller, useProtectedCaller, prisma, betterAuth, emailWorker } = getApiCaller();
 
 describe("signOut", () => {
   it("signs a user out", async () => {
@@ -61,8 +60,7 @@ describe("findActiveById", () => {
     const { user } = await userFactory(prisma, betterAuth);
     await prisma.orm.public.User.where({ id: user.id }).updateFirst({
       banned,
-      banExpires:
-        expiresInMs === null ? null : new Date(Date.now() + expiresInMs),
+      banExpires: expiresInMs === null ? null : new Date(Date.now() + expiresInMs),
     });
 
     const found = await userService.findActiveById(user.id);
@@ -99,16 +97,12 @@ describe("anonymizeUser", () => {
     const getCounts = async () => ({
       accounts: (await models.Account.where({ userId }).all()).length,
       passkeys: (await models.Passkey.where({ userId }).all()).length,
-      apiKeys: (await models.Apikey.where({ referenceId: userId }).all())
-        .length,
+      apiKeys: (await models.Apikey.where({ referenceId: userId }).all()).length,
       sessions: (await models.Session.where({ userId }).all()).length,
-      subscriptions: (
-        await models.NotificationSubscription.where({ userId }).all()
-      ).length,
+      subscriptions: (await models.NotificationSubscription.where({ userId }).all()).length,
       drafts: (await models.TransactionDraft.where({ userId }).all()).length,
       categories: (await models.Category.where({ userId }).all()).length,
-      categoryGroups: (await models.CategoryGroup.where({ userId }).all())
-        .length,
+      categoryGroups: (await models.CategoryGroup.where({ userId }).all()).length,
     });
 
     const before = await getCounts();
@@ -129,9 +123,9 @@ describe("anonymizeUser", () => {
     await useProtectedCaller(userAndCookie, {}).user.anonymizeUser();
 
     const { internalAdapter } = await betterAuth.$context;
-    await expect(
-      internalAdapter.createSession(userAndCookie.user.id),
-    ).rejects.toMatchObject({ body: { code: "BANNED_USER" } });
+    await expect(internalAdapter.createSession(userAndCookie.user.id)).rejects.toMatchObject({
+      body: { code: "BANNED_USER" },
+    });
   });
 
   it("anonymizes a user", async () => {
@@ -176,11 +170,7 @@ describe("anonymizeUser", () => {
     const caller = useProtectedCaller(userAndCookie, {});
 
     const transaction = await caller.transaction.createPersonalSheetTransaction(
-      createPersonalSheetTransactionInput(
-        personalSheet.id,
-        personalSheet.currencyCode,
-        "EXPENSE",
-      ),
+      createPersonalSheetTransactionInput(personalSheet.id, personalSheet.currencyCode, "EXPENSE"),
     );
 
     await caller.user.anonymizeUser();

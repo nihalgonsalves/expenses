@@ -40,20 +40,13 @@ export const DataTableViewOptions = <TData extends RowData>({
         }
       />
       <DropdownMenuPortal>
-        <DropdownMenuContent
-          align={breakpointMedium ? "end" : "center"}
-          className="w-[150px]"
-        >
+        <DropdownMenuContent align={breakpointMedium ? "end" : "center"} className="w-[150px]">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {table
               .getAllColumns()
-              .filter(
-                (column) =>
-                  typeof column.accessorFn !== "undefined" &&
-                  column.getCanHide(),
-              )
+              .filter((column) => typeof column.accessorFn !== "undefined" && column.getCanHide())
               .map((column) => (
                 <DropdownMenuCheckboxItem
                   key={column.id}

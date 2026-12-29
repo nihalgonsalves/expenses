@@ -12,18 +12,10 @@ import { CategoryIcon } from "./category-avatar";
 import { getCategoryStats, type CategoryStat } from "./category-stats-utils";
 import { CurrencySpan } from "./currency-span";
 import { Button } from "./ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "./ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 import { DateRangePicker } from "./ui/date-range-picker";
 
-const CategoryLink = ({
-  category,
-  sum,
-  dateRange,
-}: CategoryStat & { dateRange: DateRange }) => (
+const CategoryLink = ({ category, sum, dateRange }: CategoryStat & { dateRange: DateRange }) => (
   <Link
     to="/"
     search={{ category: [category], ...getDateRangeSearch(dateRange) }}
@@ -70,11 +62,7 @@ const CategoryGroupStat = ({
     </div>
     <CollapsibleContent className="border-t px-2 py-2">
       {categories.map((categoryStat) => (
-        <CategoryLink
-          key={categoryStat.category}
-          {...categoryStat}
-          dateRange={dateRange}
-        />
+        <CategoryLink key={categoryStat.category} {...categoryStat} dateRange={dateRange} />
       ))}
     </CollapsibleContent>
   </Collapsible>
@@ -106,22 +94,14 @@ export const CategoryStats = ({
       </div>
       <div className="flex flex-col gap-3">
         {groupStats.map((categoryGroup) => (
-          <CategoryGroupStat
-            key={categoryGroup.name}
-            {...categoryGroup}
-            dateRange={dateRange}
-          />
+          <CategoryGroupStat key={categoryGroup.name} {...categoryGroup} dateRange={dateRange} />
         ))}
         {ungrouped.length > 0 && (
           <section className="bg-card rounded-xl border p-4 shadow-sm">
             <h2 className="mb-2 font-medium">Ungrouped</h2>
             <div className="flex flex-col">
               {ungrouped.map((categoryStat) => (
-                <CategoryLink
-                  key={categoryStat.category}
-                  {...categoryStat}
-                  dateRange={dateRange}
-                />
+                <CategoryLink key={categoryStat.category} {...categoryStat} dateRange={dateRange} />
               ))}
             </div>
           </section>

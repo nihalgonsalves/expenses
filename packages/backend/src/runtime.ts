@@ -65,10 +65,7 @@ export const createBackendWebRuntime = async (): Promise<BackendWebRuntime> => {
   try {
     const email = new EmailQueue(bullMQPool);
     const notification = new NotificationDispatchQueue(prisma, bullMQPool);
-    const transactionSchedule = new TransactionScheduleQueue(
-      prisma,
-      bullMQPool,
-    );
+    const transactionSchedule = new TransactionScheduleQueue(prisma, bullMQPool);
 
     return {
       prisma,
@@ -85,9 +82,7 @@ export const createBackendWebRuntime = async (): Promise<BackendWebRuntime> => {
   }
 };
 
-export const closeBackendRuntime = async (
-  runtime: BackendRuntime | BackendWebRuntime,
-) => {
+export const closeBackendRuntime = async (runtime: BackendRuntime | BackendWebRuntime) => {
   if ("workers" in runtime) {
     await closeWorkers(runtime.workers);
   } else {

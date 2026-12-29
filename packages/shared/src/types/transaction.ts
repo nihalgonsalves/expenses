@@ -21,25 +21,23 @@ export const ZCreateSheetTransactionInput = z.object({
   category: ZCategoryInput,
 });
 
-export type CreateSheetTransactionInput = z.input<
-  typeof ZCreateSheetTransactionInput
->;
+export type CreateSheetTransactionInput = z.input<typeof ZCreateSheetTransactionInput>;
 
-export const ZCreatePersonalSheetTransactionInput =
-  ZCreateSheetTransactionInput.extend({
-    personalSheetId: z.string().min(1),
-    /** deleted atomically when the transaction is created */
-    draftId: z.string().min(1).optional(),
-  });
+export const ZCreatePersonalSheetTransactionInput = ZCreateSheetTransactionInput.extend({
+  personalSheetId: z.string().min(1),
+  /** deleted atomically when the transaction is created */
+  draftId: z.string().min(1).optional(),
+});
 
 export type CreatePersonalSheetTransactionInput = z.infer<
   typeof ZCreatePersonalSheetTransactionInput
 >;
 
-export const ZUpdatePersonalSheetTransactionInput =
-  ZCreatePersonalSheetTransactionInput.omit({ draftId: true }).extend({
-    id: z.string().min(1),
-  });
+export const ZUpdatePersonalSheetTransactionInput = ZCreatePersonalSheetTransactionInput.omit({
+  draftId: true,
+}).extend({
+  id: z.string().min(1),
+});
 
 export type UpdatePersonalSheetTransactionInput = z.infer<
   typeof ZUpdatePersonalSheetTransactionInput
@@ -57,10 +55,8 @@ export type RecurrenceRule = z.infer<typeof ZRecurrenceRule>;
 
 export const ZFirstOccurrenceAt = ZZonedDateTime.refine(
   (value) =>
-    Temporal.ZonedDateTime.compare(
-      value,
-      Temporal.Now.zonedDateTimeISO().subtract({ years: 1 }),
-    ) >= 0,
+    Temporal.ZonedDateTime.compare(value, Temporal.Now.zonedDateTimeISO().subtract({ years: 1 })) >=
+    0,
   { error: "The first occurrence can be at most one year in the past" },
 );
 
@@ -84,45 +80,37 @@ export type CreatePersonalSheetTransactionScheduleInput = z.infer<
 
 export const ZBatchCreatePersonalSheetTransactionInput = z.object({
   personalSheetId: z.string().min(1),
-  transactions: z
-    .array(ZCreateSheetTransactionInput)
-    .max(MAX_BATCH_TRANSACTIONS),
+  transactions: z.array(ZCreateSheetTransactionInput).max(MAX_BATCH_TRANSACTIONS),
 });
 
-export const ZCreateGroupSheetTransactionInput =
-  ZCreateSheetTransactionInput.extend({
-    paidOrReceivedById: z.string().min(1),
-    groupSheetId: z.string().min(1),
-    /** deleted atomically when the transaction is created */
-    draftId: z.string().min(1).optional(),
-    splits: z
-      .array(
-        z.object({
-          participantId: z.string(),
-          share: ZMoneyInput,
-        }),
-      )
-      .max(MAX_SPLITS)
-      .refine(
-        (splits) =>
-          new Set(splits.map(({ participantId }) => participantId)).size ===
-          splits.length,
-        { error: "Participants must be unique" },
-      ),
-  });
+export const ZCreateGroupSheetTransactionInput = ZCreateSheetTransactionInput.extend({
+  paidOrReceivedById: z.string().min(1),
+  groupSheetId: z.string().min(1),
+  /** deleted atomically when the transaction is created */
+  draftId: z.string().min(1).optional(),
+  splits: z
+    .array(
+      z.object({
+        participantId: z.string(),
+        share: ZMoneyInput,
+      }),
+    )
+    .max(MAX_SPLITS)
+    .refine(
+      (splits) => new Set(splits.map(({ participantId }) => participantId)).size === splits.length,
+      { error: "Participants must be unique" },
+    ),
+});
 
-export type CreateGroupSheetTransactionInput = z.infer<
-  typeof ZCreateGroupSheetTransactionInput
->;
+export type CreateGroupSheetTransactionInput = z.infer<typeof ZCreateGroupSheetTransactionInput>;
 
-export const ZReplaceGroupSheetTransactionInput =
-  ZCreateGroupSheetTransactionInput.omit({ draftId: true }).extend({
-    transactionId: z.string().min(1),
-  });
+export const ZReplaceGroupSheetTransactionInput = ZCreateGroupSheetTransactionInput.omit({
+  draftId: true,
+}).extend({
+  transactionId: z.string().min(1),
+});
 
-export type ReplaceGroupSheetTransactionInput = z.infer<
-  typeof ZReplaceGroupSheetTransactionInput
->;
+export type ReplaceGroupSheetTransactionInput = z.infer<typeof ZReplaceGroupSheetTransactionInput>;
 
 export const ZCreateSheetTransactionResponse = z.object({
   id: z.string().min(1),
@@ -136,9 +124,7 @@ export const ZCreateGroupSheetSettlementInput = z.object({
   money: ZMoneyInput,
 });
 
-export type CreateGroupSheetSettlementInput = z.infer<
-  typeof ZCreateGroupSheetSettlementInput
->;
+export type CreateGroupSheetSettlementInput = z.infer<typeof ZCreateGroupSheetSettlementInput>;
 
 export const ZCreateGroupSheetSettlementResponse = z.object({
   id: z.string().min(1),
@@ -178,29 +164,21 @@ export const ZBalance = z.object({
   share: ZMoney,
 });
 
-const ZTransactionParticipantType = z.enum([
-  "participant",
-  "transfer_from",
-  "transfer_to",
-]);
+const ZTransactionParticipantType = z.enum(["participant", "transfer_from", "transfer_to"]);
 
 const ZGroupSheetParticipantItem = ZParticipant.extend({
   balance: ZBalance,
   type: ZTransactionParticipantType,
 });
 
-export type GroupSheetParticipantItem = z.infer<
-  typeof ZGroupSheetParticipantItem
->;
+export type GroupSheetParticipantItem = z.infer<typeof ZGroupSheetParticipantItem>;
 
 const ZGroupSheetTransactionListItem = ZTransactionListItem.extend({
   participants: z.array(ZGroupSheetParticipantItem),
   yourBalance: ZBalance.optional(),
 });
 
-export type GroupSheetTransactionListItem = z.input<
-  typeof ZGroupSheetTransactionListItem
->;
+export type GroupSheetTransactionListItem = z.input<typeof ZGroupSheetTransactionListItem>;
 
 export const ZGetGroupSheetTransactionsResponse = z.object({
   transactions: z.array(ZGroupSheetTransactionListItem),
@@ -223,9 +201,7 @@ export const ZGetAllUserTransactionsInput = z.object({
   fromTimestamp: ZInstant,
   toTimestamp: ZInstant,
 });
-export type GetAllUserTransactionsInput = z.input<
-  typeof ZGetAllUserTransactionsInput
->;
+export type GetAllUserTransactionsInput = z.input<typeof ZGetAllUserTransactionsInput>;
 
 export const ZGetAllUserTransactionsResponse = z.array(ZTransactionWithSheet);
 
@@ -236,9 +212,7 @@ const ZParticipantBalance = ZParticipant.extend({
 
 export const ZTransactionSummaryResponse = z.array(ZParticipantBalance);
 
-export type TransactionSummaryResponse = z.infer<
-  typeof ZTransactionSummaryResponse
->;
+export type TransactionSummaryResponse = z.infer<typeof ZTransactionSummaryResponse>;
 
 export const ZBalanceSimplificationResponse = z.array(
   z.object({
@@ -248,6 +222,4 @@ export const ZBalanceSimplificationResponse = z.array(
   }),
 );
 
-export type BalanceSimplificationResponse = z.infer<
-  typeof ZBalanceSimplificationResponse
->;
+export type BalanceSimplificationResponse = z.infer<typeof ZBalanceSimplificationResponse>;

@@ -2,10 +2,7 @@ import { HttpResponse, http } from "msw";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { makeWaitForQueueSuccess } from "../../../test/bull-mq-utils.ts";
-import {
-  notificationSubscriptionFactory,
-  userFactory,
-} from "../../../test/factories.ts";
+import { notificationSubscriptionFactory, userFactory } from "../../../test/factories.ts";
 import { FakeEmailWorker } from "../../../test/fake-email-worker.ts";
 import { getBullMQPool } from "../../../test/get-bullmq.ts";
 import { getPrisma } from "../../../test/get-prisma.ts";
@@ -42,10 +39,7 @@ const sendTestNotification = async (userId: string) =>
     },
   });
 
-const waitForQueueSuccess = makeWaitForQueueSuccess(
-  NOTIFICATION_BULLMQ_QUEUE,
-  pool,
-);
+const waitForQueueSuccess = makeWaitForQueueSuccess(NOTIFICATION_BULLMQ_QUEUE, pool);
 
 describe("NotificationService", () => {
   describe("sendNotifications", () => {
@@ -73,11 +67,7 @@ describe("NotificationService", () => {
         }),
       );
 
-      const { id } = await notificationSubscriptionFactory(
-        prisma,
-        user,
-        pushEndpoint,
-      );
+      const { id } = await notificationSubscriptionFactory(prisma, user, pushEndpoint);
 
       const { returnvalue } = await waitForQueueSuccess(async () => {
         await sendTestNotification(user.id);
@@ -93,15 +83,9 @@ describe("NotificationService", () => {
     it("unsubscribes on failure (e.g. 410 Gone)", async () => {
       const { user } = await userFactory(prisma, betterAuth);
 
-      mockServer.use(
-        http.post(pushEndpoint, () => new HttpResponse(null, { status: 410 })),
-      );
+      mockServer.use(http.post(pushEndpoint, () => new HttpResponse(null, { status: 410 })));
 
-      const { id } = await notificationSubscriptionFactory(
-        prisma,
-        user,
-        pushEndpoint,
-      );
+      const { id } = await notificationSubscriptionFactory(prisma, user, pushEndpoint);
 
       const { returnvalue } = await waitForQueueSuccess(async () => {
         await sendTestNotification(user.id);
@@ -116,9 +100,9 @@ describe("NotificationService", () => {
       });
 
       await expect(
-        prisma.orm.public.NotificationSubscription.where({ id }).aggregate(
-          (a) => ({ count: a.count() }),
-        ),
+        prisma.orm.public.NotificationSubscription.where({ id }).aggregate((a) => ({
+          count: a.count(),
+        })),
       ).resolves.toMatchObject({ count: 0 });
     });
   });

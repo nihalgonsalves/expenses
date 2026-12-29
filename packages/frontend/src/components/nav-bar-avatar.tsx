@@ -54,9 +54,7 @@ export const LoggedInNavBarAvatar = ({
 
 export const NavBarAvatar = ({ className }: { className?: string }) => {
   const me = useCurrentUser();
-  const { mutateAsync: signOut } = useMutation(
-    userApi.signOut.mutationOptions(),
-  );
+  const { mutateAsync: signOut } = useMutation(userApi.signOut.mutationOptions());
   const resetCache = useResetCache();
 
   return (
@@ -78,9 +76,7 @@ export const NavBarAvatar = ({ className }: { className?: string }) => {
 
 export const SidebarUserCard = () => {
   const me = useCurrentUser();
-  const { mutateAsync: signOut } = useMutation(
-    userApi.signOut.mutationOptions(),
-  );
+  const { mutateAsync: signOut } = useMutation(userApi.signOut.mutationOptions());
   const resetCache = useResetCache();
 
   if (me == null) {
@@ -98,22 +94,15 @@ export const SidebarUserCard = () => {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            variant="ghost"
-            className="h-auto w-full justify-start gap-3 px-2 py-2 text-left"
-          >
+          <Button variant="ghost" className="h-auto w-full justify-start gap-3 px-2 py-2 text-left">
             <Avatar>
               <AvatarFallback>
                 <UserIcon />
               </AvatarFallback>
             </Avatar>
             <span className="min-w-0 grow">
-              <span className="block truncate text-sm font-medium">
-                {me.name}
-              </span>
-              <span className="text-muted-foreground block truncate text-xs">
-                {me.email}
-              </span>
+              <span className="block truncate text-sm font-medium">{me.name}</span>
+              <span className="text-muted-foreground block truncate text-xs">{me.email}</span>
             </span>
             <ChevronsUpDownIcon className="text-muted-foreground size-4" />
           </Button>

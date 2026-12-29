@@ -7,17 +7,10 @@ import type { SheetsResponse } from "@nihalgonsalves/expenses-shared/types/sheet
 
 import { Avatar } from "./avatar";
 import { ExpandMoreButton } from "./expand-more-button";
-import {
-  NewGroupSheetDialog,
-  NewPersonalSheetDialog,
-} from "./new-sheet-dialog";
+import { NewGroupSheetDialog, NewPersonalSheetDialog } from "./new-sheet-dialog";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "./ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 import { cn, twx } from "./ui/utils";
 
 const partitionSheets = (sheets: SheetsResponse) => {
@@ -39,8 +32,7 @@ const partitionSheets = (sheets: SheetsResponse) => {
 };
 
 const SheetItem = ({ sheet }: { sheet: SheetsResponse[0] }) => {
-  const link =
-    sheet.type === "PERSONAL" ? `/sheets/${sheet.id}` : `/groups/${sheet.id}`;
+  const link = sheet.type === "PERSONAL" ? `/sheets/${sheet.id}` : `/groups/${sheet.id}`;
 
   return (
     <div key={sheet.id} className="flex h-14 items-center gap-4">
@@ -62,9 +54,7 @@ const SheetItem = ({ sheet }: { sheet: SheetsResponse[0] }) => {
   );
 };
 
-const CardTitleWithButton = twx(
-  CardTitle,
-)`flex place-items-center justify-between`;
+const CardTitleWithButton = twx(CardTitle)`flex place-items-center justify-between`;
 
 export const SheetsList = ({ sheets }: { sheets: SheetsResponse }) => {
   const { personal, group, archived } = partitionSheets(sheets);

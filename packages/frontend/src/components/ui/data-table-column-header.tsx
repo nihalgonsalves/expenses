@@ -1,10 +1,5 @@
 import { Subscribe, type Column, type RowData } from "@tanstack/react-table";
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  ChevronsUpDownIcon,
-  EyeOffIcon,
-} from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon, EyeOffIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 
 import type { TransactionTableFeatures } from "../transactions/table-features";
@@ -38,17 +33,11 @@ export const DataTableColumnHeader = <TData extends RowData, TValue>({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              variant="ghost"
-              size="sm"
-              className="data-[state=open]:bg-accent -ml-3 h-8"
-            >
+            <Button variant="ghost" size="sm" className="data-[state=open]:bg-accent -ml-3 h-8">
               <span>{title}</span>
               <Subscribe
                 source={column.table.atoms.sorting}
-                selector={(sorting) =>
-                  sorting.find((sort) => sort.id === column.id)
-                }
+                selector={(sorting) => sorting.find((sort) => sort.id === column.id)}
               >
                 {(sorting) =>
                   sorting?.desc === true ? (

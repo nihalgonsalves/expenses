@@ -5,13 +5,7 @@
 import { subMonths } from "date-fns";
 import { formatDateRange } from "little-date";
 import { CheckIcon, CalendarIcon } from "lucide-react";
-import {
-  type FC,
-  useState,
-  useEffect,
-  useCallback,
-  type ReactElement,
-} from "react";
+import { type FC, useState, useEffect, useCallback, type ReactElement } from "react";
 
 import { useBreakpoint } from "../../utils/hooks/use-breakpoint";
 import { getUserLanguage } from "../../utils/locale";
@@ -22,13 +16,7 @@ import { Button } from "./button";
 import { Calendar } from "./calendar";
 import { DateInput } from "./date-input";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 import { cn } from "./utils";
 
 export type DateRangePickerProps = {
@@ -48,9 +36,7 @@ const getDateAdjustedForTimezone = (dateInput: Date | string): Date => {
   }
 
   // Split the date string to get year, month, and day parts
-  const [year, month, day] = dateInput
-    .split("-")
-    .map((part) => parseInt(part, 10));
+  const [year, month, day] = dateInput.split("-").map((part) => parseInt(part, 10));
   if (!(
     year != null &&
     month != null &&
@@ -113,10 +99,7 @@ const PresetButton = ({
   </Button>
 );
 
-const getAdjustedRange = (
-  from: string | Date,
-  to: string | Date | undefined,
-): DateRange => ({
+const getAdjustedRange = (from: string | Date, to: string | Date | undefined): DateRange => ({
   from: getDateAdjustedForTimezone(from),
   to: to != null ? getDateAdjustedForTimezone(to) : undefined,
 });
@@ -142,9 +125,7 @@ export const DateRangePicker: FC<DateRangePickerProps> = ({
     setRange(getAdjustedRange(initialDateFrom, initialDateTo));
   }, [initialDateFrom, initialDateTo]);
 
-  const [selectedPreset, setSelectedPreset] = useState<string | undefined>(
-    undefined,
-  );
+  const [selectedPreset, setSelectedPreset] = useState<string | undefined>(undefined);
 
   const isSmallScreen = !useBreakpoint("lg");
 
@@ -220,15 +201,11 @@ export const DateRangePicker: FC<DateRangePickerProps> = ({
 
       const normalizedRangeFrom = new Date(range.from);
       normalizedRangeFrom.setHours(0, 0, 0, 0);
-      const normalizedPresetFrom = new Date(
-        presetRange.from.setHours(0, 0, 0, 0),
-      );
+      const normalizedPresetFrom = new Date(presetRange.from.setHours(0, 0, 0, 0));
 
       const normalizedRangeTo = new Date(range.to ?? 0);
       normalizedRangeTo.setHours(0, 0, 0, 0);
-      const normalizedPresetTo = new Date(
-        presetRange.to?.setHours(0, 0, 0, 0) ?? 0,
-      );
+      const normalizedPresetTo = new Date(presetRange.to?.setHours(0, 0, 0, 0) ?? 0);
 
       if (
         normalizedRangeFrom.getTime() === normalizedPresetFrom.getTime() &&
@@ -299,8 +276,7 @@ export const DateRangePicker: FC<DateRangePickerProps> = ({
                     <DateInput
                       value={range.from}
                       onChange={(date) => {
-                        const toDate =
-                          range.to == null || date > range.to ? date : range.to;
+                        const toDate = range.to == null || date > range.to ? date : range.to;
                         setRange((prevRange) => ({
                           ...prevRange,
                           from: date,
@@ -332,11 +308,7 @@ export const DateRangePicker: FC<DateRangePickerProps> = ({
                   items={PRESETS}
                 >
                   <SelectTrigger className="mx-auto mb-2 w-[180px]">
-                    {selectedPreset ? (
-                      <SelectValue />
-                    ) : (
-                      <SelectValue>Select...</SelectValue>
-                    )}
+                    {selectedPreset ? <SelectValue /> : <SelectValue>Select...</SelectValue>}
                   </SelectTrigger>
                   <SelectContent>
                     {PRESETS.map((preset) => (

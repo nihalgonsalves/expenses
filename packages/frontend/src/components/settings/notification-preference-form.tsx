@@ -11,10 +11,7 @@ import { ZPushSubscription } from "@nihalgonsalves/expenses-shared/types/notific
 
 import { useIsStandalone } from "#/utils/hooks/use-is-standalone";
 
-import {
-  notificationMutations,
-  notificationQueries,
-} from "../../api/notification.functions";
+import { notificationMutations, notificationQueries } from "../../api/notification.functions";
 import { useSubscriptionEndpoint } from "../../state/preferences";
 import { useNotificationPermission } from "../../utils/hooks/use-notification-permission";
 import { useServiceWorkerRegistration } from "../../utils/hooks/use-service-worker-registration";
@@ -22,14 +19,7 @@ import { pwaInstallElementAtom } from "../pwa-install";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-} from "../ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from "../ui/form";
 import { Switch } from "../ui/switch";
 
 const formSchema = z.object({
@@ -47,12 +37,8 @@ export const NotificationPreferenceForm = () => {
   const pwaInstallElement = useAtomValue(pwaInstallElementAtom);
 
   const queryClient = useQueryClient();
-  const { data: applicationServerKey } = useQuery(
-    notificationQueries.publicKey.queryOptions(),
-  );
-  const { data: subscriptions } = useQuery(
-    notificationQueries.subscriptions.queryOptions(),
-  );
+  const { data: applicationServerKey } = useQuery(notificationQueries.publicKey.queryOptions());
+  const { data: subscriptions } = useQuery(notificationQueries.subscriptions.queryOptions());
 
   const { mutateAsync: upsertSubscription } = useMutation(
     notificationMutations.upsertSubscription(),
@@ -61,9 +47,7 @@ export const NotificationPreferenceForm = () => {
     notificationMutations.deleteSubscription(),
   );
 
-  const thisDeviceSubscription = subscriptions?.find(
-    (s) => s.endpoint === endpoint,
-  );
+  const thisDeviceSubscription = subscriptions?.find((s) => s.endpoint === endpoint);
 
   const form = useForm({
     resolver: zodResolver(formSchema),
@@ -100,15 +84,12 @@ export const NotificationPreferenceForm = () => {
       return;
     }
 
-    const rawSubscription =
-      await serviceWorkerRegistration.pushManager.subscribe({
-        applicationServerKey,
-        userVisibleOnly: true,
-      });
+    const rawSubscription = await serviceWorkerRegistration.pushManager.subscribe({
+      applicationServerKey,
+      userVisibleOnly: true,
+    });
 
-    const parsedSubscription = ZPushSubscription.parse(
-      JSON.parse(JSON.stringify(rawSubscription)),
-    );
+    const parsedSubscription = ZPushSubscription.parse(JSON.parse(JSON.stringify(rawSubscription)));
 
     await upsertSubscription({
       // the subscription itself doesn't have the keys, and .toJSON() has only the endpoint.
@@ -131,9 +112,7 @@ export const NotificationPreferenceForm = () => {
   };
 
   const disabled =
-    permission === "denied" ||
-    permission === "not_supported" ||
-    !applicationServerKey;
+    permission === "denied" || permission === "not_supported" || !applicationServerKey;
 
   return (
     <Card>
@@ -146,9 +125,8 @@ export const NotificationPreferenceForm = () => {
             <AlertTriangleIcon className="size-4" />
             <AlertTitle>You have denied notifications.</AlertTitle>
             <AlertDescription>
-              Please allow them in your browser settings, and make sure that
-              you&rsquo;re not using private browsing, which denies
-              notifications automatically.
+              Please allow them in your browser settings, and make sure that you&rsquo;re not using
+              private browsing, which denies notifications automatically.
             </AlertDescription>
           </Alert>
         )}
@@ -157,14 +135,12 @@ export const NotificationPreferenceForm = () => {
           <Alert variant="default">
             <AlertTitle className="flex items-center gap-2">
               <AlertTriangleIcon className="size-4" />
-              Push notifications are not supported in your browser or
-              environment.
+              Push notifications are not supported in your browser or environment.
             </AlertTitle>
             <AlertDescription className="flex flex-col gap-2 py-4">
               {os === "ios" && !isStandalone && (
                 <>
-                  On iPhone and iPad, you&rsquo;ll need to add Expenses to your
-                  Home Screen first
+                  On iPhone and iPad, you&rsquo;ll need to add Expenses to your Home Screen first
                   {pwaInstallElement && (
                     <Button
                       onClick={() => {
@@ -176,12 +152,12 @@ export const NotificationPreferenceForm = () => {
                   )}
                 </>
               )}
-              Make sure that you&rsquo;re not using private browsing, and that
-              you&rsquo;re accessing this page over https.
+              Make sure that you&rsquo;re not using private browsing, and that you&rsquo;re
+              accessing this page over https.
               {import.meta.env.DEV ? (
                 <strong>
-                  This is a development environment, you need
-                  VITE_ENABLE_DEV_PWA=1 for service worker support.
+                  This is a development environment, you need VITE_ENABLE_DEV_PWA=1 for service
+                  worker support.
                 </strong>
               ) : null}
             </AlertDescription>
@@ -197,9 +173,7 @@ export const NotificationPreferenceForm = () => {
                 <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-xs">
                   <div className="space-y-0.5">
                     <FormLabel>Notifications on this device</FormLabel>
-                    <FormDescription>
-                      Receive push notifications on this device
-                    </FormDescription>
+                    <FormDescription>Receive push notifications on this device</FormDescription>
                   </div>
                   <FormControl>
                     <Switch
@@ -234,9 +208,7 @@ export const NotificationPreferenceForm = () => {
                   variant="destructive"
                   className="text-2xl"
                   aria-label="Delete Subscription"
-                  onClick={async () =>
-                    handleDeleteSubscription(subscription.id)
-                  }
+                  onClick={async () => handleDeleteSubscription(subscription.id)}
                 >
                   <Trash2Icon />
                 </Button>

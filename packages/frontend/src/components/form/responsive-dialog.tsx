@@ -109,10 +109,7 @@ export const ResponsiveDialog = ({
     return (
       <AlertDialog open={open} onOpenChange={handleSetOpen}>
         {props.triggerType === "trigger" && (
-          <AlertDialogTrigger
-            render={props.render}
-            nativeButton={props.nativeButton ?? true}
-          />
+          <AlertDialogTrigger render={props.render} nativeButton={props.nativeButton ?? true} />
         )}
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -145,10 +142,7 @@ export const ResponsiveDialog = ({
   return (
     <Dialog open={open} onOpenChange={handleSetOpen}>
       {props.triggerType === "trigger" && (
-        <DialogTrigger
-          render={props.render}
-          nativeButton={props.nativeButton ?? true}
-        />
+        <DialogTrigger render={props.render} nativeButton={props.nativeButton ?? true} />
       )}
       <DialogContent className="mb-[env(safe-area-inset-bottom)] max-h-[95dvh] max-w-[min(95dvw,var(--container-5xl))] overflow-auto">
         <DialogHeader>

@@ -22,8 +22,7 @@ export const AppearanceForm = () => {
 
   const [theme, setTheme] = useTheme();
 
-  const [preferredCurrencyCode, setPreferredCurrencyCode] =
-    usePreferredCurrencyCode();
+  const [preferredCurrencyCode, setPreferredCurrencyCode] = usePreferredCurrencyCode();
 
   const { data: currencyOptions } = useCurrencyOptions();
 
@@ -111,15 +110,9 @@ export const AppearanceForm = () => {
 
         <div className="text-center text-xs">
           {isStandalone ? (
-            <>
-              An installed app icon cannot be changed, please delete and re-add
-              the web app.
-            </>
+            <>An installed app icon cannot be changed, please delete and re-add the web app.</>
           ) : (
-            <>
-              If you change your theme, reload the page before installing the
-              app.
-            </>
+            <>If you change your theme, reload the page before installing the app.</>
           )}
         </div>
       </CardContent>

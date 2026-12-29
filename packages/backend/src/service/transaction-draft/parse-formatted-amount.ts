@@ -1,7 +1,4 @@
-import {
-  CURRENCY_CODES,
-  getCurrency,
-} from "@nihalgonsalves/expenses-shared/money";
+import { CURRENCY_CODES, getCurrency } from "@nihalgonsalves/expenses-shared/money";
 
 export type ParsedAmount = {
   amount: number;
@@ -42,18 +39,14 @@ const buildCurrencySymbols = () => {
       getCurrencySymbol("en", currencyCode, "narrowSymbol"),
     ]) {
       if (symbol === undefined || symbol === currencyCode) continue;
-      candidates.set(
-        symbol,
-        (candidates.get(symbol) ?? new Set()).add(currencyCode),
-      );
+      candidates.set(symbol, (candidates.get(symbol) ?? new Set()).add(currencyCode));
     }
   }
 
   return [...candidates]
     .map(([symbol, codes]): [string, string | null] => [
       symbol,
-      preferred.get(symbol) ??
-        (codes.size === 1 ? ([...codes][0] ?? null) : null),
+      preferred.get(symbol) ?? (codes.size === 1 ? ([...codes][0] ?? null) : null),
     ])
     .toSorted(([a], [b]) => b.length - a.length);
 };
@@ -111,8 +104,7 @@ const getDecimalSeparator = (
   if (digits.length - separatorIndex - 1 === 3) {
     if (digits.startsWith("0")) return separator;
 
-    const exponent =
-      currencyCode === null ? undefined : getCurrency(currencyCode).exponent;
+    const exponent = currencyCode === null ? undefined : getCurrency(currencyCode).exponent;
     return exponent === 3 ? "ambiguous" : null;
   }
 
@@ -153,22 +145,17 @@ export const parseFormattedAmount = (input: string): ParsedAmount | null => {
   const decimalSeparator = getDecimalSeparator(digits, currencyCode);
   if (decimalSeparator === "ambiguous") return null;
 
-  const decimalIndex =
-    decimalSeparator === null ? -1 : digits.lastIndexOf(decimalSeparator);
+  const decimalIndex = decimalSeparator === null ? -1 : digits.lastIndexOf(decimalSeparator);
 
-  const integerPart =
-    decimalIndex === -1 ? digits : digits.slice(0, decimalIndex);
-  const fractionPart =
-    decimalIndex === -1 ? "" : digits.slice(decimalIndex + 1);
+  const integerPart = decimalIndex === -1 ? digits : digits.slice(0, decimalIndex);
+  const fractionPart = decimalIndex === -1 ? "" : digits.slice(decimalIndex + 1);
 
   if (!isValidGrouping(integerPart) || !/^\d*$/.test(fractionPart)) {
     return null;
   }
 
   const integerDigits = integerPart.replaceAll(/[.,]/g, "");
-  const amount = Number(
-    `${sign === "-" ? "-" : ""}${integerDigits}${fractionPart}`,
-  );
+  const amount = Number(`${sign === "-" ? "-" : ""}${integerDigits}${fractionPart}`);
   if (!Number.isSafeInteger(amount)) return null;
 
   return {

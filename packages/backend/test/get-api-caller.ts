@@ -29,10 +29,7 @@ import {
   ZCreateAppleWalletDraftInput,
   ZDeleteTransactionDraftInput,
 } from "@nihalgonsalves/expenses-shared/types/transaction-draft";
-import {
-  type User,
-  ZCategoryEmoji,
-} from "@nihalgonsalves/expenses-shared/types/user";
+import { type User, ZCategoryEmoji } from "@nihalgonsalves/expenses-shared/types/user";
 
 import { config } from "../src/config.ts";
 import type { ContextObj } from "../src/context.ts";
@@ -71,10 +68,7 @@ const getTestCaller = () => {
   const betterAuth = createAuth(prisma, emailWorker);
 
   const useCaller = (
-    options: Pick<
-      ContextObj,
-      "user" | "headers" | "appendResponseHeaders" | "clearSiteData"
-    >,
+    options: Pick<ContextObj, "user" | "headers" | "appendResponseHeaders" | "clearSiteData">,
   ) => {
     const userService = new UserService(prisma, betterAuth, emailWorker);
     const notificationSubscriptionService = new NotificationService(prisma);
@@ -87,14 +81,8 @@ const getTestCaller = () => {
       notificationDispatchService,
       transactionDraftService,
     );
-    const sheetService = new SheetService(
-      prisma,
-      transactionService,
-      userService,
-    );
-    const frankfurterService = new FrankfurterService(
-      config.FRANKFURTER_BASE_URL,
-    );
+    const sheetService = new SheetService(prisma, transactionService, userService);
+    const frankfurterService = new FrankfurterService(config.FRANKFURTER_BASE_URL);
 
     const context: ContextObj = {
       prisma,
@@ -125,9 +113,7 @@ const getTestCaller = () => {
       headers = new Headers(),
       appendResponseHeaders = noop,
       clearSiteData = noop,
-    }: Partial<
-      Pick<ContextObj, "headers" | "appendResponseHeaders" | "clearSiteData">
-    > = {}) =>
+    }: Partial<Pick<ContextObj, "headers" | "appendResponseHeaders" | "clearSiteData">> = {}) =>
       useCaller({ user: null, headers, appendResponseHeaders, clearSiteData }),
     useProtectedCaller: (
       {
@@ -153,8 +139,7 @@ const authenticated = (context: ContextObj) => {
   return { ...context, user: context.user };
 };
 
-const parse = <T>(schema: { parse: (input: unknown) => T }, input: unknown) =>
-  schema.parse(input);
+const parse = <T>(schema: { parse: (input: unknown) => T }, input: unknown) => schema.parse(input);
 
 const apiCaller = (caller: { context: ContextObj }) => {
   const context = caller.context;
@@ -209,9 +194,7 @@ const apiCaller = (caller: { context: ContextObj }) => {
           authenticated(context),
           parse(ZCreateGroupSheetSettlementInput, input),
         ),
-      deleteTransaction: async (
-        input: Parameters<typeof transactionApi.deleteTransaction>[1],
-      ) =>
+      deleteTransaction: async (input: Parameters<typeof transactionApi.deleteTransaction>[1]) =>
         transactionApi.deleteTransaction(
           authenticated(context),
           parse(transactionApi.ZDeleteTransactionInput, input),
@@ -223,16 +206,12 @@ const apiCaller = (caller: { context: ContextObj }) => {
           authenticated(context),
           parse(transactionApi.ZDeleteTransactionScheduleInput, input),
         ),
-      getTransaction: async (
-        input: Parameters<typeof transactionApi.getTransaction>[1],
-      ) =>
+      getTransaction: async (input: Parameters<typeof transactionApi.getTransaction>[1]) =>
         transactionApi.getTransaction(
           authenticated(context),
           parse(transactionApi.ZGetTransactionInput, input),
         ),
-      getAllUserTransactions: async (
-        input: z.input<typeof ZGetAllUserTransactionsInput>,
-      ) =>
+      getAllUserTransactions: async (input: z.input<typeof ZGetAllUserTransactionsInput>) =>
         transactionApi.getAllUserTransactions(
           authenticated(context),
           parse(ZGetAllUserTransactionsInput, input),
@@ -240,25 +219,18 @@ const apiCaller = (caller: { context: ContextObj }) => {
       getFutureTransactions: async () =>
         transactionApi.getFutureTransactions(authenticated(context)),
       getPersonalSheetTransactions: async (
-        input: Parameters<
-          typeof transactionApi.getPersonalSheetTransactions
-        >[1],
+        input: Parameters<typeof transactionApi.getPersonalSheetTransactions>[1],
       ) =>
         transactionApi.getPersonalSheetTransactions(
           authenticated(context),
           parse(transactionApi.ZGetPersonalSheetTransactionsInput, input),
         ),
       getPersonalSheetTransactionSchedules: async (
-        input: Parameters<
-          typeof transactionApi.getPersonalSheetTransactionSchedules
-        >[1],
+        input: Parameters<typeof transactionApi.getPersonalSheetTransactionSchedules>[1],
       ) =>
         transactionApi.getPersonalSheetTransactionSchedules(
           authenticated(context),
-          parse(
-            transactionApi.ZGetPersonalSheetTransactionSchedulesInput,
-            input,
-          ),
+          parse(transactionApi.ZGetPersonalSheetTransactionSchedulesInput, input),
         ),
       getGroupSheetTransactions: async (
         input: Parameters<typeof transactionApi.getGroupSheetTransactions>[1],
@@ -281,15 +253,9 @@ const apiCaller = (caller: { context: ContextObj }) => {
           authenticated(context),
           parse(z.string().min(1), input),
         ),
-      getCategories: async () =>
-        transactionApi.getCategories(authenticated(context)),
-      setCategoryEmoji: async (
-        input: Parameters<typeof transactionApi.setCategoryEmoji>[1],
-      ) =>
-        transactionApi.setCategoryEmoji(
-          authenticated(context),
-          parse(ZCategoryEmoji, input),
-        ),
+      getCategories: async () => transactionApi.getCategories(authenticated(context)),
+      setCategoryEmoji: async (input: Parameters<typeof transactionApi.setCategoryEmoji>[1]) =>
+        transactionApi.setCategoryEmoji(authenticated(context), parse(ZCategoryEmoji, input)),
     },
     transactionDraft: {
       createAppleWalletDraft: async (input: unknown) =>
@@ -321,96 +287,52 @@ const apiCaller = (caller: { context: ContextObj }) => {
     user: {
       signOut: async () => userApi.signOut(context),
       anonymizeUser: async () => userApi.anonymizeUser(authenticated(context)),
-      getCategoryGroups: async () =>
-        userApi.getCategoryGroups(authenticated(context)),
-      createCategoryGroup: async (
-        input: Parameters<typeof userApi.createCategoryGroup>[1],
-      ) =>
+      getCategoryGroups: async () => userApi.getCategoryGroups(authenticated(context)),
+      createCategoryGroup: async (input: Parameters<typeof userApi.createCategoryGroup>[1]) =>
         userApi.createCategoryGroup(
           authenticated(context),
           parse(ZCreateCategoryGroupInput, input),
         ),
-      updateCategoryGroup: async (
-        input: Parameters<typeof userApi.updateCategoryGroup>[1],
-      ) =>
+      updateCategoryGroup: async (input: Parameters<typeof userApi.updateCategoryGroup>[1]) =>
         userApi.updateCategoryGroup(
           authenticated(context),
           parse(ZUpdateCategoryGroupInput, input),
         ),
       deleteCategoryGroup: async (id: string) =>
-        userApi.deleteCategoryGroup(
-          authenticated(context),
-          parse(z.string().min(1), id),
-        ),
+        userApi.deleteCategoryGroup(authenticated(context), parse(z.string().min(1), id)),
     },
     notification: {
-      getPublicKey: async () =>
-        notificationApi.getPublicKey(authenticated(context)),
-      upsertSubscription: async (
-        input: Parameters<typeof notificationApi.upsertSubscription>[1],
-      ) =>
+      getPublicKey: async () => notificationApi.getPublicKey(authenticated(context)),
+      upsertSubscription: async (input: Parameters<typeof notificationApi.upsertSubscription>[1]) =>
         notificationApi.upsertSubscription(
           authenticated(context),
           parse(ZNotificationSubscriptionUpsertInput, input),
         ),
       deleteSubscription: async (id: string) =>
-        notificationApi.deleteSubscription(
-          authenticated(context),
-          parse(z.string(), id),
-        ),
-      getSubscriptions: async () =>
-        notificationApi.getSubscriptions(authenticated(context)),
+        notificationApi.deleteSubscription(authenticated(context), parse(z.string(), id)),
+      getSubscriptions: async () => notificationApi.getSubscriptions(authenticated(context)),
     },
     sheet: {
       mySheets: async (input: Parameters<typeof sheetApi.getMySheets>[1]) =>
-        sheetApi.getMySheets(
-          authenticated(context),
-          parse(ZSheetsQuery, input),
-        ),
+        sheetApi.getMySheets(authenticated(context), parse(ZSheetsQuery, input)),
       groupSheetById: async (id: string) =>
-        sheetApi.getGroupSheetById(
-          authenticated(context),
-          parse(z.string().min(1), id),
-        ),
+        sheetApi.getGroupSheetById(authenticated(context), parse(z.string().min(1), id)),
       personalSheetById: async (id: string) =>
-        sheetApi.getPersonalSheetById(
-          authenticated(context),
-          parse(z.string().min(1), id),
-        ),
-      createPersonalSheet: async (
-        input: Parameters<typeof sheetApi.createPersonalSheet>[1],
-      ) =>
+        sheetApi.getPersonalSheetById(authenticated(context), parse(z.string().min(1), id)),
+      createPersonalSheet: async (input: Parameters<typeof sheetApi.createPersonalSheet>[1]) =>
         sheetApi.createPersonalSheet(
           authenticated(context),
           parse(ZCreatePersonalSheetInput, input),
         ),
-      createGroupSheet: async (
-        input: Parameters<typeof sheetApi.createGroupSheet>[1],
-      ) =>
-        sheetApi.createGroupSheet(
-          authenticated(context),
-          parse(ZCreateGroupSheetInput, input),
-        ),
+      createGroupSheet: async (input: Parameters<typeof sheetApi.createGroupSheet>[1]) =>
+        sheetApi.createGroupSheet(authenticated(context), parse(ZCreateGroupSheetInput, input)),
       updateSheet: async (input: Parameters<typeof sheetApi.updateSheet>[1]) =>
-        sheetApi.updateSheet(
-          authenticated(context),
-          parse(ZUpdateSheetInput, input),
-        ),
-      archiveSheet: async (
-        input: Parameters<typeof sheetApi.archiveSheet>[1],
-      ) =>
-        sheetApi.archiveSheet(
-          authenticated(context),
-          parse(sheetApi.ZArchiveSheetInput, input),
-        ),
+        sheetApi.updateSheet(authenticated(context), parse(ZUpdateSheetInput, input)),
+      archiveSheet: async (input: Parameters<typeof sheetApi.archiveSheet>[1]) =>
+        sheetApi.archiveSheet(authenticated(context), parse(sheetApi.ZArchiveSheetInput, input)),
       deleteSheet: async (id: string) =>
-        sheetApi.deleteSheet(
-          authenticated(context),
-          parse(z.string().min(1), id),
-        ),
-      addGroupSheetMember: async (
-        input: Parameters<typeof sheetApi.addGroupSheetMember>[1],
-      ) =>
+        sheetApi.deleteSheet(authenticated(context), parse(z.string().min(1), id)),
+      addGroupSheetMember: async (input: Parameters<typeof sheetApi.addGroupSheetMember>[1]) =>
         sheetApi.addGroupSheetMember(
           authenticated(context),
           parse(ZAddGroupSheetMemberInput, input),
@@ -432,8 +354,7 @@ export const getApiCaller = () => {
     ...caller,
     usePublicCaller: (...args: Parameters<typeof caller.usePublicCaller>) =>
       apiCaller(caller.usePublicCaller(...args)),
-    useProtectedCaller: (
-      ...args: Parameters<typeof caller.useProtectedCaller>
-    ) => apiCaller(caller.useProtectedCaller(...args)),
+    useProtectedCaller: (...args: Parameters<typeof caller.useProtectedCaller>) =>
+      apiCaller(caller.useProtectedCaller(...args)),
   };
 };

@@ -24,20 +24,14 @@ const meta: Meta<typeof Dialog> = {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Share link</DialogTitle>
-          <DialogDescription>
-            Anyone who has this link will be able to view this.
-          </DialogDescription>
+          <DialogDescription>Anyone who has this link will be able to view this.</DialogDescription>
         </DialogHeader>
         <div className="flex items-center space-x-2">
           <div className="grid flex-1 gap-2">
             <Label htmlFor="link" className="sr-only">
               Link
             </Label>
-            <Input
-              id="link"
-              defaultValue="https://ui.shadcn.com/docs/installation"
-              readOnly
-            />
+            <Input id="link" defaultValue="https://ui.shadcn.com/docs/installation" readOnly />
           </div>
           <Button type="submit" size="sm" className="px-3">
             <span className="sr-only">Copy</span>
@@ -61,9 +55,7 @@ const meta: Meta<typeof Dialog> = {
     await userEvent.click(canvas.getByRole("button"));
 
     await waitFor(async () => {
-      await expect(
-        within(screen.getByRole("dialog")).getByText("Share link"),
-      ).toBeVisible();
+      await expect(within(screen.getByRole("dialog")).getByText("Share link")).toBeVisible();
     });
   },
 };

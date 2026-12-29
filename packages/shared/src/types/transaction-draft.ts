@@ -15,9 +15,7 @@ export const ZCreateAppleWalletDraftInput = z.strictObject({
   name: ZShortcutText.optional(),
 });
 
-export type CreateAppleWalletDraftInput = z.output<
-  typeof ZCreateAppleWalletDraftInput
->;
+export type CreateAppleWalletDraftInput = z.output<typeof ZCreateAppleWalletDraftInput>;
 
 export const ZTransactionDraft = z.object({
   id: z.string(),
@@ -41,6 +39,4 @@ export const ZDeleteTransactionDraftInput = z.object({
   id: z.string().min(1),
 });
 
-export type DeleteTransactionDraftInput = z.infer<
-  typeof ZDeleteTransactionDraftInput
->;
+export type DeleteTransactionDraftInput = z.infer<typeof ZDeleteTransactionDraftInput>;

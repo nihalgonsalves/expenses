@@ -18,13 +18,9 @@ export const ZInstant = z.codec(
 /** ISO 8601 string with a time zone, e.g. `2026-01-01T00:00:00+01:00[Europe/Berlin]` */
 export const ZZonedDateTime = z.codec(
   z.string(),
-  z.custom<Temporal.ZonedDateTime>(
-    (value) => value instanceof Temporal.ZonedDateTime,
-  ),
+  z.custom<Temporal.ZonedDateTime>((value) => value instanceof Temporal.ZonedDateTime),
   {
-    decode: decodeWith("datetime", (value) =>
-      Temporal.ZonedDateTime.from(value),
-    ),
+    decode: decodeWith("datetime", (value) => Temporal.ZonedDateTime.from(value)),
     encode: (zonedDateTime) => zonedDateTime.toString(),
   },
 );

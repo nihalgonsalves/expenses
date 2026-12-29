@@ -28,9 +28,7 @@ type Directives = Record<string, string[] | undefined>;
 
 const serialize = (directives: Directives) =>
   Object.entries(directives)
-    .flatMap(([name, sources]) =>
-      sources ? [[name, ...sources].join(" ")] : [],
-    )
+    .flatMap(([name, sources]) => (sources ? [[name, ...sources].join(" ")] : []))
     .join("; ");
 
 export const SERVICE_WORKER_CSP = serialize({
@@ -77,20 +75,12 @@ export const createSecurityHeaders = ({
     "script-src": dev
       ? ["'self'", "'unsafe-inline'", "'unsafe-eval'", "'report-sample'"]
       : [`'nonce-${NONCE}'`, "'strict-dynamic'", "'report-sample'"],
-    "style-src-elem": [
-      "'self'",
-      dev ? "'unsafe-inline'" : `'nonce-${NONCE}'`,
-      "'report-sample'",
-    ],
+    "style-src-elem": ["'self'", dev ? "'unsafe-inline'" : `'nonce-${NONCE}'`, "'report-sample'"],
     // Nonces can't cover style="" attributes from SSR'd UI libraries
     "style-src-attr": ["'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:"],
     "font-src": dev ? ["'self'", "data:"] : undefined, // jotai-devtools
-    "connect-src": [
-      "'self'",
-      ...(sentry ? [sentry.origin] : []),
-      ...(dev ? ["ws:", "wss:"] : []),
-    ],
+    "connect-src": ["'self'", ...(sentry ? [sentry.origin] : []), ...(dev ? ["ws:", "wss:"] : [])],
     // Explicit, or it would fall back to script-src with strict-dynamic and break workers
     "worker-src": ["'self'"],
     "frame-src": dev ? ["http://*:8025"] : undefined, // Mailpit
@@ -110,9 +100,7 @@ export const createSecurityHeaders = ({
     "report-to": reportTo,
   });
 
-  const cspHeader = reportOnly
-    ? "Content-Security-Policy-Report-Only"
-    : "Content-Security-Policy";
+  const cspHeader = reportOnly ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
 
   const baseHeaders: Record<string, string> = {
     "X-Content-Type-Options": "nosniff",

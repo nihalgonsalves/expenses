@@ -84,9 +84,7 @@ const meta: Meta<typeof DropdownMenu> = {
           <DropdownMenuLabel>Appearance</DropdownMenuLabel>
 
           <DropdownMenuCheckboxItem>Status Bar</DropdownMenuCheckboxItem>
-          <DropdownMenuCheckboxItem disabled>
-            Activity Bar
-          </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem disabled>Activity Bar</DropdownMenuCheckboxItem>
           <DropdownMenuCheckboxItem>Panel</DropdownMenuCheckboxItem>
         </DropdownMenuGroup>
 

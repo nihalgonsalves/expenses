@@ -8,9 +8,7 @@ describe("getRRuleInstancesTzAware", () => {
       getRRuleInstancesTzAware(
         {
           rruleFreq: "MONTHLY",
-          nextOccurrenceAt: Temporal.Instant.from(
-            "2023-01-01T00:00:00+01:00[Europe/Berlin]",
-          ),
+          nextOccurrenceAt: Temporal.Instant.from("2023-01-01T00:00:00+01:00[Europe/Berlin]"),
           nextOccurrenceTzId: "Europe/Berlin",
         },
         Temporal.ZonedDateTime.from("2024-01-01T00:00:00+01:00[Europe/Berlin]"),
@@ -37,9 +35,7 @@ describe("getRRuleInstancesTzAware", () => {
   });
 
   it("continues from where it stopped if there are too many instances", () => {
-    const now = Temporal.ZonedDateTime.from(
-      "2024-01-01T00:00:00+01:00[Europe/Berlin]",
-    );
+    const now = Temporal.ZonedDateTime.from("2024-01-01T00:00:00+01:00[Europe/Berlin]");
     const start = now.subtract({ weeks: 150 });
 
     const run = (from: Temporal.ZonedDateTime) =>
@@ -58,13 +54,9 @@ describe("getRRuleInstancesTzAware", () => {
     expect(first.tzAwarePastInstances).toHaveLength(100);
     expect(second.nextOccurrenceAt.toString()).toBe(now.toString());
     expect(
-      [...first.tzAwarePastInstances, ...second.tzAwarePastInstances].map(
-        (instance) => instance.toString(),
+      [...first.tzAwarePastInstances, ...second.tzAwarePastInstances].map((instance) =>
+        instance.toString(),
       ),
-    ).toEqual(
-      Array.from({ length: 150 }, (_, weeks) =>
-        start.add({ weeks }).toString(),
-      ),
-    );
+    ).toEqual(Array.from({ length: 150 }, (_, weeks) => start.add({ weeks }).toString()));
   });
 });

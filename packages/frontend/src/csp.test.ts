@@ -1,17 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  createSecurityHeaders,
-  generateNonce,
-  parseSentryDsn,
-  SERVICE_WORKER_CSP,
-} from "./csp";
+import { createSecurityHeaders, generateNonce, parseSentryDsn, SERVICE_WORKER_CSP } from "./csp";
 
 const DSN = "https://abc123@o1.ingest.us.sentry.io/456";
 
-const headersFor = (
-  options: Partial<Parameters<typeof createSecurityHeaders>[0]> = {},
-) =>
+const headersFor = (options: Partial<Parameters<typeof createSecurityHeaders>[0]> = {}) =>
   createSecurityHeaders({
     dev: false,
     sentryDsn: undefined,
@@ -65,8 +58,7 @@ describe("parseSentryDsn", () => {
   it("derives the ingest origin and security endpoint", () => {
     expect(parseSentryDsn(DSN)).toStrictEqual({
       origin: "https://o1.ingest.us.sentry.io",
-      reportUri:
-        "https://o1.ingest.us.sentry.io/api/456/security/?sentry_key=abc123",
+      reportUri: "https://o1.ingest.us.sentry.io/api/456/security/?sentry_key=abc123",
     });
   });
 
@@ -99,9 +91,7 @@ describe("createSecurityHeaders", () => {
   it("uses a lockdown CSP without a nonce, and no Cache-Control", () => {
     const headers = headersFor()();
 
-    expect(headers["Content-Security-Policy"]).toBe(
-      "default-src 'none'; frame-ancestors 'none'",
-    );
+    expect(headers["Content-Security-Policy"]).toBe("default-src 'none'; frame-ancestors 'none'");
     expect(headers).not.toHaveProperty("Cache-Control");
   });
 
@@ -113,9 +103,7 @@ describe("createSecurityHeaders", () => {
   });
 
   it("omits Trusted Types when disabled", () => {
-    const csp = headersFor({ trustedTypes: false })("n")[
-      "Content-Security-Policy"
-    ];
+    const csp = headersFor({ trustedTypes: false })("n")["Content-Security-Policy"];
 
     expect(csp).not.toContain("trusted-types");
   });

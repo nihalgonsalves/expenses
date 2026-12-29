@@ -15,10 +15,7 @@ import type { IWorker } from "../../start-workers.ts";
 import { AppError } from "../../utils/errors.ts";
 import { durationSeconds } from "../../utils/temporal.ts";
 
-export type EmailPayload = Pick<
-  SendMailOptions,
-  "subject" | "text" | "headers"
-> & {
+export type EmailPayload = Pick<SendMailOptions, "subject" | "text" | "headers"> & {
   to: {
     name: string;
     address: string;
@@ -116,10 +113,7 @@ export class EmailQueue implements IEmailWorker {
   }
 }
 
-export class EmailWorker
-  extends EmailQueue
-  implements IWorker<EmailPayload, void>
-{
+export class EmailWorker extends EmailQueue implements IWorker<EmailPayload, void> {
   worker: Worker<
     EmailPayload,
     void,

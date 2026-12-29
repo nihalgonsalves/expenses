@@ -1,16 +1,8 @@
 "use client";
 
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ChevronDownIcon,
-} from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from "lucide-react";
 import { useEffect, useRef, type ComponentProps } from "react";
-import {
-  DayPicker,
-  getDefaultClassNames,
-  type DayButton,
-} from "react-day-picker";
+import { DayPicker, getDefaultClassNames, type DayButton } from "react-day-picker";
 
 import { Button, buttonVariants } from "#/components/ui/button";
 import { cn } from "#/components/ui/utils";
@@ -38,9 +30,7 @@ const CalendarDayButton = ({
       size="icon"
       data-day={day.date.toLocaleDateString()}
       data-selected-single={
-        modifiers["selected"] &&
-        !modifiers["range_start"] &&
-        !modifiers["range_end"]
+        modifiers["selected"] && !modifiers["range_start"] && !modifiers["range_end"]
           ? !modifiers["range_middle"]
           : null
       }
@@ -84,16 +74,12 @@ const Calendar = ({
       )}
       captionLayout={captionLayout}
       formatters={{
-        formatMonthDropdown: (date) =>
-          date.toLocaleString("default", { month: "short" }),
+        formatMonthDropdown: (date) => date.toLocaleString("default", { month: "short" }),
         ...formatters,
       }}
       classNames={{
         root: cn("w-fit", defaultClassNames.root),
-        months: cn(
-          "flex gap-4 flex-col md:flex-row relative",
-          defaultClassNames.months,
-        ),
+        months: cn("flex gap-4 flex-col md:flex-row relative", defaultClassNames.months),
         month: cn("flex flex-col w-full gap-4", defaultClassNames.month),
         nav: cn(
           "flex items-center gap-1 w-full absolute top-0 inset-x-0 justify-between",
@@ -121,10 +107,7 @@ const Calendar = ({
           "relative cn-calendar-dropdown-root rounded-(--cell-radius)",
           defaultClassNames.dropdown_root,
         ),
-        dropdown: cn(
-          "absolute bg-popover inset-0 opacity-0",
-          defaultClassNames.dropdown,
-        ),
+        dropdown: cn("absolute bg-popover inset-0 opacity-0", defaultClassNames.dropdown),
         caption_label: cn(
           "select-none font-medium",
           captionLayout === "label"
@@ -139,10 +122,7 @@ const Calendar = ({
           defaultClassNames.weekday,
         ),
         week: cn("flex w-full mt-2", defaultClassNames.week),
-        week_number_header: cn(
-          "select-none w-(--cell-size)",
-          defaultClassNames.week_number_header,
-        ),
+        week_number_header: cn("select-none w-(--cell-size)", defaultClassNames.week_number_header),
         week_number: cn(
           "text-[0.8rem] select-none text-muted-foreground",
           defaultClassNames.week_number,
@@ -171,51 +151,24 @@ const Calendar = ({
           "text-muted-foreground aria-selected:text-muted-foreground",
           defaultClassNames.outside,
         ),
-        disabled: cn(
-          "text-muted-foreground opacity-50",
-          defaultClassNames.disabled,
-        ),
+        disabled: cn("text-muted-foreground opacity-50", defaultClassNames.disabled),
         hidden: cn("invisible", defaultClassNames.hidden),
         ...classNames,
       }}
       components={{
         Root: ({ className: childClassName, rootRef, ...childProps }) => (
-          <div
-            data-slot="calendar"
-            ref={rootRef}
-            className={cn(childClassName)}
-            {...childProps}
-          />
+          <div data-slot="calendar" ref={rootRef} className={cn(childClassName)} {...childProps} />
         ),
-        Chevron: ({
-          className: childClassName,
-          orientation,
-          ...childProps
-        }) => {
+        Chevron: ({ className: childClassName, orientation, ...childProps }) => {
           if (orientation === "left") {
-            return (
-              <ChevronLeftIcon
-                className={cn("size-4", childClassName)}
-                {...childProps}
-              />
-            );
+            return <ChevronLeftIcon className={cn("size-4", childClassName)} {...childProps} />;
           }
 
           if (orientation === "right") {
-            return (
-              <ChevronRightIcon
-                className={cn("size-4", childClassName)}
-                {...childProps}
-              />
-            );
+            return <ChevronRightIcon className={cn("size-4", childClassName)} {...childProps} />;
           }
 
-          return (
-            <ChevronDownIcon
-              className={cn("size-4", childClassName)}
-              {...childProps}
-            />
-          );
+          return <ChevronDownIcon className={cn("size-4", childClassName)} {...childProps} />;
         },
         DayButton: CalendarDayButton,
         WeekNumber: ({ children, ...childProps }) => (

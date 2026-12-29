@@ -18,21 +18,10 @@ import { useNavigatorOnLine } from "../../state/use-navigator-on-line";
 import { CurrencySelect } from "../form/currency-select";
 import { useDialog } from "../form/responsive-dialog";
 import { Button } from "../ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "../ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Input } from "../ui/input";
 
-export const CreateGroupForm = ({
-  defaultCurrencyCode,
-}: {
-  defaultCurrencyCode: string;
-}) => {
+export const CreateGroupForm = ({ defaultCurrencyCode }: { defaultCurrencyCode: string }) => {
   const dialog = useDialog();
 
   const navigate = useNavigate();
@@ -124,12 +113,7 @@ export const CreateGroupForm = ({
           )}
         />
 
-        <Button
-          className="w-full"
-          type="submit"
-          disabled={disabled}
-          isLoading={isPending}
-        >
+        <Button className="w-full" type="submit" disabled={disabled} isLoading={isPending}>
           <PlusIcon className="mr-2" /> Create Group
         </Button>
       </form>

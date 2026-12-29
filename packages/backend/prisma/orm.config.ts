@@ -8,7 +8,5 @@ export const createOrmConfig = () =>
   defineConfig({
     contract: "prisma/schema/*.prisma",
     output: "./src/prisma/",
-    db: process.env["DATABASE_URL"]
-      ? { connection: process.env["DATABASE_URL"] }
-      : {},
+    db: process.env["DATABASE_URL"] ? { connection: process.env["DATABASE_URL"] } : {},
   });

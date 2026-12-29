@@ -1,11 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect, it } from "vitest";
 
-import {
-  groupSheetFactory,
-  personalSheetFactory,
-  userFactory,
-} from "../../../test/factories.ts";
+import { groupSheetFactory, personalSheetFactory, userFactory } from "../../../test/factories.ts";
 import { getApiCaller } from "../../../test/get-api-caller.ts";
 import { createGroupSheetTransactionInput } from "../../../test/input.ts";
 import { SheetParticipantRole } from "../../prisma-types.ts";
@@ -84,9 +80,7 @@ describe("personalSheetById", () => {
     const userAndCookie = await userFactory(prisma, betterAuth);
     const caller = useProtectedCaller(userAndCookie);
 
-    await expect(caller.sheet.personalSheetById(generateId())).rejects.toThrow(
-      "Sheet not found",
-    );
+    await expect(caller.sheet.personalSheetById(generateId())).rejects.toThrow("Sheet not found");
   });
 
   it("returns a 404 if it is not the user's sheet", async () => {
@@ -95,9 +89,9 @@ describe("personalSheetById", () => {
 
     const personalSheet = await personalSheetFactory(prisma);
 
-    await expect(
-      caller.sheet.personalSheetById(personalSheet.id),
-    ).rejects.toThrow("Sheet not found");
+    await expect(caller.sheet.personalSheetById(personalSheet.id)).rejects.toThrow(
+      "Sheet not found",
+    );
   });
 
   it("returns a 404 for a groupSheet ID", async () => {
@@ -106,9 +100,7 @@ describe("personalSheetById", () => {
 
     const groupSheet = await groupSheetFactory(prisma);
 
-    await expect(caller.sheet.personalSheetById(groupSheet.id)).rejects.toThrow(
-      "Sheet not found",
-    );
+    await expect(caller.sheet.personalSheetById(groupSheet.id)).rejects.toThrow("Sheet not found");
   });
 });
 
@@ -145,9 +137,7 @@ describe("groupSheetById", () => {
     const userAndCookie = await userFactory(prisma, betterAuth);
     const caller = useProtectedCaller(userAndCookie);
 
-    await expect(caller.sheet.groupSheetById(generateId())).rejects.toThrow(
-      "Sheet not found",
-    );
+    await expect(caller.sheet.groupSheetById(generateId())).rejects.toThrow("Sheet not found");
   });
 
   it("returns a 404 if the participant has no access", async () => {
@@ -156,9 +146,7 @@ describe("groupSheetById", () => {
 
     const groupSheet = await groupSheetFactory(prisma);
 
-    await expect(caller.sheet.groupSheetById(groupSheet.id)).rejects.toThrow(
-      "Sheet not found",
-    );
+    await expect(caller.sheet.groupSheetById(groupSheet.id)).rejects.toThrow("Sheet not found");
   });
 
   it("returns a 404 for a personal sheet ID", async () => {
@@ -167,9 +155,7 @@ describe("groupSheetById", () => {
 
     const personalSheet = await personalSheetFactory(prisma);
 
-    await expect(caller.sheet.groupSheetById(personalSheet.id)).rejects.toThrow(
-      "Sheet not found",
-    );
+    await expect(caller.sheet.groupSheetById(personalSheet.id)).rejects.toThrow("Sheet not found");
   });
 });
 
@@ -236,12 +222,8 @@ describe("mySheets", () => {
     expect(mySheets).toHaveLength(2);
 
     expect(mySheets.find(({ id }) => id === ownedGroupSheet.id)).toBeDefined();
-    expect(
-      mySheets.find(({ id }) => id === participatingGroupSheet.id),
-    ).toBeDefined();
-    expect(
-      mySheets.find(({ id }) => id === otherGroupSheet.id),
-    ).toBeUndefined();
+    expect(mySheets.find(({ id }) => id === participatingGroupSheet.id)).toBeDefined();
+    expect(mySheets.find(({ id }) => id === otherGroupSheet.id)).toBeUndefined();
   });
 });
 
@@ -260,9 +242,9 @@ describe("updateSheet", () => {
 
       await caller.sheet.updateSheet({ id: sheet.id, name: "Updated sheet" });
 
-      await expect(
-        prisma.orm.public.Sheet.where({ id: sheet.id }).first(),
-      ).resolves.toMatchObject({ name: "Updated sheet" });
+      await expect(prisma.orm.public.Sheet.where({ id: sheet.id }).first()).resolves.toMatchObject({
+        name: "Updated sheet",
+      });
     });
 
     it("returns a 404 if the participant has no access", async () => {
@@ -270,9 +252,7 @@ describe("updateSheet", () => {
       const caller = useProtectedCaller(userAndCookie);
       const sheet = await factory(prisma);
 
-      await expect(caller.sheet.deleteSheet(sheet.id)).rejects.toThrow(
-        "Sheet not found",
-      );
+      await expect(caller.sheet.deleteSheet(sheet.id)).rejects.toThrow("Sheet not found");
     });
 
     if (sheetType === "groupSheet") {
@@ -307,9 +287,7 @@ describe("deleteSheet", () => {
 
       await caller.sheet.deleteSheet(sheet.id);
 
-      await expect(
-        prisma.orm.public.Sheet.where({ id: sheet.id }).first(),
-      ).resolves.toBeNull();
+      await expect(prisma.orm.public.Sheet.where({ id: sheet.id }).first()).resolves.toBeNull();
     });
 
     it.todo(`deletes a ${sheetType} with transactions`);
@@ -319,9 +297,7 @@ describe("deleteSheet", () => {
       const caller = useProtectedCaller(userAndCookie);
       const sheet = await factory(prisma);
 
-      await expect(caller.sheet.deleteSheet(sheet.id)).rejects.toThrow(
-        "Sheet not found",
-      );
+      await expect(caller.sheet.deleteSheet(sheet.id)).rejects.toThrow("Sheet not found");
     });
 
     if (sheetType === "groupSheet") {
@@ -640,17 +616,16 @@ describe("deleteParticipant", () => {
     });
 
     it("lets an admin remove the member, whose balance can still be settled", async () => {
-      const { admin, member, groupSheet, adminCaller, memberCaller } =
-        await setupUnsettledGroup();
+      const { admin, member, groupSheet, adminCaller, memberCaller } = await setupUnsettledGroup();
 
       await adminCaller.sheet.deleteGroupSheetMember({
         groupSheetId: groupSheet.id,
         participantId: member.id,
       });
 
-      await expect(
-        memberCaller.transaction.getParticipantSummaries(groupSheet.id),
-      ).rejects.toThrow("Sheet not found");
+      await expect(memberCaller.transaction.getParticipantSummaries(groupSheet.id)).rejects.toThrow(
+        "Sheet not found",
+      );
 
       await expect(
         adminCaller.transaction.getParticipantSummaries(groupSheet.id),
@@ -659,9 +634,7 @@ describe("deleteParticipant", () => {
         { id: member.id, hasLeft: true, balance: { amount: 75_00 } },
       ]);
 
-      const [transfer] = await adminCaller.transaction.getSimplifiedBalances(
-        groupSheet.id,
-      );
+      const [transfer] = await adminCaller.transaction.getSimplifiedBalances(groupSheet.id);
       expect(transfer).toMatchObject({
         from: { id: member.id, name: member.name },
         to: { id: admin.id },
@@ -679,9 +652,9 @@ describe("deleteParticipant", () => {
       await expect(
         adminCaller.transaction.getParticipantSummaries(groupSheet.id),
       ).resolves.toMatchObject([{ id: admin.id, balance: { amount: 0 } }]);
-      await expect(
-        adminCaller.transaction.createGroupSheetSettlement(settlement),
-      ).rejects.toThrow("Invalid participants");
+      await expect(adminCaller.transaction.createGroupSheetSettlement(settlement)).rejects.toThrow(
+        "Invalid participants",
+      );
     });
   });
 

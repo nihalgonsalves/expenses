@@ -1,14 +1,6 @@
 import { z } from "zod";
 
-export const THEMES = [
-  "blue",
-  "slate",
-  "rose",
-  "orange",
-  "green",
-  "yellow",
-  "violet",
-] as const;
+export const THEMES = ["blue", "slate", "rose", "orange", "green", "yellow", "violet"] as const;
 
 export type CssVariableName =
   | "background"

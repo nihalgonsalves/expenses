@@ -24,17 +24,11 @@ import {
 import { useQueryClient } from "../../api/query-client";
 import { sheetQueries } from "../../api/sheet.functions";
 import { transactionDraftQueries } from "../../api/transaction-draft.functions";
-import {
-  transactionMutations,
-  transactionQueries,
-} from "../../api/transaction.functions";
+import { transactionMutations, transactionQueries } from "../../api/transaction.functions";
 import { usePreferredCurrencyCode } from "../../state/preferences";
 import { useNavigatorOnLine } from "../../state/use-navigator-on-line";
 import { toMoneyValues } from "../../utils/money";
-import {
-  dateTimeLocalToZonedISOString,
-  nowForDateTimeInput,
-} from "../../utils/temporal";
+import { dateTimeLocalToZonedISOString, nowForDateTimeInput } from "../../utils/temporal";
 import { CurrencySpan } from "../currency-span";
 import { CategorySelect, OTHER_CATEGORY } from "../form/category-select";
 import { CurrencySelect } from "../form/currency-select";
@@ -110,19 +104,14 @@ const formSchema = ZCreatePersonalSheetTransactionInput.extend(
   .extend({
     recurrenceRule: ZRecurrenceRule.partial().optional(),
     // can be blank when the user clears out the search box
-    currencyCode: z
-      .string("Currency is required")
-      .min(1, "Currency is required")
-      .optional(),
+    currencyCode: z.string("Currency is required").min(1, "Currency is required").optional(),
     amount: z.number().positive({ error: "Amount is required" }),
     dateTime: z.string().min(1, { error: "Date & Time is required" }),
   })
   .superRefine(({ recurrenceRule, dateTime }, ctx) => {
     if (!recurrenceRule?.freq || !dateTime) return;
 
-    const { error } = ZFirstOccurrenceAt.safeParse(
-      dateTimeLocalToZonedISOString(dateTime),
-    );
+    const { error } = ZFirstOccurrenceAt.safeParse(dateTimeLocalToZonedISOString(dateTime));
 
     if (error) {
       ctx.addIssue({
@@ -154,9 +143,7 @@ const CreatePersonalTransactionForm = ({
   const dialog = useDialog();
   const [preferredCurrencyCode] = usePreferredCurrencyCode();
   // only used as the initial form values
-  const [draftDefaultValues] = useState(() =>
-    getDraftDefaultValues(draft, preferredCurrencyCode),
-  );
+  const [draftDefaultValues] = useState(() => getDraftDefaultValues(draft, preferredCurrencyCode));
 
   const navigate = useNavigate();
   const onLine = useNavigatorOnLine();
@@ -200,17 +187,13 @@ const CreatePersonalTransactionForm = ({
   );
 
   const { invalidate } = useQueryClient();
-  const {
-    mutateAsync: createPersonalSheetTransaction,
-    isPending: noScheduleMutationIsPending,
-  } = useMutation(transactionMutations.createPersonalSheetTransaction());
+  const { mutateAsync: createPersonalSheetTransaction, isPending: noScheduleMutationIsPending } =
+    useMutation(transactionMutations.createPersonalSheetTransaction());
 
   const {
     mutateAsync: createPersonalSheetTransactionSchedule,
     isPending: scheduleMutationIsPending,
-  } = useMutation(
-    transactionMutations.createPersonalSheetTransactionSchedule(),
-  );
+  } = useMutation(transactionMutations.createPersonalSheetTransactionSchedule());
 
   const isPending = noScheduleMutationIsPending || scheduleMutationIsPending;
 
@@ -305,9 +288,7 @@ const CreatePersonalTransactionForm = ({
               name="amount"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>
-                    Amount {type === "EXPENSE" ? "spent" : "received"}
-                  </FormLabel>
+                  <FormLabel>Amount {type === "EXPENSE" ? "spent" : "received"}</FormLabel>
                   <FormControl>
                     <MoneyField
                       className="grow"
@@ -347,9 +328,7 @@ const CreatePersonalTransactionForm = ({
                   )}
                 </FormControl>
                 {recurrenceRule?.freq ? (
-                  <FormDescription>
-                    Recurring transactions use the sheet currency.
-                  </FormDescription>
+                  <FormDescription>Recurring transactions use the sheet currency.</FormDescription>
                 ) : null}
                 <FormMessage />
               </FormItem>
@@ -394,9 +373,7 @@ const CreatePersonalTransactionForm = ({
           name="dateTime"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>
-                {recurrenceRule?.freq ? "Starting Date & Time" : "Date & Time"}
-              </FormLabel>
+              <FormLabel>{recurrenceRule?.freq ? "Starting Date & Time" : "Date & Time"}</FormLabel>
               <FormControl>
                 <Input
                   type="datetime-local"
@@ -425,14 +402,10 @@ const CreatePersonalTransactionForm = ({
                     onChange={(frequency) => {
                       field.onChange(frequency);
                       if (frequency) {
-                        form.setValue(
-                          "currencyCode",
-                          personalSheet.currencyCode,
-                          {
-                            shouldDirty: true,
-                            shouldValidate: true,
-                          },
-                        );
+                        form.setValue("currencyCode", personalSheet.currencyCode, {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        });
                       }
                     }}
                   />
@@ -465,21 +438,12 @@ export const CreatePersonalTransactionDialog = ({
   sheetId: string;
   draft?: TransactionDraft | undefined;
 }) => {
-  const { data: personalSheet } = useQuery(
-    sheetQueries.personalSheetById.queryOptions(sheetId),
-  );
+  const { data: personalSheet } = useQuery(sheetQueries.personalSheetById.queryOptions(sheetId));
 
   return (
-    <ResponsiveDialog
-      triggerType="trigger"
-      render={render}
-      title="Add Transaction"
-    >
+    <ResponsiveDialog triggerType="trigger" render={render} title="Add Transaction">
       {personalSheet ? (
-        <CreatePersonalTransactionForm
-          personalSheet={personalSheet}
-          draft={draft}
-        />
+        <CreatePersonalTransactionForm personalSheet={personalSheet} draft={draft} />
       ) : null}
     </ResponsiveDialog>
   );

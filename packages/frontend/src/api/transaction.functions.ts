@@ -22,49 +22,35 @@ const authenticatedMiddleware = [requiredServerContextMiddleware] as const;
 export const createPersonalSheetTransaction = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(ZCreatePersonalSheetTransactionInput)
-  .handler(async ({ context, data }) =>
-    api.createPersonalSheetTransaction(context, data),
-  );
+  .handler(async ({ context, data }) => api.createPersonalSheetTransaction(context, data));
 export const updatePersonalSheetTransaction = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(ZUpdatePersonalSheetTransactionInput)
-  .handler(async ({ context, data }) =>
-    api.updatePersonalSheetTransaction(context, data),
-  );
+  .handler(async ({ context, data }) => api.updatePersonalSheetTransaction(context, data));
 export const createPersonalSheetTransactionSchedule = createServerFn({
   method: "POST",
 })
   .middleware(authenticatedMiddleware)
   .validator(ZCreatePersonalSheetTransactionScheduleInput)
-  .handler(async ({ context, data }) =>
-    api.createPersonalSheetTransactionSchedule(context, data),
-  );
+  .handler(async ({ context, data }) => api.createPersonalSheetTransactionSchedule(context, data));
 export const batchCreatePersonalSheetTransactions = createServerFn({
   method: "POST",
 })
   .middleware(authenticatedMiddleware)
   .validator(ZBatchCreatePersonalSheetTransactionInput)
-  .handler(async ({ context, data }) =>
-    api.batchCreatePersonalSheetTransactions(context, data),
-  );
+  .handler(async ({ context, data }) => api.batchCreatePersonalSheetTransactions(context, data));
 export const createGroupSheetTransaction = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(ZCreateGroupSheetTransactionInput)
-  .handler(async ({ context, data }) =>
-    api.createGroupSheetTransaction(context, data),
-  );
+  .handler(async ({ context, data }) => api.createGroupSheetTransaction(context, data));
 export const replaceGroupSheetTransaction = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(ZReplaceGroupSheetTransactionInput)
-  .handler(async ({ context, data }) =>
-    api.replaceGroupSheetTransaction(context, data),
-  );
+  .handler(async ({ context, data }) => api.replaceGroupSheetTransaction(context, data));
 export const createGroupSheetSettlement = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(ZCreateGroupSheetSettlementInput)
-  .handler(async ({ context, data }) =>
-    api.createGroupSheetSettlement(context, data),
-  );
+  .handler(async ({ context, data }) => api.createGroupSheetSettlement(context, data));
 const ZDeleteTransactionInput = z.object({
   sheetId: z.string().min(1),
   transactionId: z.string().min(1),
@@ -80,9 +66,7 @@ const ZDeleteTransactionScheduleInput = z.object({
 export const deleteTransactionSchedule = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)
   .validator(ZDeleteTransactionScheduleInput)
-  .handler(async ({ context, data }) =>
-    api.deleteTransactionSchedule(context, data),
-  );
+  .handler(async ({ context, data }) => api.deleteTransactionSchedule(context, data));
 const ZGetTransactionInput = z.object({
   sheetId: z.string().min(1),
   transactionId: z.string().min(1),
@@ -94,9 +78,7 @@ export const getTransaction = createServerFn({ method: "GET" })
 export const getAllUserTransactions = createServerFn({ method: "GET" })
   .middleware(authenticatedMiddleware)
   .validator(ZGetAllUserTransactionsInput)
-  .handler(async ({ context, data }) =>
-    api.getAllUserTransactions(context, data),
-  );
+  .handler(async ({ context, data }) => api.getAllUserTransactions(context, data));
 export const getFutureTransactions = createServerFn({ method: "GET" })
   .middleware(authenticatedMiddleware)
   .handler(async ({ context }) => api.getFutureTransactions(context));
@@ -107,9 +89,7 @@ const ZPersonalSheetTransactionsInput = z.object({
 export const getPersonalSheetTransactions = createServerFn({ method: "GET" })
   .middleware(authenticatedMiddleware)
   .validator(ZPersonalSheetTransactionsInput)
-  .handler(async ({ context, data }) =>
-    api.getPersonalSheetTransactions(context, data),
-  );
+  .handler(async ({ context, data }) => api.getPersonalSheetTransactions(context, data));
 const ZPersonalSheetTransactionSchedulesInput = z.object({
   personalSheetId: z.string().min(1),
 });
@@ -118,9 +98,7 @@ export const getPersonalSheetTransactionSchedules = createServerFn({
 })
   .middleware(authenticatedMiddleware)
   .validator(ZPersonalSheetTransactionSchedulesInput)
-  .handler(async ({ context, data }) =>
-    api.getPersonalSheetTransactionSchedules(context, data),
-  );
+  .handler(async ({ context, data }) => api.getPersonalSheetTransactionSchedules(context, data));
 const ZGroupSheetTransactionsInput = z.object({
   groupSheetId: z.string().min(1),
   limit: z.number().positive().optional(),
@@ -128,21 +106,15 @@ const ZGroupSheetTransactionsInput = z.object({
 export const getGroupSheetTransactions = createServerFn({ method: "GET" })
   .middleware(authenticatedMiddleware)
   .validator(ZGroupSheetTransactionsInput)
-  .handler(async ({ context, data }) =>
-    api.getGroupSheetTransactions(context, data),
-  );
+  .handler(async ({ context, data }) => api.getGroupSheetTransactions(context, data));
 export const getParticipantSummaries = createServerFn({ method: "GET" })
   .middleware(authenticatedMiddleware)
   .validator(z.string().min(1))
-  .handler(async ({ context, data }) =>
-    api.getParticipantSummaries(context, data),
-  );
+  .handler(async ({ context, data }) => api.getParticipantSummaries(context, data));
 export const getSimplifiedBalances = createServerFn({ method: "GET" })
   .middleware(authenticatedMiddleware)
   .validator(z.string().min(1))
-  .handler(async ({ context, data }) =>
-    api.getSimplifiedBalances(context, data),
-  );
+  .handler(async ({ context, data }) => api.getSimplifiedBalances(context, data));
 export const getCategories = createServerFn({ method: "GET" })
   .middleware(authenticatedMiddleware)
   .handler(async ({ context }) => api.getCategories(context));
@@ -152,9 +124,7 @@ export const setCategoryEmoji = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => api.setCategoryEmoji(context, data));
 
 const key = (name: string, input?: unknown) =>
-  input === undefined
-    ? (["transaction", name] as const)
-    : (["transaction", name, input] as const);
+  input === undefined ? (["transaction", name] as const) : (["transaction", name, input] as const);
 const q = <T, R>(name: string, f: (input: T) => Promise<R>) => ({
   queryKey: (input?: T) => key(name, input),
   queryOptions: (input: T, options?: { enabled?: boolean }) =>
@@ -165,10 +135,8 @@ const q = <T, R>(name: string, f: (input: T) => Promise<R>) => ({
     }),
 });
 export const transactionQueries = {
-  allUserTransactions: q(
-    "all",
-    async (x: z.input<typeof ZGetAllUserTransactionsInput>) =>
-      getAllUserTransactions({ data: x }),
+  allUserTransactions: q("all", async (x: z.input<typeof ZGetAllUserTransactionsInput>) =>
+    getAllUserTransactions({ data: x }),
   ),
   futureTransactions: {
     queryKey: () => key("future"),
@@ -178,32 +146,21 @@ export const transactionQueries = {
         queryFn: getFutureTransactions,
       }),
   },
-  personalSheetTransactions: q(
-    "personal",
-    async (x: { personalSheetId: string; limit?: number }) =>
-      getPersonalSheetTransactions({ data: x }),
+  personalSheetTransactions: q("personal", async (x: { personalSheetId: string; limit?: number }) =>
+    getPersonalSheetTransactions({ data: x }),
   ),
   personalSheetTransactionSchedules: q(
     "personal-schedules",
-    async (x: { personalSheetId: string }) =>
-      getPersonalSheetTransactionSchedules({ data: x }),
+    async (x: { personalSheetId: string }) => getPersonalSheetTransactionSchedules({ data: x }),
   ),
-  groupSheetTransactions: q(
-    "group",
-    async (x: { groupSheetId: string; limit?: number }) =>
-      getGroupSheetTransactions({ data: x }),
+  groupSheetTransactions: q("group", async (x: { groupSheetId: string; limit?: number }) =>
+    getGroupSheetTransactions({ data: x }),
   ),
-  transaction: q(
-    "detail",
-    async (x: { sheetId: string; transactionId: string }) =>
-      getTransaction({ data: x }),
+  transaction: q("detail", async (x: { sheetId: string; transactionId: string }) =>
+    getTransaction({ data: x }),
   ),
-  participantSummaries: q("summaries", async (x: string) =>
-    getParticipantSummaries({ data: x }),
-  ),
-  simplifiedBalances: q("balances", async (x: string) =>
-    getSimplifiedBalances({ data: x }),
-  ),
+  participantSummaries: q("summaries", async (x: string) => getParticipantSummaries({ data: x })),
+  simplifiedBalances: q("balances", async (x: string) => getSimplifiedBalances({ data: x })),
   categories: {
     queryKey: () => key("categories"),
     queryOptions: () =>
@@ -217,45 +174,38 @@ export const transactionQueries = {
 export const transactionMutations = {
   createPersonalSheetTransaction: () =>
     mutationOptions({
-      mutationFn: async (
-        data: z.input<typeof ZCreatePersonalSheetTransactionInput>,
-      ) => createPersonalSheetTransaction({ data }),
+      mutationFn: async (data: z.input<typeof ZCreatePersonalSheetTransactionInput>) =>
+        createPersonalSheetTransaction({ data }),
     }),
   updatePersonalSheetTransaction: () =>
     mutationOptions({
-      mutationFn: async (
-        data: z.input<typeof ZUpdatePersonalSheetTransactionInput>,
-      ) => updatePersonalSheetTransaction({ data }),
+      mutationFn: async (data: z.input<typeof ZUpdatePersonalSheetTransactionInput>) =>
+        updatePersonalSheetTransaction({ data }),
     }),
   createPersonalSheetTransactionSchedule: () =>
     mutationOptions({
-      mutationFn: async (
-        data: z.input<typeof ZCreatePersonalSheetTransactionScheduleInput>,
-      ) => createPersonalSheetTransactionSchedule({ data }),
+      mutationFn: async (data: z.input<typeof ZCreatePersonalSheetTransactionScheduleInput>) =>
+        createPersonalSheetTransactionSchedule({ data }),
     }),
   batchCreatePersonalSheetTransactions: () =>
     mutationOptions({
-      mutationFn: async (
-        data: z.input<typeof ZBatchCreatePersonalSheetTransactionInput>,
-      ) => batchCreatePersonalSheetTransactions({ data }),
+      mutationFn: async (data: z.input<typeof ZBatchCreatePersonalSheetTransactionInput>) =>
+        batchCreatePersonalSheetTransactions({ data }),
     }),
   createGroupSheetTransaction: () =>
     mutationOptions({
-      mutationFn: async (
-        data: z.input<typeof ZCreateGroupSheetTransactionInput>,
-      ) => createGroupSheetTransaction({ data }),
+      mutationFn: async (data: z.input<typeof ZCreateGroupSheetTransactionInput>) =>
+        createGroupSheetTransaction({ data }),
     }),
   replaceGroupSheetTransaction: () =>
     mutationOptions({
-      mutationFn: async (
-        data: z.input<typeof ZReplaceGroupSheetTransactionInput>,
-      ) => replaceGroupSheetTransaction({ data }),
+      mutationFn: async (data: z.input<typeof ZReplaceGroupSheetTransactionInput>) =>
+        replaceGroupSheetTransaction({ data }),
     }),
   createGroupSheetSettlement: () =>
     mutationOptions({
-      mutationFn: async (
-        data: z.input<typeof ZCreateGroupSheetSettlementInput>,
-      ) => createGroupSheetSettlement({ data }),
+      mutationFn: async (data: z.input<typeof ZCreateGroupSheetSettlementInput>) =>
+        createGroupSheetSettlement({ data }),
     }),
   deleteTransaction: () =>
     mutationOptions({
@@ -264,14 +214,11 @@ export const transactionMutations = {
     }),
   deleteTransactionSchedule: () =>
     mutationOptions({
-      mutationFn: async (data: {
-        sheetId: string;
-        transactionScheduleId: string;
-      }) => deleteTransactionSchedule({ data }),
+      mutationFn: async (data: { sheetId: string; transactionScheduleId: string }) =>
+        deleteTransactionSchedule({ data }),
     }),
   setCategoryEmoji: () =>
     mutationOptions({
-      mutationFn: async (data: z.input<typeof ZCategoryEmoji>) =>
-        setCategoryEmoji({ data }),
+      mutationFn: async (data: z.input<typeof ZCategoryEmoji>) => setCategoryEmoji({ data }),
     }),
 };

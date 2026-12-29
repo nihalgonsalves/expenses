@@ -14,8 +14,7 @@ import { durationMilliseconds } from "./utils/temporal";
 const SW_URL = "/sw.js";
 
 const isServiceWorkerEnabled = () =>
-  (import.meta.env.PROD || config.VITE_ENABLE_DEV_PWA) &&
-  "serviceWorker" in globalThis.navigator;
+  (import.meta.env.PROD || config.VITE_ENABLE_DEV_PWA) && "serviceWorker" in globalThis.navigator;
 
 export const useSwUpdateCheck = () => {
   const registration = useServiceWorkerRegistration();

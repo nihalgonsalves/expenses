@@ -10,9 +10,7 @@ describe("getPublicKey", () => {
     const userAndCookie = await userFactory(prisma, betterAuth);
     const caller = useProtectedCaller(userAndCookie);
 
-    await expect(caller.notification.getPublicKey()).resolves.toBe(
-      "<public-key>",
-    );
+    await expect(caller.notification.getPublicKey()).resolves.toBe("<public-key>");
   });
 });
 
@@ -38,9 +36,7 @@ describe("getSubscriptions", () => {
     const caller = useProtectedCaller(userAndCookie);
 
     await caller.notification.upsertSubscription(args);
-    await expect(caller.notification.getSubscriptions()).resolves.toStrictEqual(
-      [expected],
-    );
+    await expect(caller.notification.getSubscriptions()).resolves.toStrictEqual([expected]);
   });
 });
 
@@ -49,9 +45,7 @@ describe("upsertSubscription", () => {
     const userAndCookie = await userFactory(prisma, betterAuth);
     const caller = useProtectedCaller(userAndCookie);
 
-    await expect(
-      caller.notification.upsertSubscription(args),
-    ).resolves.toStrictEqual(expected);
+    await expect(caller.notification.upsertSubscription(args)).resolves.toStrictEqual(expected);
   });
 
   it("updates an existing subscription", async () => {
@@ -115,9 +109,7 @@ describe("upsertSubscription", () => {
     }
 
     const remaining = await caller.notification.getSubscriptions();
-    expect(remaining.map(({ id }) => id).toSorted()).toStrictEqual(
-      ids.slice(1).toSorted(),
-    );
+    expect(remaining.map(({ id }) => id).toSorted()).toStrictEqual(ids.slice(1).toSorted());
     expect(await other.notification.getSubscriptions()).toHaveLength(1);
   });
 });

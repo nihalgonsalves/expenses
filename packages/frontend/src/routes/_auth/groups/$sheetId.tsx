@@ -7,8 +7,7 @@ import type { ActorInfo } from "../../../components/group-sheets/balance-summary
 import { GroupSheet } from "../../../components/group-sheets/group-sheet";
 import { RootLoader } from "../../../pages/root";
 
-const queryOptions = (sheetId: string) =>
-  sheetQueries.groupSheetById.queryOptions(sheetId);
+const queryOptions = (sheetId: string) => sheetQueries.groupSheetById.queryOptions(sheetId);
 
 export const Route = createFileRoute("/_auth/groups/$sheetId")({
   component: RouteComponent,
@@ -29,9 +28,7 @@ function RouteComponent() {
     me && result.data
       ? {
           id: me.id,
-          isAdmin:
-            result.data.participants.find(({ id }) => id === me.id)?.role ===
-            "ADMIN",
+          isAdmin: result.data.participants.find(({ id }) => id === me.id)?.role === "ADMIN",
         }
       : undefined;
 
@@ -39,9 +36,7 @@ function RouteComponent() {
     <RootLoader
       getTitle={(groupSheet) => groupSheet.name}
       result={result}
-      render={(groupSheet) => (
-        <GroupSheet actorInfo={actorInfo} groupSheet={groupSheet} />
-      )}
+      render={(groupSheet) => <GroupSheet actorInfo={actorInfo} groupSheet={groupSheet} />}
       showBackButton
     />
   );

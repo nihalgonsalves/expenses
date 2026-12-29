@@ -35,11 +35,7 @@ describe("createPersonalSheetTransaction", () => {
     });
 
     const response = await caller.transaction.createPersonalSheetTransaction(
-      createPersonalSheetTransactionInput(
-        personalSheet.id,
-        personalSheet.currencyCode,
-        type,
-      ),
+      createPersonalSheetTransactionInput(personalSheet.id, personalSheet.currencyCode, type),
     );
 
     expect(response).toMatchObject({
@@ -56,9 +52,7 @@ describe("createPersonalSheetTransaction", () => {
       type,
     });
 
-    expect(transaction?.transactionEntries).toMatchObject([
-      { scale: 2, amount, userId: user.id },
-    ]);
+    expect(transaction?.transactionEntries).toMatchObject([{ scale: 2, amount, userId: user.id }]);
   });
 
   it.each(["", "not a date", "2026-01-01T00:00:00Z"])(
@@ -94,15 +88,11 @@ describe("createPersonalSheetTransaction", () => {
       currencyCode: "EUR",
     });
 
-    const invalidInput = createPersonalSheetTransactionInput(
-      personalSheet.id,
-      "GBP",
-      "EXPENSE",
-    );
+    const invalidInput = createPersonalSheetTransactionInput(personalSheet.id, "GBP", "EXPENSE");
 
-    await expect(
-      caller.transaction.createPersonalSheetTransaction(invalidInput),
-    ).rejects.toThrow("Currencies do not match");
+    await expect(caller.transaction.createPersonalSheetTransaction(invalidInput)).rejects.toThrow(
+      "Currencies do not match",
+    );
   });
 
   it("stores and returns the original money for a converted transaction", async () => {
@@ -124,16 +114,15 @@ describe("createPersonalSheetTransaction", () => {
       ),
       originalMoney: { amount: 8_500_00, scale: 2, currencyCode: "INR" },
     };
-    const { id } =
-      await caller.transaction.createPersonalSheetTransaction(input);
+    const { id } = await caller.transaction.createPersonalSheetTransaction(input);
 
-    await expect(
-      prisma.orm.public.Transaction.where({ id }).firstOrThrow(),
-    ).resolves.toMatchObject({
-      originalAmount: -8_500_00,
-      originalScale: 2,
-      originalCurrencyCode: "INR",
-    });
+    await expect(prisma.orm.public.Transaction.where({ id }).firstOrThrow()).resolves.toMatchObject(
+      {
+        originalAmount: -8_500_00,
+        originalScale: 2,
+        originalCurrencyCode: "INR",
+      },
+    );
 
     const result = await caller.transaction.getPersonalSheetTransactions({
       personalSheetId: personalSheet.id,
@@ -174,11 +163,7 @@ describe("createPersonalSheetTransaction", () => {
 
     await expect(
       caller.transaction.createPersonalSheetTransaction(
-        createPersonalSheetTransactionInput(
-          generateId(),
-          currencyCodeFactory(),
-          "EXPENSE",
-        ),
+        createPersonalSheetTransactionInput(generateId(), currencyCodeFactory(), "EXPENSE"),
       ),
     ).rejects.toThrow("Sheet not found");
   });
@@ -215,11 +200,7 @@ describe("updatePersonalSheetTransaction", () => {
     });
 
     const { id } = await caller.transaction.createPersonalSheetTransaction(
-      createPersonalSheetTransactionInput(
-        personalSheet.id,
-        personalSheet.currencyCode,
-        type,
-      ),
+      createPersonalSheetTransactionInput(personalSheet.id, personalSheet.currencyCode, type),
     );
 
     const originalTransaction = await prisma.orm.public.Transaction.where({
@@ -268,25 +249,17 @@ describe("updatePersonalSheetTransaction", () => {
     });
 
     const { id } = await caller.transaction.createPersonalSheetTransaction(
-      createPersonalSheetTransactionInput(
-        personalSheet.id,
-        personalSheet.currencyCode,
-        "EXPENSE",
-      ),
+      createPersonalSheetTransactionInput(personalSheet.id, personalSheet.currencyCode, "EXPENSE"),
     );
 
     const invalidInput = {
       id,
-      ...createPersonalSheetTransactionInput(
-        personalSheet.id,
-        "GBP",
-        "EXPENSE",
-      ),
+      ...createPersonalSheetTransactionInput(personalSheet.id, "GBP", "EXPENSE"),
     };
 
-    await expect(
-      caller.transaction.updatePersonalSheetTransaction(invalidInput),
-    ).rejects.toThrow("Currencies do not match");
+    await expect(caller.transaction.updatePersonalSheetTransaction(invalidInput)).rejects.toThrow(
+      "Currencies do not match",
+    );
   });
 
   it("returns 404 if the transaction does not exist", async () => {
@@ -336,9 +309,10 @@ describe("updatePersonalSheetTransaction", () => {
       }),
     ).rejects.toThrow("Transaction not found");
 
-    expect(
-      await prisma.orm.public.Transaction.where({ id }).first(),
-    ).toMatchObject({ sheetId: ownerSheet.id, type: "EXPENSE" });
+    expect(await prisma.orm.public.Transaction.where({ id }).first()).toMatchObject({
+      sheetId: ownerSheet.id,
+      type: "EXPENSE",
+    });
   });
 
   it("returns 404 if the personalSheet does not exist", async () => {
@@ -348,11 +322,7 @@ describe("updatePersonalSheetTransaction", () => {
     await expect(
       caller.transaction.updatePersonalSheetTransaction({
         id: generateId(),
-        ...createPersonalSheetTransactionInput(
-          generateId(),
-          currencyCodeFactory(),
-          "EXPENSE",
-        ),
+        ...createPersonalSheetTransactionInput(generateId(), currencyCodeFactory(), "EXPENSE"),
       }),
     ).rejects.toThrow("Sheet not found");
   });
@@ -380,48 +350,44 @@ describe("createPersonalSheetTransactionSchedule", () => {
   it.each([
     ["EXPENSE", -100_00],
     ["INCOME", 100_00],
-  ] as const)(
-    "creates an %s transaction schedule",
-    async (type, expectedAmount) => {
-      const userAndCookie = await userFactory(prisma, betterAuth);
-      const user = userAndCookie.user;
-      const caller = useProtectedCaller(userAndCookie);
+  ] as const)("creates an %s transaction schedule", async (type, expectedAmount) => {
+    const userAndCookie = await userFactory(prisma, betterAuth);
+    const user = userAndCookie.user;
+    const caller = useProtectedCaller(userAndCookie);
 
-      const personalSheet = await personalSheetFactory(prisma, {
-        withOwnerId: user.id,
-      });
+    const personalSheet = await personalSheetFactory(prisma, {
+      withOwnerId: user.id,
+    });
 
-      const response =
-        await caller.transaction.createPersonalSheetTransactionSchedule(
-          createPersonalSheetTransactionScheduleInput(
-            personalSheet.id,
-            personalSheet.currencyCode,
-            type,
-          ),
-        );
-
-      expect(response).toMatchObject({
-        id: expect.any(String),
-      });
-
-      const transaction = await prisma.orm.public.TransactionSchedule.where({
-        id: response.id,
-      }).first();
-
-      expect(transaction).toMatchObject({
-        id: response.id,
+    const response = await caller.transaction.createPersonalSheetTransactionSchedule(
+      createPersonalSheetTransactionScheduleInput(
+        personalSheet.id,
+        personalSheet.currencyCode,
         type,
-        sheetId: personalSheet.id,
-        category: "other",
-        description: expect.stringMatching(/test personal (income|expense)/),
-        amount: expectedAmount,
-        scale: 2,
-        nextOccurrenceAt: expect.any(Temporal.Instant),
-        nextOccurrenceTzId: expect.any(String),
-        rruleFreq: "MONTHLY",
-      });
-    },
-  );
+      ),
+    );
+
+    expect(response).toMatchObject({
+      id: expect.any(String),
+    });
+
+    const transaction = await prisma.orm.public.TransactionSchedule.where({
+      id: response.id,
+    }).first();
+
+    expect(transaction).toMatchObject({
+      id: response.id,
+      type,
+      sheetId: personalSheet.id,
+      category: "other",
+      description: expect.stringMatching(/test personal (income|expense)/),
+      amount: expectedAmount,
+      scale: 2,
+      nextOccurrenceAt: expect.any(Temporal.Instant),
+      nextOccurrenceTzId: expect.any(String),
+      rruleFreq: "MONTHLY",
+    });
+  });
 
   it("returns 400 if the transaction currency doesn't match", async () => {
     const userAndCookie = await userFactory(prisma, betterAuth);
@@ -462,9 +428,9 @@ describe("createPersonalSheetTransactionSchedule", () => {
       originalMoney: { amount: 8_500_00, scale: 2, currencyCode: "INR" },
     };
 
-    await expect(
-      caller.transaction.createPersonalSheetTransactionSchedule(input),
-    ).rejects.toThrow("originalMoney");
+    await expect(caller.transaction.createPersonalSheetTransactionSchedule(input)).rejects.toThrow(
+      "originalMoney",
+    );
   });
 
   it("returns 404 if the personalSheet does not exist", async () => {
@@ -472,11 +438,7 @@ describe("createPersonalSheetTransactionSchedule", () => {
     const caller = useProtectedCaller(userAndCookie);
     await expect(
       caller.transaction.createPersonalSheetTransactionSchedule(
-        createPersonalSheetTransactionScheduleInput(
-          generateId(),
-          currencyCodeFactory(),
-          "EXPENSE",
-        ),
+        createPersonalSheetTransactionScheduleInput(generateId(), currencyCodeFactory(), "EXPENSE"),
       ),
     ).rejects.toThrow("Sheet not found");
   });
@@ -518,8 +480,7 @@ describe("batchCreatePersonalSheetTransactions", () => {
       ],
     });
 
-    const transaction =
-      await prisma.orm.public.Transaction.include("transactionEntries").first();
+    const transaction = await prisma.orm.public.Transaction.include("transactionEntries").first();
 
     expect(transaction).toMatchObject({
       type: TransactionType.EXPENSE,
@@ -567,11 +528,7 @@ describe("batchCreatePersonalSheetTransactions", () => {
       currencyCode: "EUR",
     });
 
-    const invalidInput = createPersonalSheetTransactionInput(
-      personalSheet.id,
-      "GBP",
-      "EXPENSE",
-    );
+    const invalidInput = createPersonalSheetTransactionInput(personalSheet.id, "GBP", "EXPENSE");
 
     await expect(
       caller.transaction.batchCreatePersonalSheetTransactions({
@@ -642,9 +599,7 @@ describe("createGroupSheetTransaction", () => {
     const transaction = await prisma.orm.public.Transaction.where({
       id: response.id,
     })
-      .include("transactionEntries", (entries) =>
-        entries.orderBy((entry) => entry.amount.asc()),
-      )
+      .include("transactionEntries", (entries) => entries.orderBy((entry) => entry.amount.asc()))
       .first();
 
     expect(transaction).toMatchObject({
@@ -694,9 +649,7 @@ describe("createGroupSheetTransaction", () => {
     const transaction = await prisma.orm.public.Transaction.where({
       id: response.id,
     })
-      .include("transactionEntries", (entries) =>
-        entries.orderBy((entry) => entry.amount.asc()),
-      )
+      .include("transactionEntries", (entries) => entries.orderBy((entry) => entry.amount.asc()))
       .first();
 
     expect(transaction).toMatchObject({
@@ -731,9 +684,9 @@ describe("createGroupSheetTransaction", () => {
       -75_00,
     );
 
-    await expect(
-      caller.transaction.createGroupSheetTransaction(invalidInput),
-    ).rejects.toThrow("Amount must be absolute");
+    await expect(caller.transaction.createGroupSheetTransaction(invalidInput)).rejects.toThrow(
+      "Amount must be absolute",
+    );
   });
 
   it("returns 400 if the transaction currency doesn't match", async () => {
@@ -753,9 +706,9 @@ describe("createGroupSheetTransaction", () => {
       user.id,
     );
 
-    await expect(
-      caller.transaction.createGroupSheetTransaction(invalidInput),
-    ).rejects.toThrow("Currencies do not match");
+    await expect(caller.transaction.createGroupSheetTransaction(invalidInput)).rejects.toThrow(
+      "Currencies do not match",
+    );
   });
 
   it("returns 400 if the split currencies do doesn't match", async () => {
@@ -777,9 +730,9 @@ describe("createGroupSheetTransaction", () => {
 
     input.splits[0]!.share.currencyCode = "GBP";
 
-    await expect(
-      caller.transaction.createGroupSheetTransaction(input),
-    ).rejects.toThrow("Currencies do not match");
+    await expect(caller.transaction.createGroupSheetTransaction(input)).rejects.toThrow(
+      "Currencies do not match",
+    );
   });
 
   it("returns 400 if shares don't add up to the total amount", async () => {
@@ -802,9 +755,9 @@ describe("createGroupSheetTransaction", () => {
       100_00,
     );
 
-    await expect(
-      caller.transaction.createGroupSheetTransaction(input),
-    ).rejects.toThrow("Invalid splits");
+    await expect(caller.transaction.createGroupSheetTransaction(input)).rejects.toThrow(
+      "Invalid splits",
+    );
   });
 
   it("returns 400 if split participants are not part of the groupSheet", async () => {
@@ -825,9 +778,9 @@ describe("createGroupSheetTransaction", () => {
       otherUser.id,
     );
 
-    await expect(
-      caller.transaction.createGroupSheetTransaction(input),
-    ).rejects.toThrow("Invalid participants");
+    await expect(caller.transaction.createGroupSheetTransaction(input)).rejects.toThrow(
+      "Invalid participants",
+    );
   });
 
   it("returns 404 if the groupSheet does not exist", async () => {
@@ -901,9 +854,7 @@ describe("createGroupSheetSettlement", () => {
     const transaction = await prisma.orm.public.Transaction.where({
       id: response.id,
     })
-      .include("transactionEntries", (entries) =>
-        entries.orderBy((entry) => entry.amount.asc()),
-      )
+      .include("transactionEntries", (entries) => entries.orderBy((entry) => entry.amount.asc()))
       .first();
 
     expect(transaction).toMatchObject({
@@ -1094,11 +1045,7 @@ describe("deleteTransaction", () => {
         withOwnerId: otherSheetUser.id,
       });
 
-      const transaction = await createTransaction(
-        otherSheetCaller,
-        sheet,
-        otherSheetUser,
-      );
+      const transaction = await createTransaction(otherSheetCaller, sheet, otherSheetUser);
 
       await expect(
         caller.transaction.deleteTransaction({
@@ -1157,14 +1104,9 @@ describe("deleteTransactionSchedule", () => {
       withOwnerId: user.id,
     });
 
-    const transactionSchedule =
-      await caller.transaction.createPersonalSheetTransactionSchedule(
-        createPersonalSheetTransactionScheduleInput(
-          sheet.id,
-          sheet.currencyCode,
-          "EXPENSE",
-        ),
-      );
+    const transactionSchedule = await caller.transaction.createPersonalSheetTransactionSchedule(
+      createPersonalSheetTransactionScheduleInput(sheet.id, sheet.currencyCode, "EXPENSE"),
+    );
 
     await caller.transaction.deleteTransactionSchedule({
       sheetId: sheet.id,
@@ -1193,11 +1135,7 @@ describe("deleteTransactionSchedule", () => {
 
     const transactionSchedule =
       await otherSheetCaller.transaction.createPersonalSheetTransactionSchedule(
-        createPersonalSheetTransactionScheduleInput(
-          sheet.id,
-          sheet.currencyCode,
-          "EXPENSE",
-        ),
+        createPersonalSheetTransactionScheduleInput(sheet.id, sheet.currencyCode, "EXPENSE"),
       );
 
     await expect(
@@ -1218,14 +1156,9 @@ describe("deleteTransactionSchedule", () => {
       withOwnerId: user.id,
     });
 
-    const transactionSchedule =
-      await caller.transaction.createPersonalSheetTransactionSchedule(
-        createPersonalSheetTransactionScheduleInput(
-          sheet.id,
-          sheet.currencyCode,
-          "EXPENSE",
-        ),
-      );
+    const transactionSchedule = await caller.transaction.createPersonalSheetTransactionSchedule(
+      createPersonalSheetTransactionScheduleInput(sheet.id, sheet.currencyCode, "EXPENSE"),
+    );
 
     await expect(
       caller.transaction.deleteTransactionSchedule({
@@ -1266,11 +1199,7 @@ describe("getTransaction", () => {
     });
 
     const { id } = await caller.transaction.createPersonalSheetTransaction(
-      createPersonalSheetTransactionInput(
-        personalSheet.id,
-        personalSheet.currencyCode,
-        "EXPENSE",
-      ),
+      createPersonalSheetTransactionInput(personalSheet.id, personalSheet.currencyCode, "EXPENSE"),
     );
 
     await expect(
@@ -1298,16 +1227,15 @@ describe("getTransaction", () => {
       withParticipantIds: [member.id],
     });
 
-    const { id, description } =
-      await caller.transaction.createGroupSheetTransaction(
-        createGroupSheetTransactionInput(
-          "EXPENSE",
-          groupSheet.id,
-          groupSheet.currencyCode,
-          user.id,
-          member.id,
-        ),
-      );
+    const { id, description } = await caller.transaction.createGroupSheetTransaction(
+      createGroupSheetTransactionInput(
+        "EXPENSE",
+        groupSheet.id,
+        groupSheet.currencyCode,
+        user.id,
+        member.id,
+      ),
+    );
 
     await expect(
       caller.transaction.getTransaction({
@@ -1368,11 +1296,7 @@ describe("getAllUserTransactions", () => {
     await Promise.all(
       (["EXPENSE", "INCOME"] as const).map(async (type) => {
         await caller.transaction.createPersonalSheetTransaction(
-          createPersonalSheetTransactionInput(
-            personalSheet.id,
-            personalSheet.currencyCode,
-            type,
-          ),
+          createPersonalSheetTransactionInput(personalSheet.id, personalSheet.currencyCode, type),
         );
 
         await caller.transaction.createGroupSheetTransaction(
@@ -1392,9 +1316,7 @@ describe("getAllUserTransactions", () => {
       toTimestamp: Temporal.Now.instant().add({ minutes: 1 }).toString(),
     });
 
-    expect(
-      result.find(({ description }) => description === "test group expense"),
-    ).toMatchObject({
+    expect(result.find(({ description }) => description === "test group expense")).toMatchObject({
       type: "EXPENSE",
       category: "other",
       description: "test group expense",
@@ -1407,9 +1329,7 @@ describe("getAllUserTransactions", () => {
       },
     });
 
-    expect(
-      result.find(({ description }) => description === "test group income"),
-    ).toMatchObject({
+    expect(result.find(({ description }) => description === "test group income")).toMatchObject({
       type: "INCOME",
       category: "other",
       description: "test group income",
@@ -1422,24 +1342,22 @@ describe("getAllUserTransactions", () => {
       },
     });
 
-    expect(
-      result.find(({ description }) => description === "test personal expense"),
-    ).toMatchObject({
-      type: "EXPENSE",
-      category: "other",
-      description: "test personal expense",
-      money: {
-        amount: -10000,
-        scale: 2,
+    expect(result.find(({ description }) => description === "test personal expense")).toMatchObject(
+      {
+        type: "EXPENSE",
+        category: "other",
+        description: "test personal expense",
+        money: {
+          amount: -10000,
+          scale: 2,
+        },
+        sheet: {
+          type: "PERSONAL",
+        },
       },
-      sheet: {
-        type: "PERSONAL",
-      },
-    });
+    );
 
-    expect(
-      result.find(({ description }) => description === "test personal income"),
-    ).toMatchObject({
+    expect(result.find(({ description }) => description === "test personal income")).toMatchObject({
       type: "INCOME",
       category: "other",
       description: "test personal income",
@@ -1465,11 +1383,7 @@ describe("getPersonalSheetTransactions", () => {
     });
 
     const { id } = await caller.transaction.createPersonalSheetTransaction(
-      createPersonalSheetTransactionInput(
-        personalSheet.id,
-        personalSheet.currencyCode,
-        "EXPENSE",
-      ),
+      createPersonalSheetTransactionInput(personalSheet.id, personalSheet.currencyCode, "EXPENSE"),
     );
 
     const response = await caller.transaction.getPersonalSheetTransactions({
@@ -1510,19 +1424,17 @@ describe("getPersonalSheetTransactionSchedules", () => {
       withOwnerId: user.id,
     });
 
-    const { id } =
-      await caller.transaction.createPersonalSheetTransactionSchedule(
-        createPersonalSheetTransactionScheduleInput(
-          personalSheet.id,
-          personalSheet.currencyCode,
-          "EXPENSE",
-        ),
-      );
+    const { id } = await caller.transaction.createPersonalSheetTransactionSchedule(
+      createPersonalSheetTransactionScheduleInput(
+        personalSheet.id,
+        personalSheet.currencyCode,
+        "EXPENSE",
+      ),
+    );
 
-    const response =
-      await caller.transaction.getPersonalSheetTransactionSchedules({
-        personalSheetId: personalSheet.id,
-      });
+    const response = await caller.transaction.getPersonalSheetTransactionSchedules({
+      personalSheetId: personalSheet.id,
+    });
 
     expect(response).toMatchObject<typeof response>([
       {
@@ -1570,10 +1482,9 @@ describe("getGroupSheetTransactions", () => {
       ),
     );
 
-    const { transactions, total } =
-      await caller.transaction.getGroupSheetTransactions({
-        groupSheetId: groupSheet.id,
-      });
+    const { transactions, total } = await caller.transaction.getGroupSheetTransactions({
+      groupSheetId: groupSheet.id,
+    });
 
     expect(transactions).toMatchObject([
       {
@@ -1651,9 +1562,7 @@ describe("getParticipantSummaries", () => {
       money: { currencyCode: groupSheet.currencyCode, amount: 13_00, scale: 2 },
     });
 
-    const summary = await caller.transaction.getParticipantSummaries(
-      groupSheet.id,
-    );
+    const summary = await caller.transaction.getParticipantSummaries(groupSheet.id);
 
     expect(summary).toMatchObject([
       {
@@ -1673,9 +1582,9 @@ describe("getParticipantSummaries", () => {
     const userAndCookie = await userFactory(prisma, betterAuth);
     const caller = useProtectedCaller(userAndCookie);
 
-    await expect(
-      caller.transaction.getParticipantSummaries(generateId()),
-    ).rejects.toThrow("Sheet not found");
+    await expect(caller.transaction.getParticipantSummaries(generateId())).rejects.toThrow(
+      "Sheet not found",
+    );
   });
 
   it("returns 404 if the user is not part of the groupSheet", async () => {
@@ -1683,9 +1592,9 @@ describe("getParticipantSummaries", () => {
     const caller = useProtectedCaller(userAndCookie);
     const groupSheet = await groupSheetFactory(prisma);
 
-    await expect(
-      caller.transaction.getParticipantSummaries(groupSheet.id),
-    ).rejects.toThrow("Sheet not found");
+    await expect(caller.transaction.getParticipantSummaries(groupSheet.id)).rejects.toThrow(
+      "Sheet not found",
+    );
   });
 });
 
@@ -1759,9 +1668,7 @@ describe("getSimplifiedBalances", () => {
       });
     }
 
-    await expect(
-      caller.transaction.getSimplifiedBalances(groupSheet.id),
-    ).resolves.toMatchObject([
+    await expect(caller.transaction.getSimplifiedBalances(groupSheet.id)).resolves.toMatchObject([
       {
         from: { id: member.id },
         to: { id: user.id },
@@ -1788,16 +1695,15 @@ describe("getSimplifiedBalances", () => {
       scale: 2,
     };
 
-    const { id: transactionId } =
-      await caller.transaction.createGroupSheetTransaction(
-        createGroupSheetTransactionInput(
-          "EXPENSE",
-          groupSheet.id,
-          groupSheet.currencyCode,
-          user.id,
-          member.id,
-        ),
-      );
+    const { id: transactionId } = await caller.transaction.createGroupSheetTransaction(
+      createGroupSheetTransactionInput(
+        "EXPENSE",
+        groupSheet.id,
+        groupSheet.currencyCode,
+        user.id,
+        member.id,
+      ),
+    );
     await caller.transaction.createGroupSheetSettlement({
       groupSheetId: groupSheet.id,
       fromId: member.id,
@@ -1814,9 +1720,7 @@ describe("getSimplifiedBalances", () => {
       transactionId,
     });
 
-    await expect(
-      caller.transaction.getSimplifiedBalances(groupSheet.id),
-    ).resolves.toMatchObject([
+    await expect(caller.transaction.getSimplifiedBalances(groupSheet.id)).resolves.toMatchObject([
       { from: { id: user.id }, to: { id: member.id }, money },
     ]);
   });
@@ -1834,11 +1738,7 @@ describe("getCategories / setCategoryEmoji", () => {
     });
 
     await caller.transaction.createPersonalSheetTransaction(
-      createPersonalSheetTransactionInput(
-        personalSheet.id,
-        personalSheet.currencyCode,
-        "EXPENSE",
-      ),
+      createPersonalSheetTransactionInput(personalSheet.id, personalSheet.currencyCode, "EXPENSE"),
     );
 
     await caller.transaction.setCategoryEmoji({

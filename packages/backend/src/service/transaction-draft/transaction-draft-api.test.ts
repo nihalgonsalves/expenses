@@ -1,19 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import {
-  groupSheetFactory,
-  personalSheetFactory,
-  userFactory,
-} from "../../../test/factories.ts";
+import { groupSheetFactory, personalSheetFactory, userFactory } from "../../../test/factories.ts";
 import { getApiCaller } from "../../../test/get-api-caller.ts";
 import {
   createGroupSheetTransactionInput,
   createPersonalSheetTransactionInput,
 } from "../../../test/input.ts";
 
-const { useProtectedCaller, prisma, betterAuth, notificationDispatchService } =
-  getApiCaller();
+const { useProtectedCaller, prisma, betterAuth, notificationDispatchService } = getApiCaller();
 
 describe("createAppleWalletDraft", () => {
   it("creates a draft with the parsed amount and raw input", async () => {
@@ -136,9 +131,7 @@ describe("getTransactionDrafts", () => {
 
     await expect(
       useProtectedCaller(userA).transactionDraft.getTransactionDrafts(),
-    ).resolves.toMatchObject([
-      { money: { amount: 1250, scale: 2, currencyCode: "GBP" } },
-    ]);
+    ).resolves.toMatchObject([{ money: { amount: 1250, scale: 2, currencyCode: "GBP" } }]);
     await expect(
       useProtectedCaller(userB).transactionDraft.getTransactionDrafts(),
     ).resolves.toStrictEqual([]);
@@ -155,18 +148,16 @@ describe("deleteTransactionDraft", () => {
 
     await caller.transactionDraft.deleteTransactionDraft({ id: draft.id });
 
-    await expect(
-      caller.transactionDraft.getTransactionDrafts(),
-    ).resolves.toStrictEqual([]);
+    await expect(caller.transactionDraft.getTransactionDrafts()).resolves.toStrictEqual([]);
   });
 
   it("does not delete another user's draft", async () => {
     const userA = await userFactory(prisma, betterAuth);
     const userB = await userFactory(prisma, betterAuth);
 
-    const draft = await useProtectedCaller(
-      userA,
-    ).transactionDraft.createAppleWalletDraft({ amount: "12,34 €" });
+    const draft = await useProtectedCaller(userA).transactionDraft.createAppleWalletDraft({
+      amount: "12,34 €",
+    });
 
     await expect(
       useProtectedCaller(userB).transactionDraft.deleteTransactionDraft({
@@ -201,12 +192,8 @@ describe("creating a transaction from a draft", () => {
       draftId: draft.id,
     });
 
-    await expect(
-      prisma.orm.public.Transaction.where({ id }).first(),
-    ).resolves.not.toBeNull();
-    await expect(
-      caller.transactionDraft.getTransactionDrafts(),
-    ).resolves.toStrictEqual([]);
+    await expect(prisma.orm.public.Transaction.where({ id }).first()).resolves.not.toBeNull();
+    await expect(caller.transactionDraft.getTransactionDrafts()).resolves.toStrictEqual([]);
   });
 
   it("deletes the draft when creating a group sheet transaction", async () => {
@@ -235,12 +222,8 @@ describe("creating a transaction from a draft", () => {
       draftId: draft.id,
     });
 
-    await expect(
-      prisma.orm.public.Transaction.where({ id }).first(),
-    ).resolves.not.toBeNull();
-    await expect(
-      caller.transactionDraft.getTransactionDrafts(),
-    ).resolves.toStrictEqual([]);
+    await expect(prisma.orm.public.Transaction.where({ id }).first()).resolves.not.toBeNull();
+    await expect(caller.transactionDraft.getTransactionDrafts()).resolves.toStrictEqual([]);
   });
 
   it("does not create a transaction if the draft was already used", async () => {
@@ -264,9 +247,9 @@ describe("creating a transaction from a draft", () => {
     };
 
     await caller.transaction.createPersonalSheetTransaction(input);
-    await expect(
-      caller.transaction.createPersonalSheetTransaction(input),
-    ).rejects.toThrow("Draft not found");
+    await expect(caller.transaction.createPersonalSheetTransaction(input)).rejects.toThrow(
+      "Draft not found",
+    );
 
     await expect(
       prisma.orm.public.Transaction.where({
@@ -282,9 +265,9 @@ describe("creating a transaction from a draft", () => {
     const personalSheet = await personalSheetFactory(prisma, {
       withOwnerId: userB.user.id,
     });
-    const draft = await useProtectedCaller(
-      userA,
-    ).transactionDraft.createAppleWalletDraft({ amount: "12,34 €" });
+    const draft = await useProtectedCaller(userA).transactionDraft.createAppleWalletDraft({
+      amount: "12,34 €",
+    });
 
     await expect(
       useProtectedCaller(userB).transaction.createPersonalSheetTransaction({

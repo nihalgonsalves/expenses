@@ -1,16 +1,11 @@
-import {
-  type QueryKey,
-  useQueryClient as useTanStackQueryClient,
-} from "@tanstack/react-query";
+import { type QueryKey, useQueryClient as useTanStackQueryClient } from "@tanstack/react-query";
 
 export const useQueryClient = () => {
   const queryClient = useTanStackQueryClient();
 
   const invalidate = async (...queryKeys: QueryKey[]) => {
     await Promise.all(
-      queryKeys.map(async (queryKey) =>
-        queryClient.invalidateQueries({ queryKey }),
-      ),
+      queryKeys.map(async (queryKey) => queryClient.invalidateQueries({ queryKey })),
     );
   };
 

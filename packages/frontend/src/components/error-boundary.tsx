@@ -6,11 +6,7 @@ import { useResetCache } from "#/api/use-reset-cache";
 
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Button } from "./ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "./ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 
 const RetryErrorButton = ({ reset }: { reset: () => void }) => {
   const resetCache = useResetCache();
@@ -46,9 +42,7 @@ export const ErrorBoundary = ({ children }: { children: ReactNode }) => (
             <AlertDescription className="flex gap-2">
               <RetryErrorButton reset={resetError} />
 
-              <CollapsibleTrigger
-                render={<Button variant="outline">Display error</Button>}
-              />
+              <CollapsibleTrigger render={<Button variant="outline">Display error</Button>} />
               <Button
                 variant="outline"
                 onClick={async () => {

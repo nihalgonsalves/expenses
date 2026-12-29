@@ -15,13 +15,7 @@ type AuthenticatedContext = Pick<ContextObj, "transactionDraftService"> & {
   user: NonNullable<ContextObj["user"]>;
 };
 
-const mapDraft = ({
-  amount,
-  scale,
-  currencyCode,
-  rawInput,
-  ...draft
-}: TransactionDraft) =>
+const mapDraft = ({ amount, scale, currencyCode, rawInput, ...draft }: TransactionDraft) =>
   z.encode(ZTransactionDraft, {
     ...draft,
     money: toDraftMoney({ amount, scale, currencyCode }),

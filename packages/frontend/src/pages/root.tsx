@@ -25,11 +25,7 @@ import { NavBarAvatar, SidebarUserCard } from "../components/nav-bar-avatar";
 import { settingsSections } from "../components/settings/settings-navigation";
 import { Alert, AlertTitle } from "../components/ui/alert";
 import { Button } from "../components/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "../components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../components/ui/collapsible";
 import {
   Drawer,
   DrawerContent,
@@ -83,17 +79,12 @@ const basePrimaryNavItems = [
   },
 ];
 
-type PrimaryNavItems = (
-  | (typeof basePrimaryNavItems)[number]
-  | typeof draftsNavItem
-)[];
+type PrimaryNavItems = ((typeof basePrimaryNavItems)[number] | typeof draftsNavItem)[];
 
 const usePrimaryNavItems = (): PrimaryNavItems => {
   const hasDrafts = useHasTransactionDrafts();
 
-  return hasDrafts
-    ? [draftsNavItem, ...basePrimaryNavItems]
-    : basePrimaryNavItems;
+  return hasDrafts ? [draftsNavItem, ...basePrimaryNavItems] : basePrimaryNavItems;
 };
 
 const AppSidebar = ({
@@ -129,12 +120,8 @@ const AppSidebar = ({
       ))}
       <Collapsible defaultOpen={isSettingsRoute} className="mt-1">
         <CollapsibleTrigger className="text-muted-foreground hover:contrast-more:ring-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 hover:contrast-more:ring-1">
-          <CogIcon
-            className={cn("size-5", isSettingsRoute && "text-primary")}
-          />
-          <span className={cn(isSettingsRoute && "text-foreground")}>
-            Settings
-          </span>
+          <CogIcon className={cn("size-5", isSettingsRoute && "text-primary")} />
+          <span className={cn(isSettingsRoute && "text-foreground")}>Settings</span>
           <ChevronDownIcon className="ml-auto size-4 transition-transform [[data-panel-open]_&]:rotate-180" />
         </CollapsibleTrigger>
         <CollapsibleContent className="mt-1 flex flex-col gap-1 pl-5">
@@ -148,11 +135,7 @@ const AppSidebar = ({
               {({ isActive }) => (
                 <>
                   <Icon className={cn("size-4", isActive && "text-primary")} />
-                  <span
-                    className={cn(isActive && "text-foreground font-medium")}
-                  >
-                    {title}
-                  </span>
+                  <span className={cn(isActive && "text-foreground font-medium")}>{title}</span>
                 </>
               )}
             </Link>
@@ -325,43 +308,29 @@ export const Root = ({
                   <DrawerContent>
                     <DrawerHeader>
                       <DrawerTitle>Settings</DrawerTitle>
-                      <DrawerDescription>
-                        Choose a settings section.
-                      </DrawerDescription>
+                      <DrawerDescription>Choose a settings section.</DrawerDescription>
                     </DrawerHeader>
-                    <nav
-                      aria-label="Settings"
-                      className="flex flex-col gap-1 p-4"
-                    >
-                      {settingsSections.map(
-                        ({ slug, title: sectionTitle, icon: Icon }) => (
-                          <Link
-                            key={slug}
-                            to="/settings/$section"
-                            params={{ section: slug }}
-                            onClick={() => {
-                              setSettingsDrawerOpen(false);
-                            }}
-                            className="text-muted-foreground hover:bg-muted hover:text-foreground flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors"
-                          >
-                            {({ isActive }) => (
-                              <>
-                                <Icon
-                                  className={cn(
-                                    "size-5",
-                                    isActive && "text-primary",
-                                  )}
-                                />
-                                <span
-                                  className={cn(isActive && "text-foreground")}
-                                >
-                                  {sectionTitle}
-                                </span>
-                              </>
-                            )}
-                          </Link>
-                        ),
-                      )}
+                    <nav aria-label="Settings" className="flex flex-col gap-1 p-4">
+                      {settingsSections.map(({ slug, title: sectionTitle, icon: Icon }) => (
+                        <Link
+                          key={slug}
+                          to="/settings/$section"
+                          params={{ section: slug }}
+                          onClick={() => {
+                            setSettingsDrawerOpen(false);
+                          }}
+                          className="text-muted-foreground hover:bg-muted hover:text-foreground flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors"
+                        >
+                          {({ isActive }) => (
+                            <>
+                              <Icon className={cn("size-5", isActive && "text-primary")} />
+                              <span className={cn(isActive && "text-foreground")}>
+                                {sectionTitle}
+                              </span>
+                            </>
+                          )}
+                        </Link>
+                      ))}
                     </nav>
                   </DrawerContent>
                 </Drawer>
@@ -438,9 +407,7 @@ export const RootLoader = <TData,>({
   // let's just show a warning if data hasn't been updated in a while, defined by us:
   const [isOldData, setIsOldData] = useAtom(isOldDataAtom);
 
-  const dataUpdatedAt = Temporal.Instant.fromEpochMilliseconds(
-    result.dataUpdatedAt,
-  );
+  const dataUpdatedAt = Temporal.Instant.fromEpochMilliseconds(result.dataUpdatedAt);
 
   useInterval(
     () => {
@@ -475,11 +442,7 @@ export const RootLoader = <TData,>({
           ) : null}
         </>
       }
-      bannerText={
-        isOldData
-          ? `Last updated ${formatDateTimeRelative(dataUpdatedAt)}.`
-          : undefined
-      }
+      bannerText={isOldData ? `Last updated ${formatDateTimeRelative(dataUpdatedAt)}.` : undefined}
       {...rootProps}
     >
       <ErrorBoundary>

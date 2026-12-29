@@ -1,9 +1,4 @@
-import {
-  createPostgresBackend,
-  isPgPool,
-  runMigrations,
-  type PgPool,
-} from "bullmq";
+import { createPostgresBackend, isPgPool, runMigrations, type PgPool } from "bullmq";
 import { Pool } from "pg";
 
 export const createBullMQPool = (connectionString: string) =>

@@ -4,13 +4,9 @@ import "temporal-polyfill/global";
 
 import { getUserLanguage } from "./locale";
 
-export const CURRENT_TIMEZONE =
-  Intl.DateTimeFormat(getUserLanguage()).resolvedOptions().timeZone;
+export const CURRENT_TIMEZONE = Intl.DateTimeFormat(getUserLanguage()).resolvedOptions().timeZone;
 
-type NaiveDurationLike = Omit<
-  Temporal.DurationLikeObject,
-  "years" | "months" | "weeks"
->;
+type NaiveDurationLike = Omit<Temporal.DurationLikeObject, "years" | "months" | "weeks">;
 
 export const durationMilliseconds = (duration: NaiveDurationLike) =>
   Temporal.Duration.from(duration).round("milliseconds").total("milliseconds");
@@ -36,13 +32,10 @@ export const shortDateFormatter = new Intl.DateTimeFormat(getUserLanguage(), {
   dateStyle: "short",
 });
 
-export const shortDateTimeFormatter = new Intl.DateTimeFormat(
-  getUserLanguage(),
-  {
-    dateStyle: "short",
-    timeStyle: "short",
-  },
-);
+export const shortDateTimeFormatter = new Intl.DateTimeFormat(getUserLanguage(), {
+  dateStyle: "short",
+  timeStyle: "short",
+});
 
 export const intervalGreaterThan = (
   a: Temporal.Instant,
@@ -51,15 +44,10 @@ export const intervalGreaterThan = (
 ) => {
   const interval = a.since(b);
 
-  return (
-    interval.abs().total("seconds") >
-    Temporal.Duration.from(duration).total("seconds")
-  );
+  return interval.abs().total("seconds") > Temporal.Duration.from(duration).total("seconds");
 };
 
-export const formatDateRelative = (
-  instantOrISO8601: string | Temporal.Instant,
-) => {
+export const formatDateRelative = (instantOrISO8601: string | Temporal.Instant) => {
   const instant = Temporal.Instant.from(instantOrISO8601);
 
   const date = instant.toZonedDateTimeISO(CURRENT_TIMEZONE).toPlainDate();

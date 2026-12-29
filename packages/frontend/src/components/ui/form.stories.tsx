@@ -51,9 +51,7 @@ const FormExample = () => {
                 <FormControl>
                   <Input placeholder="shadcn" {...field} />
                 </FormControl>
-                <FormDescription>
-                  This is your public display name.
-                </FormDescription>
+                <FormDescription>This is your public display name.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -71,13 +69,8 @@ const meta: Meta<typeof Form> = {
   component: Form,
   render: () => <FormExample />,
   play: async ({ canvasElement }) => {
-    await userEvent.type(
-      within(canvasElement).getByLabelText("Username"),
-      "shadcn",
-    );
-    await userEvent.click(
-      within(canvasElement).getByRole("button", { name: /submit/i }),
-    );
+    await userEvent.type(within(canvasElement).getByLabelText("Username"), "shadcn");
+    await userEvent.click(within(canvasElement).getByRole("button", { name: /submit/i }));
   },
 };
 

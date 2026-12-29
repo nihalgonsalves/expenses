@@ -3,10 +3,7 @@
 import "./zod-jitless";
 
 import type { WorkboxPlugin } from "workbox-core";
-import {
-  ExpirationPlugin,
-  type ExpirationPluginOptions,
-} from "workbox-expiration";
+import { ExpirationPlugin, type ExpirationPluginOptions } from "workbox-expiration";
 import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
 import { registerRoute, NavigationRoute } from "workbox-routing";
 import { NetworkFirst, CacheFirst } from "workbox-strategies";
@@ -221,10 +218,7 @@ const handleNotificationClick = async (event: NotificationEvent) => {
   event.notification.close();
 
   const result = ZNotificationData.safeParse(event.notification.data);
-  const url = new URL(
-    result.success ? result.data.url : "/",
-    self.location.origin,
-  ).href;
+  const url = new URL(result.success ? result.data.url : "/", self.location.origin).href;
 
   const [client] = await self.clients.matchAll({ type: "window" });
 

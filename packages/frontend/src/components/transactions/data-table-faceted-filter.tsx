@@ -45,9 +45,7 @@ export const DataTableFacetedFilter = <TData extends RowData, TValue>({
     <Subscribe source={column.table.atoms.columnFilters}>
       {(columnFilters) => {
         const facets = column.getFacetedUniqueValues();
-        const filterValue = columnFilters.find(
-          (filter) => filter.id === column.id,
-        )?.value;
+        const filterValue = columnFilters.find((filter) => filter.id === column.id)?.value;
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion
         const selectedValues = new Set(filterValue as string[]);
 
@@ -65,25 +63,17 @@ export const DataTableFacetedFilter = <TData extends RowData, TValue>({
                   {selectedValues.size > 0 && (
                     <>
                       <Separator orientation="vertical" className="mx-2 h-4" />
-                      <Badge
-                        variant="secondary"
-                        className="rounded-sm px-1 font-normal lg:hidden"
-                      >
+                      <Badge variant="secondary" className="rounded-sm px-1 font-normal lg:hidden">
                         {selectedValues.size}
                       </Badge>
                       <div className="hidden space-x-1 lg:flex">
                         {selectedValues.size > 2 ? (
-                          <Badge
-                            variant="secondary"
-                            className="rounded-sm px-1 font-normal"
-                          >
+                          <Badge variant="secondary" className="rounded-sm px-1 font-normal">
                             {selectedValues.size} selected
                           </Badge>
                         ) : (
                           options
-                            .filter((option) =>
-                              selectedValues.has(option.value),
-                            )
+                            .filter((option) => selectedValues.has(option.value))
                             .map((option) => (
                               <Badge
                                 variant="secondary"
@@ -100,10 +90,7 @@ export const DataTableFacetedFilter = <TData extends RowData, TValue>({
                 </Button>
               }
             />
-            <PopoverContent
-              className="w-[200px] p-0"
-              align={breakpointLg ? "start" : "center"}
-            >
+            <PopoverContent className="w-[200px] p-0" align={breakpointLg ? "start" : "center"}>
               <Command>
                 <CommandInput placeholder={title} />
                 <CommandList>
@@ -121,9 +108,7 @@ export const DataTableFacetedFilter = <TData extends RowData, TValue>({
                               selectedValues.add(option.value);
                             }
                             const filterValues = Array.from(selectedValues);
-                            column.setFilterValue(
-                              filterValues.length ? filterValues : undefined,
-                            );
+                            column.setFilterValue(filterValues.length ? filterValues : undefined);
                           }}
                         >
                           <div

@@ -5,12 +5,8 @@ import { createTwc } from "react-twc";
 export { cn };
 export const twx = createTwc({ compose: cn });
 
-type ComponentRenderFn<Props, State> = (
-  props: Props,
-  state: State,
-) => ReactElement;
+type ComponentRenderFn<Props, State> = (props: Props, state: State) => ReactElement;
 
-export type RenderProp<
-  RenderFunctionProps = HTMLProps<HTMLButtonElement>,
-  State = unknown,
-> = ComponentRenderFn<RenderFunctionProps, State> | ReactElement;
+export type RenderProp<RenderFunctionProps = HTMLProps<HTMLButtonElement>, State = unknown> =
+  | ComponentRenderFn<RenderFunctionProps, State>
+  | ReactElement;

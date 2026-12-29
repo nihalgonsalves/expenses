@@ -5,8 +5,7 @@ import { moneyToString } from "./money";
 
 type Participant = { id: string; name: string };
 
-const nonZeroMoneyToString = (money: Money) =>
-  money.amount === 0 ? "" : moneyToString(money);
+const nonZeroMoneyToString = (money: Money) => (money.amount === 0 ? "" : moneyToString(money));
 
 /** The full name in snake case, numbered if several participants share it */
 const getLabelsById = (participants: Participant[]) => {

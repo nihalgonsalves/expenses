@@ -11,10 +11,7 @@ import type { ComponentProps } from "react";
 
 import { cn } from "#/components/ui/utils";
 
-function EmojiPicker({
-  className,
-  ...props
-}: ComponentProps<typeof EmojiPickerPrimitive.Root>) {
+function EmojiPicker({ className, ...props }: ComponentProps<typeof EmojiPickerPrimitive.Root>) {
   return (
     <EmojiPickerPrimitive.Root
       className={cn(
@@ -54,11 +51,7 @@ function EmojiPickerRow({ children, ...props }: EmojiPickerListRowProps) {
   );
 }
 
-function EmojiPickerEmoji({
-  emoji,
-  className,
-  ...props
-}: EmojiPickerListEmojiProps) {
+function EmojiPickerEmoji({ emoji, className, ...props }: EmojiPickerListEmojiProps) {
   return (
     <button
       type="button"
@@ -74,10 +67,7 @@ function EmojiPickerEmoji({
   );
 }
 
-function EmojiPickerCategoryHeader({
-  category,
-  ...props
-}: EmojiPickerListCategoryHeaderProps) {
+function EmojiPickerCategoryHeader({ category, ...props }: EmojiPickerListCategoryHeaderProps) {
   return (
     <div
       {...props}
@@ -141,9 +131,7 @@ function EmojiPickerFooter({ className, ...props }: ComponentProps<"div">) {
               <div className="flex size-7 flex-none items-center justify-center text-lg">
                 {emoji.emoji}
               </div>
-              <span className="text-secondary-foreground truncate text-xs">
-                {emoji.label}
-              </span>
+              <span className="text-secondary-foreground truncate text-xs">{emoji.label}</span>
             </>
           ) : (
             <span className="text-muted-foreground ml-1.5 flex h-7 items-center truncate text-xs">
@@ -156,9 +144,4 @@ function EmojiPickerFooter({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-export {
-  EmojiPicker,
-  EmojiPickerSearch,
-  EmojiPickerContent,
-  EmojiPickerFooter,
-};
+export { EmojiPicker, EmojiPickerSearch, EmojiPickerContent, EmojiPickerFooter };

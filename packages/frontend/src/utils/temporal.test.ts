@@ -39,9 +39,7 @@ describe("formatDateTimeRelative", () => {
     [{ days: -1 }, "in 1 day"],
   ])("returns the correct relative time", (duration, expected) => {
     expect(
-      formatDateTimeRelative(
-        Temporal.Now.zonedDateTimeISO().subtract(duration).toString(),
-      ),
+      formatDateTimeRelative(Temporal.Now.zonedDateTimeISO().subtract(duration).toString()),
     ).toBe(expected);
   });
 });
@@ -62,9 +60,7 @@ describe("formatDateRelative", () => {
   ])("returns the correct relative date", (duration, expected) => {
     expect(
       formatDateRelative(
-        Temporal.Now.zonedDateTimeISO(CURRENT_TIMEZONE)
-          .subtract(duration)
-          .toString(),
+        Temporal.Now.zonedDateTimeISO(CURRENT_TIMEZONE).subtract(duration).toString(),
       ),
     ).toBe(expected);
   });

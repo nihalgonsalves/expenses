@@ -17,10 +17,7 @@ import {
 
 import { currencyConversionQueries } from "../../api/currency-conversion.functions";
 import { useQueryClient } from "../../api/query-client";
-import {
-  transactionMutations,
-  transactionQueries,
-} from "../../api/transaction.functions";
+import { transactionMutations, transactionQueries } from "../../api/transaction.functions";
 import { formatCurrency } from "../../utils/money";
 import { dateToISOString } from "../../utils/temporal";
 import { noop } from "../../utils/utils";
@@ -29,14 +26,7 @@ import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../ui/tooltip";
 
 const ImportStep = {
@@ -81,10 +71,7 @@ const categoryMatchers: [CategoryId, RegExp][] = [
   [CategoryId.Cinema, /(cinema|theater|theatre)/i],
   [CategoryId.Shopping, /(shopping)/i],
   [CategoryId.Travel, /(travel)/i],
-  [
-    CategoryId.Transportation,
-    /(transport|commute|transit|bicycle|bike|car|fuel|gas)/i,
-  ],
+  [CategoryId.Transportation, /(transport|commute|transit|bicycle|bike|car|fuel|gas)/i],
   [CategoryId.Hobbies, /(hobby|hobbies)/i],
   [CategoryId.Home, /(home)/i],
   [CategoryId.Rent, /(rent)/i],
@@ -95,8 +82,7 @@ const categoryMatchers: [CategoryId, RegExp][] = [
 
 const findCategory = (value: string | undefined) =>
   value
-    ? (categoryMatchers.find(([, matcher]) => matcher.test(value))?.[0] ??
-      CategoryId.Other)
+    ? (categoryMatchers.find(([, matcher]) => matcher.test(value))?.[0] ?? CategoryId.Other)
     : CategoryId.Other;
 
 type AmountFormat =
@@ -141,8 +127,7 @@ const parseAmount = (value: string, amountFormat: AmountFormat) => {
 
   const amount = Math.round(valueInt * Math.pow(10, scale));
   const normalizedAmount =
-    amountFormat === "decimal-dot-inverse" ||
-    amountFormat === "decimal-comma-inverse"
+    amountFormat === "decimal-dot-inverse" || amountFormat === "decimal-comma-inverse"
       ? -amount
       : amount;
 
@@ -168,9 +153,7 @@ const SafeDisplay = ({
       <Tooltip>
         <TooltipTrigger render={<AlertTriangleIcon />} />
         <TooltipContent side="top">
-          <p>{`${
-            e instanceof Error ? e.message : "Unknown Error"
-          } (${value})`}</p>
+          <p>{`${e instanceof Error ? e.message : "Unknown Error"} (${value})`}</p>
         </TooltipContent>
       </Tooltip>
     );
@@ -243,17 +226,12 @@ const DataPreview = ({
               </TableCell>
               <TableCell>
                 {categoryField ? (
-                  <SafeDisplay
-                    value={row[categoryField]}
-                    formatter={findCategory}
-                  />
+                  <SafeDisplay value={row[categoryField]} formatter={findCategory} />
                 ) : (
                   "– set to other –"
                 )}
               </TableCell>
-              <TableCell>
-                {descriptionField ? row[descriptionField] : "–"}
-              </TableCell>
+              <TableCell>{descriptionField ? row[descriptionField] : "–"}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -285,11 +263,7 @@ const DataPreview = ({
   );
 };
 
-export const PersonalTransactionsImporter = ({
-  personalSheet,
-}: {
-  personalSheet: Sheet;
-}) => {
+export const PersonalTransactionsImporter = ({ personalSheet }: { personalSheet: Sheet }) => {
   const navigate = useNavigate();
 
   const { invalidate } = useQueryClient();
@@ -302,11 +276,8 @@ export const PersonalTransactionsImporter = ({
   const [csvError, setCsvError] = useState("");
 
   const [amountField, setAmountField] = useState<string>();
-  const [amountFormat, setAmountFormat] = useState<AmountFormat | undefined>(
-    "decimal-dot",
-  );
-  const amountParser = (value: string) =>
-    parseAmount(value, amountFormat ?? "decimal-dot");
+  const [amountFormat, setAmountFormat] = useState<AmountFormat | undefined>("decimal-dot");
+  const amountParser = (value: string) => parseAmount(value, amountFormat ?? "decimal-dot");
 
   const [dateField, setDateField] = useState<string>();
   const [dateFormat, setDateFormat] = useState("yyyy-MM-dd");
@@ -316,9 +287,7 @@ export const PersonalTransactionsImporter = ({
   const [categoryField, setCategoryField] = useState<string>();
   const [descriptionField, setDescriptionField] = useState<string>();
 
-  const [activeStep, setActiveStep] = useState<ImportStep>(
-    ImportStep.UPLOAD_FILE,
-  );
+  const [activeStep, setActiveStep] = useState<ImportStep>(ImportStep.UPLOAD_FILE);
 
   const fileId = useId();
 
@@ -328,12 +297,8 @@ export const PersonalTransactionsImporter = ({
           try {
             const amountValue = row[amountField];
             const dateValue = dateField ? row[dateField] : undefined;
-            const categoryValue = categoryField
-              ? row[categoryField]
-              : undefined;
-            const descriptionValue = descriptionField
-              ? row[descriptionField]
-              : undefined;
+            const categoryValue = categoryField ? row[categoryField] : undefined;
+            const descriptionValue = descriptionField ? row[descriptionField] : undefined;
 
             if (!amountValue) {
               return [];
@@ -353,9 +318,7 @@ export const PersonalTransactionsImporter = ({
               description: toDescription(descriptionValue ?? ""),
             };
 
-            return ZCreateSheetTransactionInput.safeParse(transaction).success
-              ? transaction
-              : [];
+            return ZCreateSheetTransactionInput.safeParse(transaction).success ? transaction : [];
           } catch {
             return [];
           }
@@ -408,32 +371,18 @@ export const PersonalTransactionsImporter = ({
           return;
         }
 
-        const zodResult = z
-          .array(z.record(z.string(), z.string()))
-          .safeParse(papaData);
+        const zodResult = z.array(z.record(z.string(), z.string())).safeParse(papaData);
 
         if (!zodResult.success) {
           setCsvError(zodResult.error.message);
           return;
         }
 
-        setAmountField(
-          meta.fields?.find(
-            (field) => fieldMatchers.amount.exec(field) != null,
-          ),
-        );
-        setDateField(
-          meta.fields?.find((field) => fieldMatchers.date.exec(field) != null),
-        );
-        setCategoryField(
-          meta.fields?.find(
-            (field) => fieldMatchers.category.exec(field) != null,
-          ),
-        );
+        setAmountField(meta.fields?.find((field) => fieldMatchers.amount.exec(field) != null));
+        setDateField(meta.fields?.find((field) => fieldMatchers.date.exec(field) != null));
+        setCategoryField(meta.fields?.find((field) => fieldMatchers.category.exec(field) != null));
         setDescriptionField(
-          meta.fields?.find(
-            (field) => fieldMatchers.description.exec(field) != null,
-          ),
+          meta.fields?.find((field) => fieldMatchers.description.exec(field) != null),
         );
 
         setHeaders(meta.fields);
@@ -460,9 +409,7 @@ export const PersonalTransactionsImporter = ({
               <AlertDescription>{csvError}</AlertDescription>
             </Alert>
           ) : null}
-          <Label htmlFor={fileId}>
-            Select a CSV file to import transactions from
-          </Label>
+          <Label htmlFor={fileId}>Select a CSV file to import transactions from</Label>
           <Input id={fileId} type="file" onChange={handleFileChange} />
         </div>
       )}
@@ -574,8 +521,8 @@ export const PersonalTransactionsImporter = ({
             <Alert variant="destructive">
               <AlertTitle>Too many transactions</AlertTitle>
               <AlertDescription>
-                You can import up to {MAX_BATCH_TRANSACTIONS} transactions at
-                once. Split the file into smaller ones.
+                You can import up to {MAX_BATCH_TRANSACTIONS} transactions at once. Split the file
+                into smaller ones.
               </AlertDescription>
             </Alert>
           ) : null}

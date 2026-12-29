@@ -32,10 +32,7 @@ describe("TransactionScheduleWorker", () => {
     await using useWorker = await getWorker();
     const worker = useWorker.worker;
 
-    const waitForQueueSuccess = makeWaitForQueueSuccess(
-      worker.queue.name,
-      pool,
-    );
+    const waitForQueueSuccess = makeWaitForQueueSuccess(worker.queue.name, pool);
 
     const { user } = await userFactory(prisma, betterAuth);
     const sheet = await personalSheetFactory(prisma, { withOwnerId: user.id });
@@ -58,9 +55,7 @@ describe("TransactionScheduleWorker", () => {
       ),
     );
 
-    const now = Temporal.ZonedDateTime.from(
-      "2024-01-01T00:00:00+01:00[Europe/Berlin]",
-    ).toInstant();
+    const now = Temporal.ZonedDateTime.from("2024-01-01T00:00:00+01:00[Europe/Berlin]").toInstant();
 
     const { returnvalue } = await waitForQueueSuccess(async () => {
       await worker.processOnce(now);
@@ -96,11 +91,7 @@ describe("TransactionScheduleWorker", () => {
       id,
     }).firstOrThrow();
 
-    expect(
-      schedule.nextOccurrenceAt.equals(
-        "2024-01-01T00:00:00+01:00[Europe/Berlin]",
-      ),
-    ).toBe(true);
+    expect(schedule.nextOccurrenceAt.equals("2024-01-01T00:00:00+01:00[Europe/Berlin]")).toBe(true);
 
     // fast-forward one month
 
@@ -108,15 +99,11 @@ describe("TransactionScheduleWorker", () => {
       "2024-02-01T00:00:00+01:00[Europe/Berlin]",
     ).toInstant();
 
-    const { returnvalue: secondReturnvalue } = await waitForQueueSuccess(
-      async () => {
-        await worker.processOnce(
-          Temporal.ZonedDateTime.from(
-            "2024-02-01T00:00:00+01:00[Europe/Berlin]",
-          ).toInstant(),
-        );
-      },
-    );
+    const { returnvalue: secondReturnvalue } = await waitForQueueSuccess(async () => {
+      await worker.processOnce(
+        Temporal.ZonedDateTime.from("2024-02-01T00:00:00+01:00[Europe/Berlin]").toInstant(),
+      );
+    });
 
     // should only create one more
 
@@ -138,10 +125,7 @@ describe("TransactionScheduleWorker", () => {
     await using useWorker = await getWorker();
     const worker = useWorker.worker;
 
-    const waitForQueueSuccess = makeWaitForQueueSuccess(
-      worker.queue.name,
-      pool,
-    );
+    const waitForQueueSuccess = makeWaitForQueueSuccess(worker.queue.name, pool);
     const { returnvalue } = await waitForQueueSuccess(async () => {
       await worker.processOnce();
     });

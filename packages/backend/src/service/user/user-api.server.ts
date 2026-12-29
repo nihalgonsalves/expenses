@@ -16,8 +16,7 @@ type AuthenticatedContext = ContextObj & {
   user: NonNullable<ContextObj["user"]>;
 };
 
-export const getCurrentUser = (ctx: Pick<AuthenticatedContext, "user">) =>
-  ZUser.parse(ctx.user);
+export const getCurrentUser = (ctx: Pick<AuthenticatedContext, "user">) => ZUser.parse(ctx.user);
 
 export const signOut = async (ctx: ContextObj) => {
   const { headers } = await ctx.betterAuth.api.signOut({
@@ -36,27 +35,19 @@ export const anonymizeUser = async (ctx: AuthenticatedContext) => {
   return z.string().parse(deletedId);
 };
 
-export const updateTheme = async (
-  ctx: AuthenticatedContext,
-  input: z.output<typeof ZTheme>,
-) => {
+export const updateTheme = async (ctx: AuthenticatedContext, input: z.output<typeof ZTheme>) => {
   await ctx.userService.updateTheme(ctx.user.id, input);
 };
 
 export const getCategoryGroups = async (ctx: AuthenticatedContext) =>
-  z
-    .array(ZCategoryGroup)
-    .parse(await ctx.userService.getCategoryGroups(ctx.user));
+  z.array(ZCategoryGroup).parse(await ctx.userService.getCategoryGroups(ctx.user));
 
 export const createCategoryGroup = async (
   ctx: AuthenticatedContext,
   input: z.input<typeof ZCreateCategoryGroupInput>,
 ) =>
   ZCategoryGroup.parse(
-    await ctx.userService.createCategoryGroup(
-      ctx.user,
-      ZCreateCategoryGroupInput.parse(input),
-    ),
+    await ctx.userService.createCategoryGroup(ctx.user, ZCreateCategoryGroupInput.parse(input)),
   );
 
 export const updateCategoryGroup = async (
@@ -64,20 +55,11 @@ export const updateCategoryGroup = async (
   input: z.input<typeof ZUpdateCategoryGroupInput>,
 ) =>
   ZCategoryGroup.parse(
-    await ctx.userService.updateCategoryGroup(
-      ctx.user,
-      ZUpdateCategoryGroupInput.parse(input),
-    ),
+    await ctx.userService.updateCategoryGroup(ctx.user, ZUpdateCategoryGroupInput.parse(input)),
   );
 
-export const deleteCategoryGroup = async (
-  ctx: AuthenticatedContext,
-  id: string,
-) => {
-  await ctx.userService.deleteCategoryGroup(
-    ctx.user,
-    z.string().min(1).parse(id),
-  );
+export const deleteCategoryGroup = async (ctx: AuthenticatedContext, id: string) => {
+  await ctx.userService.deleteCategoryGroup(ctx.user, z.string().min(1).parse(id));
 };
 
 const ZCreateTestUserInput = z.object({

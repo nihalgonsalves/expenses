@@ -19,21 +19,14 @@ import type {
 import { currencyConversionQueries } from "../../api/currency-conversion.functions";
 import { useQueryClient } from "../../api/query-client";
 import { sheetMutations, sheetQueries } from "../../api/sheet.functions";
-import {
-  transactionMutations,
-  transactionQueries,
-} from "../../api/transaction.functions";
+import { transactionMutations, transactionQueries } from "../../api/transaction.functions";
 import { useNavigatorOnLine } from "../../state/use-navigator-on-line";
 import { Avatar } from "../avatar";
 import { CurrencySpan } from "../currency-span";
 import { ConfirmDialog } from "../form/confirm-dialog";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "../ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -93,8 +86,7 @@ const PersonMenu = ({
     }
   };
 
-  const visible =
-    !hasLeft && (actorInfo.isAdmin ? actorInfo.id !== id : actorInfo.id === id);
+  const visible = !hasLeft && (actorInfo.isAdmin ? actorInfo.id !== id : actorInfo.id === id);
 
   if (!visible) {
     return (
@@ -108,12 +100,7 @@ const PersonMenu = ({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            size="icon"
-            variant="outline"
-            aria-label="Member actions"
-            className="bg-inherit"
-          >
+          <Button size="icon" variant="outline" aria-label="Member actions" className="bg-inherit">
             <MoreVerticalIcon />
           </Button>
         }
@@ -147,19 +134,13 @@ const BalanceText = ({ balance }: { balance: Money }) => {
 
   if (balance.amount > 0) {
     return (
-      <Badge
-        variant="outline"
-        className="border-red-200 text-red-600 shadow-none"
-      >
+      <Badge variant="outline" className="border-red-200 text-red-600 shadow-none">
         {amount}
       </Badge>
     );
   } else {
     return (
-      <Badge
-        variant="outline"
-        className="border-green-200 text-green-600 shadow-none"
-      >
+      <Badge variant="outline" className="border-green-200 text-green-600 shadow-none">
         {amount}
       </Badge>
     );
@@ -274,9 +255,7 @@ const SummaryCard = ({
         <div className="flex grow flex-col">
           <span className="font-semibold">
             {summary.name}
-            {summary.hasLeft && (
-              <span className="text-muted-foreground font-normal"> (left)</span>
-            )}
+            {summary.hasLeft && <span className="text-muted-foreground font-normal"> (left)</span>}
           </span>
           <span>
             <BalanceText balance={summary.balance} />

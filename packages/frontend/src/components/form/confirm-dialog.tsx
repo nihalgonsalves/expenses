@@ -4,10 +4,7 @@ import { type MouseEvent, type ReactNode, useState } from "react";
 
 import type { buttonVariants } from "../ui/button";
 
-import {
-  ResponsiveDialog,
-  type DialogControlsOrRender,
-} from "./responsive-dialog";
+import { ResponsiveDialog, type DialogControlsOrRender } from "./responsive-dialog";
 
 export const ConfirmDialog = ({
   description,

@@ -578,10 +578,7 @@ export type AggregateTypes = {
     };
   };
 };
-type DefaultLiteralValue<
-  CodecId extends string,
-  Encoded,
-> = CodecId extends keyof CodecTypes
+type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyof CodecTypes
   ? Encoded extends CodecTypes[CodecId]["json"]
     ? Encoded
     : CodecTypes[CodecId]["json"]
@@ -800,10 +797,7 @@ export namespace Models {
     participants: public_SheetMemberships[];
     transactionSchedules: public_TransactionSchedule[];
     transactions: public_Transaction[];
-    readonly [RelationKeys]?:
-      | "participants"
-      | "transactionSchedules"
-      | "transactions";
+    readonly [RelationKeys]?: "participants" | "transactionSchedules" | "transactions";
   };
   export type public_SheetMemberships = {
     joinedAt: FieldOutputTypes["public"]["SheetMemberships"]["joinedAt"];
@@ -832,10 +826,7 @@ export namespace Models {
     sheet: public_Sheet;
     transactionEntries: public_TransactionEntry[];
     transactionSchedule: public_TransactionSchedule | null;
-    readonly [RelationKeys]?:
-      | "sheet"
-      | "transactionEntries"
-      | "transactionSchedule";
+    readonly [RelationKeys]?: "sheet" | "transactionEntries" | "transactionSchedule";
   };
   export type public_TransactionDraft = {
     amount: FieldOutputTypes["public"]["TransactionDraft"]["amount"];
@@ -2201,10 +2192,7 @@ type ContractBase = Omit<
                 },
                 {
                   readonly name: "transactions_transaction_schedule_id_spent_at_key";
-                  readonly columns: readonly [
-                    "transaction_schedule_id",
-                    "spent_at",
-                  ];
+                  readonly columns: readonly ["transaction_schedule_id", "spent_at"];
                   readonly unique: true;
                 },
               ];

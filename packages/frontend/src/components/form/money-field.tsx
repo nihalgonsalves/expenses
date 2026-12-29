@@ -1,15 +1,6 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEventHandler,
-  type Ref,
-} from "react";
+import { useEffect, useRef, useState, type KeyboardEventHandler, type Ref } from "react";
 
-import {
-  dineroToMoney,
-  type Money,
-} from "@nihalgonsalves/expenses-shared/money";
+import { dineroToMoney, type Money } from "@nihalgonsalves/expenses-shared/money";
 
 import { formatCurrency, toDinero } from "../../utils/money";
 import { Input, type InputProps } from "../ui/input";
@@ -122,9 +113,7 @@ export const MoneyField = ({
     }
   };
 
-  const moneySnapshot: Money = dineroToMoney(
-    toDinero(localAmount, currencyCode),
-  );
+  const moneySnapshot: Money = dineroToMoney(toDinero(localAmount, currencyCode));
 
   return (
     <Input

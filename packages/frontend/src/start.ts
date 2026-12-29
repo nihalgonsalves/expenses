@@ -1,18 +1,8 @@
-import {
-  captureException,
-  sentryGlobalRequestMiddleware,
-} from "@sentry/tanstackstart-react";
+import { captureException, sentryGlobalRequestMiddleware } from "@sentry/tanstackstart-react";
 import { isNotFound, isRedirect } from "@tanstack/react-router";
-import {
-  createCsrfMiddleware,
-  createMiddleware,
-  createStart,
-} from "@tanstack/react-start";
+import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
 
-import {
-  AppError,
-  normalizeAppError,
-} from "@nihalgonsalves/expenses-backend/src/utils/errors";
+import { AppError, normalizeAppError } from "@nihalgonsalves/expenses-backend/src/utils/errors";
 
 const sentryServerFunctionMiddleware = createMiddleware({
   type: "function",
@@ -24,10 +14,7 @@ const sentryServerFunctionMiddleware = createMiddleware({
 
     // Expected request/domain errors do not need an event. An internal
     // AppError may still retain the original service failure as its cause.
-    if (
-      !(error instanceof AppError) ||
-      error.code === "INTERNAL_SERVER_ERROR"
-    ) {
+    if (!(error instanceof AppError) || error.code === "INTERNAL_SERVER_ERROR") {
       const cause = error instanceof AppError ? error.cause : undefined;
       captureException(cause !== undefined ? cause : error, {
         mechanism: {

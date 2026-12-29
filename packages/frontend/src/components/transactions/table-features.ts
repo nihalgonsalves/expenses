@@ -49,7 +49,4 @@ export const transactionTableFeatures = tableFeatures({
 
 export type TransactionTableFeatures = typeof transactionTableFeatures;
 
-export type TransactionTable<TData extends RowData> = ReactTable<
-  TransactionTableFeatures,
-  TData
->;
+export type TransactionTable<TData extends RowData> = ReactTable<TransactionTableFeatures, TData>;

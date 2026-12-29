@@ -87,9 +87,7 @@ const EmailForm = ({
     <Card>
       <CardHeader>
         <CardTitle>Continue with email</CardTitle>
-        <CardDescription>
-          Enter your email to sign-in or create an account.
-        </CardDescription>
+        <CardDescription>Enter your email to sign-in or create an account.</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -102,9 +100,7 @@ const EmailForm = ({
             if (result.data) {
               setEmailSentTo(email);
             } else {
-              toast.error(
-                "An error occurred while trying to send the sign-in code",
-              );
+              toast.error("An error occurred while trying to send the sign-in code");
             }
           })}
         >
@@ -143,9 +139,7 @@ const EmailForm = ({
                 await authClient.signIn.passkey();
                 await invalidateRouter();
               } catch {
-                toast.error(
-                  "An error occurred while trying to sign in with passkey",
-                );
+                toast.error("An error occurred while trying to sign in with passkey");
               }
 
               setPasskeyLoading(false);
@@ -168,9 +162,7 @@ const EmailForm = ({
                     callbackURL: redirectParam,
                   });
                 } catch {
-                  toast.error(
-                    `An error occurred while trying to sign in with ${name}`,
-                  );
+                  toast.error(`An error occurred while trying to sign in with ${name}`);
                 }
               }}
             >
@@ -222,17 +214,13 @@ const OTPForm = ({
             await navigate({ to: redirectTo ?? "/" });
             await invalidateRouter();
           } else {
-            toast.error(
-              "An error occurred while trying to send the sign-in code",
-            );
+            toast.error("An error occurred while trying to send the sign-in code");
           }
         })}
       >
         <CardContent>
           <Field>
-            <FieldLabel htmlFor={otpVerificationId}>
-              Verification code
-            </FieldLabel>
+            <FieldLabel htmlFor={otpVerificationId}>Verification code</FieldLabel>
             <FieldContent>
               <Input
                 {...register("otp")}
@@ -244,9 +232,7 @@ const OTPForm = ({
                 maxLength={6}
               />
             </FieldContent>
-            <FieldError>
-              {errors.otp && <FieldError>{errors.otp.message}</FieldError>}
-            </FieldError>
+            <FieldError>{errors.otp && <FieldError>{errors.otp.message}</FieldError>}</FieldError>
           </Field>
         </CardContent>
         <CardFooter className="grid grid-cols-2 gap-2">
@@ -312,11 +298,7 @@ function RouteComponent() {
   return (
     <Root title="Sign in">
       {emailSentTo ? (
-        <OTPForm
-          email={emailSentTo}
-          setEmail={setEmailSentTo}
-          redirectTo={redirectParam}
-        />
+        <OTPForm email={emailSentTo} setEmail={setEmailSentTo} redirectTo={redirectParam} />
       ) : (
         <EmailForm
           passkeyLoading={passkeyLoading}

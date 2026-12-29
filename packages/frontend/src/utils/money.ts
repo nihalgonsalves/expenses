@@ -16,10 +16,7 @@ export const CURRENCY_CODES = BACKEND_CURRENCY_CODES.filter((c) =>
 
 export const formatCurrency = (
   { amount, scale, currencyCode }: Money,
-  options: Pick<
-    Intl.NumberFormatOptions,
-    "signDisplay" | "currencyDisplay"
-  > = {},
+  options: Pick<Intl.NumberFormatOptions, "signDisplay" | "currencyDisplay"> = {},
 ) => {
   const floatValue = amount / Math.pow(10, scale);
 
@@ -32,10 +29,7 @@ export const formatCurrency = (
 };
 
 /** A plain decimal, with as many decimal places as the scale, e.g. `10.05` */
-export const moneyToString = ({
-  amount,
-  scale,
-}: Pick<Money, "amount" | "scale">) =>
+export const moneyToString = ({ amount, scale }: Pick<Money, "amount" | "scale">) =>
   (amount / Math.pow(10, scale)).toFixed(scale);
 
 /**
@@ -49,9 +43,7 @@ export const formatDraftMoney = ({
 }: Pick<Money, "amount" | "scale"> & { currencyCode: string | null }) =>
   currencyCode && CURRENCY_CODES.includes(currencyCode)
     ? formatCurrency({ amount, scale, currencyCode })
-    : [moneyToString({ amount, scale }), currencyCode]
-        .filter(Boolean)
-        .join(" ");
+    : [moneyToString({ amount, scale }), currencyCode].filter(Boolean).join(" ");
 
 export const toDinero = (amount: number, currencyCode: string) =>
   dinero({ amount, currency: getCurrency(currencyCode) });
@@ -67,9 +59,7 @@ export const convertCurrency = (
     [targetCurrencyCode]: targetRate,
   });
 
-  return dineroToMoney(
-    transformScale(convertedDinero, targetCurrency.exponent),
-  );
+  return dineroToMoney(transformScale(convertedDinero, targetCurrency.exponent));
 };
 
 export const formatDecimalCurrency = (amount: number, currencyCode: string) =>
@@ -92,7 +82,6 @@ export const toMinorUnits = (
 ) => {
   const currency = getCurrency(currencyCode);
 
-  return dineroToMoney(
-    transformScale(dinero({ amount, scale, currency }), currency.exponent),
-  ).amount;
+  return dineroToMoney(transformScale(dinero({ amount, scale, currency }), currency.exponent))
+    .amount;
 };

@@ -37,15 +37,9 @@ export const makeCreateContext = (
     services.notificationDispatchService,
     transactionDraftService,
   );
-  const sheetService = new SheetService(
-    prisma,
-    transactionService,
-    userService,
-  );
+  const sheetService = new SheetService(prisma, transactionService, userService);
 
-  const frankfurterService = new FrankfurterService(
-    config.FRANKFURTER_BASE_URL,
-  );
+  const frankfurterService = new FrankfurterService(config.FRANKFURTER_BASE_URL);
 
   return async ({
     req,
@@ -69,27 +63,22 @@ export const makeCreateContext = (
       resHeaders.set("clear-site-data", '"*"');
     };
 
-    const { response: session, headers: sessionHeaders } =
-      await betterAuth.api.getSession({
-        headers: req.headers,
-        returnHeaders: true,
-      });
+    const { response: session, headers: sessionHeaders } = await betterAuth.api.getSession({
+      headers: req.headers,
+      returnHeaders: true,
+    });
 
     appendResponseHeaders(sessionHeaders);
 
     // TODO: not return full user
-    const user: User | null = session
-      ? await userService.findActiveById(session.user.id)
-      : null;
+    const user: User | null = session ? await userService.findActiveById(session.user.id) : null;
 
     return {
       betterAuth,
       prisma,
       user,
       get userAgent() {
-        return new UAParser(
-          req.headers.get("user-agent") ?? undefined,
-        ).getResult();
+        return new UAParser(req.headers.get("user-agent") ?? undefined).getResult();
       },
       userService,
       sheetService,

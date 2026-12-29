@@ -173,15 +173,10 @@ const DEV_OAUTH_PROVIDER = {
 const DEV_VAPID_KEYS = generateVAPIDKeys();
 
 const ZEnv = z.object({
-  PUBLIC_ORIGIN: devOnlyDefault(
-    z.url({ protocol: /^https?$/ }),
-    "http://localhost:5173",
-  ),
+  PUBLIC_ORIGIN: devOnlyDefault(z.url({ protocol: /^https?$/ }), "http://localhost:5173"),
   APP_NAME: z.string().default("Expenses"),
 
-  BETTER_AUTH_CLI: IS_PROD
-    ? z.undefined().optional()
-    : z.stringbool().default(false),
+  BETTER_AUTH_CLI: IS_PROD ? z.undefined().optional() : z.stringbool().default(false),
 
   SMTP_HOST: devOnlyDefault(z.string(), "localhost"),
   SMTP_PORT: devOnlyDefault(z.coerce.number(), 1025),
@@ -193,33 +188,20 @@ const ZEnv = z.object({
   JWT_SECRET: devOnlyDefault(z.string().min(1), defaultSecret),
   TRUSTED_ORIGINS: jsonCodec(z.array(z.string())).default([]),
   TRUSTED_PROXY_HEADERS: z.stringbool().default(false),
-  OAUTH_PROVIDER_CONFIG: jsonCodec(ZOAuthConfig).default(
-    IS_PROD ? [] : [DEV_OAUTH_PROVIDER],
-  ),
+  OAUTH_PROVIDER_CONFIG: jsonCodec(ZOAuthConfig).default(IS_PROD ? [] : [DEV_OAUTH_PROVIDER]),
   VAPID_EMAIL: devOnlyDefault(z.email(), "nobody@example.com"),
-  VAPID_PRIVATE_KEY: devOnlyDefault(
-    z.string().min(1),
-    DEV_VAPID_KEYS.privateKey,
-  ),
+  VAPID_PRIVATE_KEY: devOnlyDefault(z.string().min(1), DEV_VAPID_KEYS.privateKey),
   VAPID_PUBLIC_KEY: devOnlyDefault(z.string().min(1), DEV_VAPID_KEYS.publicKey),
   EGRESS_PROXY_URL: devOnlyDefault(
     z.union([z.url({ protocol: /^https?$/ }), z.literal("unsafe-no-proxy")]),
     "http://localhost:4750",
   ),
 
-  DATABASE_URL: devOnlyDefault(
-    z.url(),
-    "postgresql://postgres:postgres@localhost:5432/postgres",
-  ),
-  FRANKFURTER_BASE_URL: devOnlyDefault(
-    z.url({ protocol: /^https?$/ }),
-    "http://localhost:5200/",
-  ),
+  DATABASE_URL: devOnlyDefault(z.url(), "postgresql://postgres:postgres@localhost:5432/postgres"),
+  FRANKFURTER_BASE_URL: devOnlyDefault(z.url({ protocol: /^https?$/ }), "http://localhost:5200/"),
 
   VITEST_WORKER_ID: IS_PROD ? z.undefined().optional() : z.string().optional(),
-  VITE_INTEGRATION_TEST: IS_PROD
-    ? z.undefined().optional()
-    : z.stringbool().optional(),
+  VITE_INTEGRATION_TEST: IS_PROD ? z.undefined().optional() : z.stringbool().optional(),
 });
 
 export const NOTIFICATION_BULLMQ_QUEUE = "notifications";

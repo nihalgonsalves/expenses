@@ -13,14 +13,7 @@ import { transactionQueries } from "../../api/transaction.functions";
 import { useNavigatorOnLine } from "../../state/use-navigator-on-line";
 import { ResponsiveDialog, useDialog } from "../form/responsive-dialog";
 import { Button } from "../ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "../ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Input } from "../ui/input";
 
 export const AddMemberButton = ({ groupSheetId }: { groupSheetId: string }) => {
@@ -43,9 +36,7 @@ export const AddMemberButton = ({ groupSheetId }: { groupSheetId: string }) => {
     },
   });
 
-  const onSubmit = async (
-    values: z.infer<typeof ZAddGroupSheetMemberInput>,
-  ) => {
+  const onSubmit = async (values: z.infer<typeof ZAddGroupSheetMemberInput>) => {
     try {
       await addGroupSheetMember(values);
     } catch (e) {

@@ -8,8 +8,7 @@ const safeFetchJson = async (
   input: RequestInfo | URL,
   init?: RequestInit,
 ): Promise<
-  | { ok: false; message: string; status: number | undefined }
-  | { ok: true; response: unknown }
+  { ok: false; message: string; status: number | undefined } | { ok: true; response: unknown }
 > => {
   try {
     const response = await fetch(input, init);
@@ -74,11 +73,7 @@ export class FrankfurterService {
     return parseResult.data;
   }
 
-  async getConversionRate(
-    baseCurrency: string,
-    targetCurrency: string,
-    date: Temporal.PlainDate,
-  ) {
+  async getConversionRate(baseCurrency: string, targetCurrency: string, date: Temporal.PlainDate) {
     const url = new URL(
       `/v2/rate/${encodeURIComponent(baseCurrency)}/${encodeURIComponent(targetCurrency)}`,
       this.baseUrl,

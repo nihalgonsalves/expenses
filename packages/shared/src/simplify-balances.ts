@@ -33,19 +33,13 @@ export const simplifyBalances = (
     throw new Error("The sum of balances must be zero");
   }
 
-  const balances: Balance[] = Object.entries(balanceRecord).map(
-    ([id, money]) => ({
-      id,
-      dinero: moneyToDinero(money),
-    }),
-  );
+  const balances: Balance[] = Object.entries(balanceRecord).map(([id, money]) => ({
+    id,
+    dinero: moneyToDinero(money),
+  }));
 
-  const creditPQ = new FastPriorityQueue<Balance>((a, b) =>
-    greaterThan(a.dinero, b.dinero),
-  );
-  const debitPQ = new FastPriorityQueue<Balance>((a, b) =>
-    greaterThan(a.dinero, b.dinero),
-  );
+  const creditPQ = new FastPriorityQueue<Balance>((a, b) => greaterThan(a.dinero, b.dinero));
+  const debitPQ = new FastPriorityQueue<Balance>((a, b) => greaterThan(a.dinero, b.dinero));
 
   for (const balance of balances) {
     if (isPositive(balance.dinero)) {
@@ -89,10 +83,7 @@ export const simplifyBalances = (
   // verify
 
   const balanceVerification = Object.fromEntries(
-    Object.entries(balanceRecord).map(([id, money]) => [
-      id,
-      moneyToDinero(money),
-    ]),
+    Object.entries(balanceRecord).map(([id, money]) => [id, moneyToDinero(money)]),
   );
 
   for (const transfer of transfers) {
@@ -106,9 +97,7 @@ export const simplifyBalances = (
     );
   }
 
-  if (
-    Object.entries(balanceVerification).some(([_, dinero]) => !isZero(dinero))
-  ) {
+  if (Object.entries(balanceVerification).some(([_, dinero]) => !isZero(dinero))) {
     throw new Error("Assertion error: resolved balances do not sum to zero");
   }
 

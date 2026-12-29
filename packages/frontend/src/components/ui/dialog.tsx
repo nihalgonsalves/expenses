@@ -23,10 +23,7 @@ const DialogClose = ({ ...props }: DialogPrimitive.Close.Props) => (
   <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 );
 
-const DialogOverlay = ({
-  className,
-  ...props
-}: DialogPrimitive.Backdrop.Props) => (
+const DialogOverlay = ({ className, ...props }: DialogPrimitive.Backdrop.Props) => (
   <DialogPrimitive.Backdrop
     data-slot="dialog-overlay"
     className={cn(
@@ -59,13 +56,7 @@ const DialogContent = ({
       {showCloseButton ? (
         <DialogPrimitive.Close
           data-slot="dialog-close"
-          render={
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute top-2 right-2"
-            />
-          }
+          render={<Button variant="ghost" size="icon" className="absolute top-2 right-2" />}
         >
           <XIcon />
           <span className="sr-only">Close</span>
@@ -76,11 +67,7 @@ const DialogContent = ({
 );
 
 const DialogHeader = ({ className, ...props }: ComponentProps<"div">) => (
-  <div
-    data-slot="dialog-header"
-    className={cn("flex flex-col gap-2", className)}
-    {...props}
-  />
+  <div data-slot="dialog-header" className={cn("flex flex-col gap-2", className)} {...props} />
 );
 
 const DialogFooter = ({
@@ -101,9 +88,7 @@ const DialogFooter = ({
   >
     {children}
     {showCloseButton ? (
-      <DialogPrimitive.Close render={<Button variant="outline" />}>
-        Close
-      </DialogPrimitive.Close>
+      <DialogPrimitive.Close render={<Button variant="outline" />}>Close</DialogPrimitive.Close>
     ) : null}
   </div>
 );
@@ -116,10 +101,7 @@ const DialogTitle = ({ className, ...props }: DialogPrimitive.Title.Props) => (
   />
 );
 
-const DialogDescription = ({
-  className,
-  ...props
-}: DialogPrimitive.Description.Props) => (
+const DialogDescription = ({ className, ...props }: DialogPrimitive.Description.Props) => (
   <DialogPrimitive.Description
     data-slot="dialog-description"
     className={cn(

@@ -1,8 +1,7 @@
 // React creates <script> elements by parsing this, so that they don't execute
 const SCRIPT_ELEMENT_HTML = "<script></script>";
 
-export const allowHTML = (html: string) =>
-  html === SCRIPT_ELEMENT_HTML ? html : null;
+export const allowHTML = (html: string) => (html === SCRIPT_ELEMENT_HTML ? html : null);
 
 // Registered at the root, so that it controls the whole origin
 const SERVICE_WORKER_PATH = "/sw.js";
@@ -18,9 +17,7 @@ export const allowScriptURL = (url: string, base: string, dev: boolean) => {
     return null;
   }
 
-  return dev ||
-    parsed.pathname.startsWith("/assets/") ||
-    parsed.pathname === SERVICE_WORKER_PATH
+  return dev || parsed.pathname.startsWith("/assets/") || parsed.pathname === SERVICE_WORKER_PATH
     ? parsed.href
     : null;
 };

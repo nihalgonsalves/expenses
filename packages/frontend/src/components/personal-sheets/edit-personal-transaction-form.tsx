@@ -14,25 +14,15 @@ import {
   useCurrencyConversion,
 } from "../../api/currency-conversion.functions";
 import { useQueryClient } from "../../api/query-client";
-import {
-  transactionMutations,
-  transactionQueries,
-} from "../../api/transaction.functions";
+import { transactionMutations, transactionQueries } from "../../api/transaction.functions";
 import { useNavigatorOnLine } from "../../state/use-navigator-on-line";
 import { toMoneyValues } from "../../utils/money";
-import {
-  dateTimeLocalToZonedISOString,
-  isoToTemporalZonedDateTime,
-} from "../../utils/temporal";
+import { dateTimeLocalToZonedISOString, isoToTemporalZonedDateTime } from "../../utils/temporal";
 import { CurrencySpan } from "../currency-span";
 import { CategorySelect } from "../form/category-select";
 import { CurrencySelect } from "../form/currency-select";
 import { MoneyField } from "../form/money-field";
-import {
-  ResponsiveDialog,
-  useDialog,
-  type DialogControls,
-} from "../form/responsive-dialog";
+import { ResponsiveDialog, useDialog, type DialogControls } from "../form/responsive-dialog";
 import { Button } from "../ui/button";
 import {
   Form,
@@ -55,18 +45,11 @@ const formSchema = ZUpdatePersonalSheetTransactionInput.omit({
   // the input's local date and time, converted when submitting
   spentAt: z.string().min(1, { error: "Required" }),
   // can be blank when the user clears out the search box
-  currencyCode: z
-    .string("Currency is required")
-    .min(1, "Currency is required")
-    .optional(),
+  currencyCode: z.string("Currency is required").min(1, "Currency is required").optional(),
   amount: z.number().positive({ error: "Amount is required" }),
 });
 
-const EditPersonalTransactionForm = ({
-  data,
-}: {
-  data: TransactionWithSheet;
-}) => {
+const EditPersonalTransactionForm = ({ data }: { data: TransactionWithSheet }) => {
   const { sheet: personalSheet, ...transaction } = data;
 
   const dialog = useDialog();
@@ -77,16 +60,11 @@ const EditPersonalTransactionForm = ({
     resolver: zodResolver(formSchema),
     mode: "onTouched",
     defaultValues: {
-      currencyCode:
-        transaction.originalMoney?.currencyCode ?? personalSheet.currencyCode,
+      currencyCode: transaction.originalMoney?.currencyCode ?? personalSheet.currencyCode,
       category: transaction.category,
-      amount: Math.abs(
-        transaction.originalMoney?.amount ?? transaction.money.amount,
-      ),
+      amount: Math.abs(transaction.originalMoney?.amount ?? transaction.money.amount),
       description: transaction.description,
-      spentAt: isoToTemporalZonedDateTime(transaction.spentAt)
-        .toPlainDateTime()
-        .toString(),
+      spentAt: isoToTemporalZonedDateTime(transaction.spentAt).toPlainDateTime().toString(),
     },
   });
   const amount = useWatch({ name: "amount", control: form.control });
@@ -112,8 +90,9 @@ const EditPersonalTransactionForm = ({
   );
 
   const { invalidate } = useQueryClient();
-  const { mutateAsync: updatePersonalSheetTransaction, isPending } =
-    useMutation(transactionMutations.updatePersonalSheetTransaction());
+  const { mutateAsync: updatePersonalSheetTransaction, isPending } = useMutation(
+    transactionMutations.updatePersonalSheetTransaction(),
+  );
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     const money = convertedMoneySnapshot ?? moneySnapshot;
@@ -256,23 +235,14 @@ const EditPersonalTransactionForm = ({
             <FormItem>
               <FormLabel>Date & Time</FormLabel>
               <FormControl>
-                <Input
-                  type="datetime-local"
-                  className="appearance-none"
-                  {...field}
-                />
+                <Input type="datetime-local" className="appearance-none" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
 
-        <Button
-          className="w-full"
-          type="submit"
-          disabled={disabled}
-          isLoading={isPending}
-        >
+        <Button className="w-full" type="submit" disabled={disabled} isLoading={isPending}>
           Update
         </Button>
       </form>

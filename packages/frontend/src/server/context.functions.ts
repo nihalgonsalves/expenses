@@ -21,8 +21,7 @@ const commitResponseHeaders = (headers: Headers) => {
 export const serverContextMiddleware = createMiddleware({
   type: "function",
 }).server(async ({ next }) => {
-  const { context: serverContext, responseHeaders } =
-    await getBackendWebContext(getRequest());
+  const { context: serverContext, responseHeaders } = await getBackendWebContext(getRequest());
 
   setResponseHeader("Cache-Control", "private, no-store");
 
@@ -36,8 +35,7 @@ export const serverContextMiddleware = createMiddleware({
 export const requiredServerContextMiddleware = createMiddleware({
   type: "function",
 }).server(async ({ next }) => {
-  const { context: serverContext, responseHeaders } =
-    await getBackendWebContext(getRequest());
+  const { context: serverContext, responseHeaders } = await getBackendWebContext(getRequest());
 
   setResponseHeader("Cache-Control", "private, no-store");
 

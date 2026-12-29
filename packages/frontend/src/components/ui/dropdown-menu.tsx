@@ -26,10 +26,7 @@ const DropdownMenuContent = ({
   className,
   ...props
 }: MenuPrimitive.Popup.Props &
-  Pick<
-    MenuPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
-  >) => (
+  Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) => (
   <MenuPrimitive.Portal>
     <MenuPrimitive.Positioner
       className="isolate z-50 outline-none"
@@ -166,9 +163,7 @@ const DropdownMenuCheckboxItem = ({
   </MenuPrimitive.CheckboxItem>
 );
 
-const DropdownMenuRadioGroup = ({
-  ...props
-}: MenuPrimitive.RadioGroup.Props) => (
+const DropdownMenuRadioGroup = ({ ...props }: MenuPrimitive.RadioGroup.Props) => (
   <MenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />
 );
 
@@ -197,10 +192,7 @@ const DropdownMenuRadioItem = ({
   </MenuPrimitive.RadioItem>
 );
 
-const DropdownMenuSeparator = ({
-  className,
-  ...props
-}: MenuPrimitive.Separator.Props) => (
+const DropdownMenuSeparator = ({ className, ...props }: MenuPrimitive.Separator.Props) => (
   <MenuPrimitive.Separator
     data-slot="dropdown-menu-separator"
     className={cn("bg-border -mx-1 my-1 h-px", className)}
@@ -208,10 +200,7 @@ const DropdownMenuSeparator = ({
   />
 );
 
-const DropdownMenuShortcut = ({
-  className,
-  ...props
-}: ComponentProps<"span">) => (
+const DropdownMenuShortcut = ({ className, ...props }: ComponentProps<"span">) => (
   <span
     data-slot="dropdown-menu-shortcut"
     className={cn(

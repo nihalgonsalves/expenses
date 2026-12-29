@@ -39,8 +39,7 @@ export const ApiKeysForm = () => {
   const apiKeys = apiKeysResponse?.apiKeys ?? [];
 
   const createApiKey = useMutation({
-    mutationFn: async (keyName: string) =>
-      createApiKeyServerFn({ data: keyName }),
+    mutationFn: async (keyName: string) => createApiKeyServerFn({ data: keyName }),
     onSuccess: async (apiKey) => {
       setNewKey(apiKey.key);
       setName("");
@@ -78,8 +77,7 @@ export const ApiKeysForm = () => {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <p className="text-muted-foreground text-sm">
-            API keys let trusted automations, such as iOS Shortcuts, access your
-            expenses.
+            API keys let trusted automations, such as iOS Shortcuts, access your expenses.
           </p>
           <form
             className="flex gap-2"
@@ -96,11 +94,7 @@ export const ApiKeysForm = () => {
               placeholder="Name"
               aria-label="API key name"
             />
-            <Button
-              type="submit"
-              isLoading={createApiKey.isPending}
-              disabled={name.trim() === ""}
-            >
+            <Button type="submit" isLoading={createApiKey.isPending} disabled={name.trim() === ""}>
               Create
             </Button>
           </form>
@@ -109,15 +103,10 @@ export const ApiKeysForm = () => {
               <Separator />
               <div className="flex flex-col gap-2">
                 {apiKeys.map((apiKey) => (
-                  <div
-                    key={apiKey.id}
-                    className="flex items-center gap-2 text-sm"
-                  >
+                  <div key={apiKey.id} className="flex items-center gap-2 text-sm">
                     <KeyRoundIcon className="size-4 shrink-0" />
                     <span>{apiKey.name ?? "Unnamed key"}</span>
-                    <span className="text-muted-foreground">
-                      {apiKey.start ?? ""}
-                    </span>
+                    <span className="text-muted-foreground">{apiKey.start ?? ""}</span>
                     <div className="grow" />
                     <Button
                       size="sm"
@@ -147,13 +136,10 @@ export const ApiKeysForm = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Copy your API key</AlertDialogTitle>
             <AlertDialogDescription>
-              This is the only time the full key will be shown. Store it
-              securely.
+              This is the only time the full key will be shown. Store it securely.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <code className="bg-muted rounded-md p-3 text-sm break-all">
-            {newKey}
-          </code>
+          <code className="bg-muted rounded-md p-3 text-sm break-all">{newKey}</code>
           <AlertDialogFooter>
             <AlertDialogCancel>Done</AlertDialogCancel>
             <AlertDialogAction

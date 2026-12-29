@@ -8,9 +8,7 @@ const meta: Meta<typeof Button> = {
   args: {
     variant: "default",
   },
-  render: (props) => (
-    <Button {...props}>{props.children ?? props.variant}</Button>
-  ),
+  render: (props) => <Button {...props}>{props.children ?? props.variant}</Button>,
 };
 
 type Story = StoryObj<typeof Button>;

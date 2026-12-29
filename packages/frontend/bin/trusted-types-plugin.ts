@@ -6,9 +6,7 @@ import type { Plugin } from "vite";
 const VIRTUAL_ID = "virtual:install-trusted-types";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 
-const ENTRY = fileURLToPath(
-  new URL("../src/install-trusted-types.ts", import.meta.url),
-);
+const ENTRY = fileURLToPath(new URL("../src/install-trusted-types.ts", import.meta.url));
 
 /**
  * `virtual:install-trusted-types` exports `src/install-trusted-types.ts`,
@@ -30,9 +28,7 @@ export const trustedTypesPlugin = (): Plugin => ({
       write: false,
       transform: {
         define: {
-          "import.meta.env.DEV": JSON.stringify(
-            this.environment.mode === "dev",
-          ),
+          "import.meta.env.DEV": JSON.stringify(this.environment.mode === "dev"),
         },
       },
       output: { format: "iife", minify: true },

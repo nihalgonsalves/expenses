@@ -5,9 +5,7 @@
     "source.fixAll.oxc": "explicit"
   },
   "js/ts.preferences.autoImportFileExcludePatterns": ["@types/node/test.d.ts"],
-  "js/ts.preferences.autoImportSpecifierExcludeRegexes": [
-    "^storybook\/internal\/.*$"
-  ],
+  "js/ts.preferences.autoImportSpecifierExcludeRegexes": ["^storybook\/internal\/.*$"],
   "js/ts.tsdk.path": "node_modules/typescript/lib",
   "[prisma]": {
     "editor.defaultFormatter": "Prisma.prisma"

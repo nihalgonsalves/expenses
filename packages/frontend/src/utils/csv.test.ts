@@ -4,16 +4,12 @@ import { describe, expect, it } from "vitest";
 import { unparseCsv } from "./csv";
 
 const cell = (value: string) =>
-  Papa.parse<string[]>(unparseCsv([{ value }], ["value"]), { delimiter: "," })
-    .data[1]?.[0];
+  Papa.parse<string[]>(unparseCsv([{ value }], ["value"]), { delimiter: "," }).data[1]?.[0];
 
 describe("unparseCsv", () => {
   it.each([
     ["=1+1", "'=1+1"],
-    [
-      '=HYPERLINK("https://evil.example","x")',
-      `'=HYPERLINK("https://evil.example","x")`,
-    ],
+    ['=HYPERLINK("https://evil.example","x")', `'=HYPERLINK("https://evil.example","x")`],
     ["+cmd|' /C calc'!A0", "'+cmd|' /C calc'!A0"],
     ["-2+3", "'-2+3"],
     ["@SUM(A1)", "'@SUM(A1)"],

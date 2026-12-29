@@ -9,13 +9,7 @@ import {
 import type { TransactionTable } from "../transactions/table-features";
 
 import { Button } from "./button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 
 type DataTablePaginationProps<TData extends RowData> = {
   table: TransactionTable<TData>;

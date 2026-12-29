@@ -1,7 +1,4 @@
-import {
-  tooltipPortalRootElementAtom,
-  useAtomElementRef,
-} from "#/state/portals";
+import { tooltipPortalRootElementAtom, useAtomElementRef } from "#/state/portals";
 
 export const TooltipRoot = () => {
   const ref = useAtomElementRef<HTMLDivElement>(tooltipPortalRootElementAtom);

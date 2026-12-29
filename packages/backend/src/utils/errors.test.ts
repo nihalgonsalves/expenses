@@ -51,9 +51,7 @@ describe("AppError", () => {
 
   it("maps input validation errors to bad requests", () => {
     const normalized = normalizeAppError(
-      new ZodError([
-        { code: "invalid_type", expected: "string", path: [], message: "x" },
-      ]),
+      new ZodError([{ code: "invalid_type", expected: "string", path: [], message: "x" }]),
     );
 
     expect(normalized).toMatchObject({

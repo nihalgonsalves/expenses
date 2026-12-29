@@ -2,11 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { noop } from "../utils/utils";
 
-import {
-  NavBarAvatar,
-  LoggedInNavBarAvatar,
-  LoggedOutNavBarAvatar,
-} from "./nav-bar-avatar";
+import { NavBarAvatar, LoggedInNavBarAvatar, LoggedOutNavBarAvatar } from "./nav-bar-avatar";
 
 const meta: Meta<typeof NavBarAvatar> = {
   component: NavBarAvatar,

@@ -11,8 +11,7 @@ import { generateId } from "../src/utils/nanoid.ts";
 
 import { getUserKeys } from "./web-push-utils.ts";
 
-const randomItem = <T>(items: T[]): T =>
-  items[Math.floor(Math.random() * items.length)]!;
+const randomItem = <T>(items: T[]): T => items[Math.floor(Math.random() * items.length)]!;
 
 export const currencyCodeFactory = () => randomItem(CURRENCY_CODES);
 
@@ -66,9 +65,7 @@ const createSheet = async (
     currencyCode: opts.currencyCode ?? currencyCodeFactory(),
     isArchived: opts.isArchived ?? false,
     // Prisma rejects an empty nested create
-    ...(opts.participants.length > 0
-      ? { participants: (p) => p.create(opts.participants) }
-      : {}),
+    ...(opts.participants.length > 0 ? { participants: (p) => p.create(opts.participants) } : {}),
   });
 
 export const groupSheetFactory = async (
@@ -148,10 +145,7 @@ export const notificationSubscriptionFactory = async (
   });
 };
 
-export const passkeyFactory = async (
-  prisma: PrismaClientType,
-  userId: string,
-) =>
+export const passkeyFactory = async (prisma: PrismaClientType, userId: string) =>
   prisma.orm.public.Passkey.create({
     userId,
     publicKey: "key",
@@ -161,10 +155,7 @@ export const passkeyFactory = async (
     backedUp: false,
   });
 
-export const accountFactory = async (
-  prisma: PrismaClientType,
-  userId: string,
-) =>
+export const accountFactory = async (prisma: PrismaClientType, userId: string) =>
   prisma.orm.public.Account.create({
     userId,
     accountId: generateId(),

@@ -5,10 +5,7 @@ import type { Duplex } from "node:stream";
 import { afterAll, expect, it, vi } from "vitest";
 
 import { makeWaitForQueueSuccess } from "../../../test/bull-mq-utils.ts";
-import {
-  notificationSubscriptionFactory,
-  userFactory,
-} from "../../../test/factories.ts";
+import { notificationSubscriptionFactory, userFactory } from "../../../test/factories.ts";
 import { FakeEmailWorker } from "../../../test/fake-email-worker.ts";
 import { getBullMQPool } from "../../../test/get-bullmq.ts";
 import { getPrisma } from "../../../test/get-prisma.ts";
@@ -21,9 +18,7 @@ import { NotificationDispatchWorker } from "./notification-dispatch-worker.ts";
 
 const requestedHosts: (string | undefined)[] = [];
 let onConnect = (socket: Duplex) => {
-  socket.end(
-    "HTTP/1.1 407 Proxy Authentication Required\r\nContent-Length: 0\r\n\r\n",
-  );
+  socket.end("HTTP/1.1 407 Proxy Authentication Required\r\nContent-Length: 0\r\n\r\n");
 };
 const proxy = createServer().on("connect", ({ url }, socket) => {
   requestedHosts.push(url);
@@ -54,20 +49,11 @@ const sendTestNotification = async (userId: string) =>
   makeWaitForQueueSuccess(
     NOTIFICATION_BULLMQ_QUEUE,
     pool,
-  )(async () =>
-    worker.sendNotifications({ [userId]: { type: "TEST", message: "test" } }),
-  );
+  )(async () => worker.sendNotifications({ [userId]: { type: "TEST", message: "test" } }));
 
 const createSubscription = async () => {
-  const { user } = await userFactory(
-    prisma,
-    createAuth(prisma, new FakeEmailWorker()),
-  );
-  return notificationSubscriptionFactory(
-    prisma,
-    user,
-    "https://push.example.test/subscription",
-  );
+  const { user } = await userFactory(prisma, createAuth(prisma, new FakeEmailWorker()));
+  return notificationSubscriptionFactory(prisma, user, "https://push.example.test/subscription");
 };
 
 it("sends through the proxy, and keeps the subscription if it refuses", async () => {
@@ -84,9 +70,7 @@ it("sends through the proxy, and keeps the subscription if it refuses", async ()
 
 it("closes a request that takes too long", async () => {
   const { userId } = await createSubscription();
-  vi.spyOn(AbortSignal, "timeout").mockReturnValueOnce(
-    AbortSignal.timeout(200),
-  );
+  vi.spyOn(AbortSignal, "timeout").mockReturnValueOnce(AbortSignal.timeout(200));
   const ended = new Promise((resolve) => {
     onConnect = (socket) => {
       socket.write("HTTP/1.1 200 OK\r\n\r\n");

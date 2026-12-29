@@ -4,11 +4,7 @@ import { cn, twx } from "./utils";
 
 const Table = ({ ref, className, ...props }: HTMLProps<HTMLTableElement>) => (
   <div className="relative w-full overflow-auto">
-    <table
-      ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
-      {...props}
-    />
+    <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
   </div>
 );
 
@@ -33,13 +29,4 @@ TableCell.displayName = "TableCell";
 const TableCaption = twx.caption`mt-4 text-sm text-muted-foreground`;
 TableCaption.displayName = "TableCaption";
 
-export {
-  Table,
-  TableHeader,
-  TableBody,
-  TableFooter,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableCaption,
-};
+export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption };

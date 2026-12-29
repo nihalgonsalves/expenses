@@ -28,9 +28,7 @@ export const ZFullParticipant = ZParticipant.extend({
 export const ZGroupSheetWithParticipants = ZSheet.extend({
   participants: z.array(z.object({ id: z.string() })),
 });
-export type GroupSheetWithParticipants = z.infer<
-  typeof ZGroupSheetWithParticipants
->;
+export type GroupSheetWithParticipants = z.infer<typeof ZGroupSheetWithParticipants>;
 
 export const ZCreateGroupSheetInput = z.object({
   name: ZName,
@@ -49,9 +47,7 @@ export const ZAddGroupSheetMemberInput = z.object({
   name: ZName,
   email: z.email({ error: "Invalid email address" }),
 });
-export type AddGroupSheetMemberInput = z.infer<
-  typeof ZAddGroupSheetMemberInput
->;
+export type AddGroupSheetMemberInput = z.infer<typeof ZAddGroupSheetMemberInput>;
 
 export const ZGroupSheetByIdResponse = ZSheet.extend({
   participants: z.array(ZFullParticipant),
@@ -73,6 +69,4 @@ export const ZCreatePersonalSheetInput = z.object({
   name: ZName,
   currencyCode: ZCurrencyCode,
 });
-export type CreatePersonalSheetInput = z.infer<
-  typeof ZCreatePersonalSheetInput
->;
+export type CreatePersonalSheetInput = z.infer<typeof ZCreatePersonalSheetInput>;

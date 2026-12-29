@@ -8,11 +8,7 @@ import { transactionQueries } from "../../api/transaction.functions";
 import { getGroupSheetExport } from "../../utils/group-sheet-export";
 import { Button } from "../ui/button";
 
-export const GroupSheetExportSection = ({
-  groupSheet,
-}: {
-  groupSheet: GroupSheetByIdResponse;
-}) => {
+export const GroupSheetExportSection = ({ groupSheet }: { groupSheet: GroupSheetByIdResponse }) => {
   const { refetch } = useQuery(
     transactionQueries.groupSheetTransactions.queryOptions(
       {

@@ -21,9 +21,7 @@ export const getDraftDefaultValues = (
 
   return {
     currencyCode,
-    amount: draft?.money
-      ? Math.abs(toMinorUnits(draft.money, currencyCode))
-      : 0,
+    amount: draft?.money ? Math.abs(toMinorUnits(draft.money, currencyCode)) : 0,
     description: draft?.description ?? "",
     dateTime: draft ? isoToDateTimeInput(draft.spentAt) : nowForDateTimeInput(),
   };

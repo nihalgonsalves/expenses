@@ -8,9 +8,7 @@ const ZApiKeyName = z.string().trim().min(1).max(32);
 
 export const listApiKeys = createServerFn({ method: "GET" })
   .middleware(authenticatedMiddleware)
-  .handler(async ({ context }) =>
-    context.betterAuth.api.listApiKeys({ headers: context.headers }),
-  );
+  .handler(async ({ context }) => context.betterAuth.api.listApiKeys({ headers: context.headers }));
 
 export const createApiKey = createServerFn({ method: "POST" })
   .middleware(authenticatedMiddleware)

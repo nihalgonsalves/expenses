@@ -25,10 +25,7 @@ declare global {
 
   interface Window {
     trustedTypes?: {
-      createPolicy: (
-        name: string,
-        options: TrustedTypePolicyOptions,
-      ) => unknown;
+      createPolicy: (name: string, options: TrustedTypePolicyOptions) => unknown;
     };
     // stored by index.html for use with <pwa-install>
     promptEvent?: Event | undefined;

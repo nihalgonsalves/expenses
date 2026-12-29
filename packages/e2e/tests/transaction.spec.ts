@@ -14,9 +14,7 @@ test(`creates and edits a personal sheet transaction successfully`, async ({
 
   // create
 
-  await expect(
-    page.getByRole("heading", { name: "Add Transaction" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Add Transaction" })).toBeVisible();
 
   await page.getByLabel(/amount/i).click();
   await page.getByLabel(/amount/i).pressSequentially("10000");
@@ -47,10 +45,7 @@ test(`creates and edits a personal sheet transaction successfully`, async ({
 
   // list again
 
-  const updatedListItem = page
-    .getByRole("button")
-    .filter({ hasText: "-€200.00" })
-    .first();
+  const updatedListItem = page.getByRole("button").filter({ hasText: "-€200.00" }).first();
 
   await expect(updatedListItem).toBeVisible();
 });
@@ -69,9 +64,7 @@ test(`creates and edits a shared sheet transaction successfully`, async ({
 
   // create
 
-  await expect(
-    page.getByRole("heading", { name: "Add Transaction" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Add Transaction" })).toBeVisible();
 
   await page.getByLabel(/how much/i).click();
   await page.getByLabel(/how much/i).pressSequentially("10000");
@@ -109,10 +102,7 @@ test(`creates and edits a shared sheet transaction successfully`, async ({
 
   // list again
 
-  const updatedListItem = page
-    .getByRole("button")
-    .filter({ hasText: "-€200.00" })
-    .first();
+  const updatedListItem = page.getByRole("button").filter({ hasText: "-€200.00" }).first();
 
   await expect(updatedListItem).toBeVisible();
 });

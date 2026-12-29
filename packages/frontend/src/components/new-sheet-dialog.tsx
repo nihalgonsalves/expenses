@@ -9,11 +9,7 @@ export const NewPersonalSheetDialog = ({ render }: { render: RenderProp }) => {
   const [defaultCurrencyCode] = usePreferredCurrencyCode();
 
   return (
-    <ResponsiveDialog
-      title="Create new personal sheet"
-      triggerType="trigger"
-      render={render}
-    >
+    <ResponsiveDialog title="Create new personal sheet" triggerType="trigger" render={render}>
       <CreateSheetForm defaultCurrencyCode={defaultCurrencyCode} />
     </ResponsiveDialog>
   );
@@ -23,11 +19,7 @@ export const NewGroupSheetDialog = ({ render }: { render: RenderProp }) => {
   const [defaultCurrencyCode] = usePreferredCurrencyCode();
 
   return (
-    <ResponsiveDialog
-      title="Create new group sheet"
-      triggerType="trigger"
-      render={render}
-    >
+    <ResponsiveDialog title="Create new group sheet" triggerType="trigger" render={render}>
       <CreateGroupForm defaultCurrencyCode={defaultCurrencyCode} />
     </ResponsiveDialog>
   );

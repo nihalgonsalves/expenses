@@ -9,10 +9,7 @@ import {
 import { config } from "../../config.ts";
 import type { ContextObj } from "../../context.ts";
 
-type AuthenticatedContext = Pick<
-  ContextObj,
-  "notificationSubscriptionService" | "userAgent"
-> & {
+type AuthenticatedContext = Pick<ContextObj, "notificationSubscriptionService" | "userAgent"> & {
   user: NonNullable<ContextObj["user"]>;
 };
 
@@ -26,18 +23,11 @@ export const upsertSubscription = async (
   const description = `${ctx.userAgent.device.model} (${ctx.userAgent.browser.name})`;
 
   return ZNotificationSubscription.parse(
-    await ctx.notificationSubscriptionService.upsertSubscription(
-      ctx.user,
-      input,
-      description,
-    ),
+    await ctx.notificationSubscriptionService.upsertSubscription(ctx.user, input, description),
   );
 };
 
-export const deleteSubscription = async (
-  ctx: AuthenticatedContext,
-  id: string,
-) => {
+export const deleteSubscription = async (ctx: AuthenticatedContext, id: string) => {
   await ctx.notificationSubscriptionService.deleteSubscription(ctx.user, id);
 };
 

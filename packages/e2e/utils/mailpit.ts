@@ -48,10 +48,7 @@ export const waitForOtp = async (request: APIRequestContext, to: string) =>
     /\bcode (\d{6})\b/,
   );
 
-export const waitForInviteUrl = async (
-  request: APIRequestContext,
-  to: string,
-) =>
+export const waitForInviteUrl = async (request: APIRequestContext, to: string) =>
   extract(
     await waitForEmailText(request, { to, subject: "Share expenses for" }),
     /(https?:\/\/\S+\/auth\/sign-in\S*)/,

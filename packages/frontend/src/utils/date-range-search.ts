@@ -7,15 +7,9 @@ export const ZDateRangeSearch = z.object({
   toTimestamp: z.iso.datetime().optional(),
 });
 
-export const getDateRangeFromSearch = (
-  search: z.infer<typeof ZDateRangeSearch>,
-): DateRange => ({
-  from: search.fromTimestamp
-    ? new Date(search.fromTimestamp)
-    : startOfMonth(new Date()),
-  to: search.toTimestamp
-    ? new Date(search.toTimestamp)
-    : endOfMonth(new Date()),
+export const getDateRangeFromSearch = (search: z.infer<typeof ZDateRangeSearch>): DateRange => ({
+  from: search.fromTimestamp ? new Date(search.fromTimestamp) : startOfMonth(new Date()),
+  to: search.toTimestamp ? new Date(search.toTimestamp) : endOfMonth(new Date()),
 });
 
 export const getDateRangeSearch = (dateRange: DateRange) => ({

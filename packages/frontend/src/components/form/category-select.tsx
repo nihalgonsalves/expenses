@@ -32,9 +32,7 @@ export const CategorySelect = ({
 }: CategorySelectProps) => {
   const [searchValue, setSearchValue] = useState("");
 
-  const { data: categories = [] } = useQuery(
-    transactionQueries.categories.queryOptions(),
-  );
+  const { data: categories = [] } = useQuery(transactionQueries.categories.queryOptions());
 
   const categoryIds = categories.map((c) => c.id);
   const categoryIdsSet = new Set(categoryIds);
@@ -55,12 +53,7 @@ export const CategorySelect = ({
       onValueChange={onValueChange}
       onInputValueChange={setSearchValue}
     >
-      <ComboboxInput
-        placeholder={placeholder}
-        showClear
-        selectOnFocus
-        {...controllerProps}
-      />
+      <ComboboxInput placeholder={placeholder} showClear selectOnFocus {...controllerProps} />
 
       <ComboboxContent>
         <ComboboxList>
@@ -70,9 +63,7 @@ export const CategorySelect = ({
                 <div className="mr-2">
                   <CategoryIcon category={category} />
                 </div>
-                {categoryIdsSet.has(category)
-                  ? category
-                  : `Create: "${category}"`}
+                {categoryIdsSet.has(category) ? category : `Create: "${category}"`}
               </div>
             </ComboboxItem>
           )}
