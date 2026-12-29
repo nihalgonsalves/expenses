@@ -84,7 +84,8 @@ const basePrimaryNavItems = [
 ];
 
 type PrimaryNavItems = (
-  (typeof basePrimaryNavItems)[number] | typeof draftsNavItem
+  | (typeof basePrimaryNavItems)[number]
+  | typeof draftsNavItem
 )[];
 
 const usePrimaryNavItems = (): PrimaryNavItems => {

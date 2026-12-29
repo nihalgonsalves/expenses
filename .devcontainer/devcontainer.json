@@ -9,7 +9,6 @@
     "vscode": {
       "extensions": [
         "oxc.oxc-vscode",
-        "esbenp.prettier-vscode",
         "vitest.explorer",
         "bradlc.vscode-tailwindcss",
         "prisma.prisma",

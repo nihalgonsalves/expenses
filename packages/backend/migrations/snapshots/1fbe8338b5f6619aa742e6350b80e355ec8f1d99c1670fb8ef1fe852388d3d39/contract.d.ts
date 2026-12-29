@@ -802,7 +802,9 @@ export namespace Models {
     transactionSchedules: public_TransactionSchedule[];
     transactions: public_Transaction[];
     readonly [RelationKeys]?:
-      "participants" | "transactionSchedules" | "transactions";
+      | "participants"
+      | "transactionSchedules"
+      | "transactions";
   };
   export type public_SheetMemberships = {
     joinedAt: FieldOutputTypes["public"]["SheetMemberships"]["joinedAt"];
@@ -832,7 +834,9 @@ export namespace Models {
     transactionEntries: public_TransactionEntry[];
     transactionSchedule: public_TransactionSchedule | null;
     readonly [RelationKeys]?:
-      "sheet" | "transactionEntries" | "transactionSchedule";
+      | "sheet"
+      | "transactionEntries"
+      | "transactionSchedule";
   };
   export type public_TransactionDraft = {
     amount: FieldOutputTypes["public"]["TransactionDraft"]["amount"];

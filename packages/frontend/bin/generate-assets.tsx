@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 
-import { format } from "prettier";
+import { format } from "oxfmt";
 import { renderToString } from "react-dom/server";
 
 import {
@@ -57,11 +57,15 @@ const icon = async (
 
   const string = renderToString(component);
 
-  const formattedString = await format(`${comment}\n${string}`, {
-    parser: "html",
+  const { code, errors } = await format("icon.html", `${comment}\n${string}`, {
+    printWidth: 80,
   });
 
-  return formattedString;
+  if (errors.length > 0) {
+    throw new AggregateError(errors, "Failed to format generated SVG");
+  }
+
+  return code;
 };
 
 await Promise.all(

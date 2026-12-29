@@ -8,11 +8,11 @@ pre-commit:
   commands:
     oxlint:
       glob: "*.{js,ts,jsx,tsx,mjs,mts,cjs,cts}"
-      run: pnpm --silent oxlint --fix {staged_files}
+      run: pnpm --silent oxlint --fix --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
-    prettier:
-      glob: "*.{js,ts,jsx,tsx,mjs,mts,cjs,cts,html,css,json,md,yml,yaml,sql}"
-      run: pnpm --silent prettier --write {staged_files}
+    oxfmt:
+      glob: "*.{js,ts,jsx,tsx,mjs,mts,cjs,cts,html,css,json,md,yml,yaml}"
+      run: pnpm --silent oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
     hadolint:
       glob: "**/Dockerfile*"
