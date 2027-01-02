@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.2](https://github.com/nihalgonsalves/expenses/compare/expenses-v3.0.1...expenses-v3.0.2) (2027-01-02)
+
+
+### Dependencies
+
+* **deps:** bump codecov/codecov-action from 7.1.1 to 7.2.0 in the all group ([#457](https://github.com/nihalgonsalves/expenses/issues/457)) ([e0a93a3](https://github.com/nihalgonsalves/expenses/commit/e0a93a31d8e168c7af49ecbdadb1d264353e6366))
+
 ## [3.0.1](https://github.com/nihalgonsalves/expenses/compare/expenses-v3.0.0...expenses-v3.0.1) (2026-12-27)
 
 
