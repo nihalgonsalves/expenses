@@ -28,7 +28,7 @@
     "@prisma/orm-target-postgres": "8.0.1",
     "@prisma/orm-toolchain": "8.0.1",
     "@sentry/node": "11.29.0",
-    "@simplewebauthn/server": "13.3.3",
+    "@simplewebauthn/server": "14.2.1",
     "@types/pg": "8.23.1",
     "better-auth": "1.7.32",
     "bullmq": "6.9.2",
